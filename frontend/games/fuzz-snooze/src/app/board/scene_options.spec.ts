@@ -39,6 +39,7 @@ const SPARKING: Steer = { ...STILL, sparks: true };
 /** Renders the board on a fake canvas, waits for it to settle, and returns it. */
 async function renderBoard(): Promise<BoardComponent> {
   const { fixture } = await render(BoardComponent, {
+    inputs: { helpLoading: false },
     providers: [provideFakePhaserCanvas()],
   });
   await fixture.whenStable();

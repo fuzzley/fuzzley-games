@@ -22,6 +22,7 @@
   <fz-bar-overflow
     fzBarActions
     [items]="menuItems()"
+    [busy]="helpLoading()"
     (choose)="chooseFromMenu($event)"
   />
 </fz-game-bar>

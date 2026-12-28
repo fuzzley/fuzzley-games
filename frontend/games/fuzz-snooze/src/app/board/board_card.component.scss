@@ -20,6 +20,26 @@
   gap: 0 var(--fz-space-2);
 }
 
+// How to play while it loads: in place of its words, the arc that turns round
+// the bar's busy buttons, whose keyframes are `@fz/game-ui`'s.
+.fz-button[aria-busy="true"] {
+  position: relative;
+  color: transparent;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    width: 1.25em;
+    height: 1.25em;
+    margin: auto;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    border-top-color: var(--fz-accent);
+    content: "";
+    animation: fz-busy-turn 0.9s linear infinite;
+  }
+}
+
 // On a small sky, as on a phone on its side, the card sets smaller.
 @container (width < 280px) {
   .card {

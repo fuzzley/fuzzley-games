@@ -11,16 +11,20 @@ interface RenderedCard {
   readonly emitted: string[];
 }
 
-/** Renders a card, and notes what it asks for. */
-async function renderCard(card: BoardCard): Promise<RenderedCard> {
+/** Renders a card, How to play loading or not, and notes what it asks for. */
+async function renderCard(
+  card: BoardCard,
+  helpLoading = false,
+): Promise<RenderedCard> {
   const emitted: string[] = [];
   const note = (name: string) => () => {
     emitted.push(name);
   };
   await render(BoardCardComponent, {
-    inputs: { card },
+    inputs: { card, helpLoading },
     on: {
       playGame: note("playGame"),
+      openHelp: note("openHelp"),
       resumeGame: note("resumeGame"),
       newGame: note("newGame"),
     },
@@ -47,6 +51,30 @@ describe("BoardCardComponent", () => {
     expect(emitted).toEqual(["playGame"]);
   });
 
+  it("asks for How to play at its button", async () => {
+    const { user, emitted } = await renderCard("start");
+
+    await user.click(screen.getByRole("button", { name: "How to play" }));
+
+    expect(emitted).toEqual(["openHelp"]);
+  });
+
+  it.each([
+    [true, "true"],
+    [false, null],
+  ])(
+    "where How to play loading is %s, has its button's aria-busy be %s",
+    async (helpLoading, busy) => {
+      await renderCard("start", helpLoading);
+
+      expect(
+        screen
+          .getByRole("button", { name: "How to play" })
+          .getAttribute("aria-busy"),
+      ).toBe(busy);
+    },
+  );
+
   it("says the game is paused", async () => {
     await renderCard("paused");
 
@@ -71,6 +99,7 @@ describe("BoardCardComponent", () => {
 
   it.each([
     ["start", "Play"],
+    ["start", "How to play"],
     ["paused", "Resume"],
     ["paused", "New game"],
   ] as const)(

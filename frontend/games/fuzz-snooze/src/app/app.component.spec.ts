@@ -3,57 +3,98 @@ import {
   type Provider,
   inject,
   provideAppInitializer,
+  signal,
 } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { DEBUG_MENU } from "@fz/game-ui/debug_menu";
 import {
   installCompressionStreams,
   installFakeViewport,
   openBarMenu,
   shellSpecProviders,
 } from "@fz/game-ui/testing";
+import { HELP_FAILED_WORDS } from "@fz/game-ui/help_dialog";
 import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
-import { provideFakePhaserCanvas, watchResizes } from "@fz/phaser/testing";
+import {
+  FakePhaserCanvas,
+  collectErrors,
+  provideFakePhaserCanvas,
+  runShownScene,
+  watchResizes,
+} from "@fz/phaser/testing";
+import { paintRoles } from "@fz/style/testing";
 import { ARRIVAL_MS, AnnouncerService } from "@fz/ui/announcer";
 import {
+  type HeldLoad,
   MemoryStorage,
   figures,
+  heldLoad,
   provideMemoryStorage,
   renderOnceFirst,
 } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { Textures } from "phaser";
 import { layOut } from "../rules/field/field";
+import { SLEEPER_KINDS } from "../rules/flocks/kinds";
 import { endWords } from "../rules/run/describe";
 import { takeUpRun } from "../rules/run/run";
 import { savedGameOf } from "../rules/run/saved_game";
+import { STEP_MS } from "../rules/stepper";
 import { PINNED_TUNING } from "../rules/tuning";
 import { STILL } from "../rules/you/steer";
+import { PICTURES } from "../testing/pictures";
+import { ROLES } from "../testing/roles";
 import { playToLanding, startPlay } from "../testing/start_play";
+import type { Pictures } from "../view/art/pictures";
+import { ART_ROLES } from "../view/colors/art_palette";
 import { PINNED_FEEL } from "../view/feel";
 import { AppComponent } from "./app.component";
+import { BoardComponent } from "./board/board.component";
 import { provideFuzzSnoozeBugReports } from "./bug_report/fuzz_snooze_bug_reports";
+import { HelpComponent } from "./help/help.component";
+import { LOAD_HELP } from "./help/load_help";
 import { GameService } from "./play/game.service";
 import { SAVED_GAME } from "./play/saved_game";
 import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./settings/settings.service";
 import { RecordsService } from "./stats/records.service";
 
+/** Describes the page rendered, and what a spec does with it. */
+interface RenderedApp {
+  readonly host: HTMLElement;
+  readonly board: BoardComponent;
+  /** Lets the page settle, what it loads among what it waits for. */
+  readonly settle: () => Promise<unknown>;
+}
+
 /**
- * Renders the game on a fake canvas, waits for its scene to be drawn, and
- * returns the root element.
+ * Renders the game on a fake canvas, and waits for its scene to be drawn.
+ *
+ * How to play loads at once, already imported, unless a provider given holds
+ * its load, and the settings offer no debug menu, as a build for players
+ * doesn't, so no test waits on either's chunk.
  */
 async function renderApp(
   ...providers: (Provider | EnvironmentProviders)[]
-): Promise<HTMLElement> {
+): Promise<RenderedApp> {
   const { fixture } = await render(AppComponent, {
     providers: [
       provideFakePhaserCanvas(),
       provideFuzzSnoozeBugReports(),
+      { provide: LOAD_HELP, useValue: () => Promise.resolve(HelpComponent) },
+      { provide: DEBUG_MENU, useValue: false },
       ...providers,
     ],
   });
   await fixture.whenStable();
-  return fixture.nativeElement as HTMLElement;
+  return {
+    host: fixture.nativeElement as HTMLElement,
+    board: fixture.debugElement.query(By.directive(BoardComponent))
+      .componentInstance as BoardComponent,
+    settle: () => fixture.whenStable(),
+  };
 }
 
 /** Renders the game as `main.ts` starts it, in a browser that keeps one left on its first wave. */
@@ -74,6 +115,22 @@ async function renderTakingUp(): Promise<void> {
       inject(SavedGameService);
     }),
   );
+}
+
+/** Opens How to play from the bar's menu. */
+async function askForHelp(user: UserEvent): Promise<void> {
+  await openBarMenu(user);
+  await user.click(screen.getByRole("menuitem", { name: "How to play" }));
+}
+
+/** Opens How to play from the card the game starts from. */
+async function pressHelpOnCard(user: UserEvent): Promise<void> {
+  await user.click(screen.getByRole("button", { name: "How to play" }));
+}
+
+/** Returns How to play's dialog where it is open, or null. */
+function helpDialog(): HTMLElement | null {
+  return screen.queryByRole("dialog", { name: "How to play" });
 }
 
 /** Opens the settings from the bar's menu. */
@@ -234,7 +291,7 @@ describe("AppComponent", () => {
     const [, width, height, framed] = of;
     installFakeViewport(width, height);
 
-    const host = await renderApp();
+    const { host } = await renderApp();
 
     expect({
       compact: host.classList.contains("compact"),
@@ -369,6 +426,177 @@ describe("AppComponent", () => {
       expect(document.querySelector("fz-announcer")).toHaveTextContent(
         "Paused on wave 1. Score 0. Press Enter to resume.",
       );
+    });
+  });
+
+  describe("How to play", () => {
+    it("opens from the bar's menu, and hands the board the focus back as it closes", async () => {
+      const user = userEvent.setup();
+      const { settle } = await renderApp();
+
+      await askForHelp(user);
+      await settle();
+      const opened = helpDialog();
+      await user.click(
+        screen.getByRole("button", { name: "Close How to play" }),
+      );
+      await settle();
+
+      expect(opened).not.toBeNull();
+      expect(helpDialog()).not.toBeInTheDocument();
+      expect(screen.getByRole("application")).toHaveFocus();
+    });
+
+    it("opens from the card the game starts from, which stays", async () => {
+      const user = userEvent.setup();
+      const { settle } = await renderApp();
+
+      await pressHelpOnCard(user);
+      await settle();
+
+      expect(helpDialog()).toBeVisible();
+      expect(TestBed.inject(GameService).outcome()).toBe("ready");
+      expect(
+        screen.getByRole("button", { name: "Play", hidden: true }),
+      ).toBeInTheDocument();
+    });
+
+    it("says how to slide by touch as the settings have it", async () => {
+      const user = userEvent.setup();
+      const { settle } = await renderApp();
+      TestBed.inject(SettingsService).update({ way: "tap" });
+
+      await askForHelp(user);
+      await settle();
+
+      expect(
+        within(helpDialog()!).getByRole("cell", { name: "Tap where to go" }),
+      ).toBeInTheDocument();
+    });
+
+    it("asks for no new pictures once it is closed", async () => {
+      const user = userEvent.setup();
+      const { board, settle } = await renderApp();
+      const later = vi.fn(() => PICTURES);
+      const drawn = signal<() => Pictures>(() => PICTURES);
+      vi.spyOn(board, "pictures").mockImplementation(() => drawn());
+      await askForHelp(user);
+      await settle();
+      await user.keyboard("{Escape}");
+
+      drawn.set(later);
+      await settle();
+
+      expect(helpDialog()).not.toBeInTheDocument();
+      expect(later).not.toHaveBeenCalled();
+    });
+
+    describe("with the scene the board loads", () => {
+      beforeEach(() => {
+        paintRoles(ART_ROLES, ROLES);
+      });
+
+      /** Renders the game, and runs the scene the board hands its canvas, its first frame drawn. */
+      async function renderWithScene(): Promise<RenderedApp> {
+        const app = await renderApp();
+        const run = await runShownScene(
+          TestBed.inject(FakePhaserCanvas),
+          screen.getByRole("application"),
+        );
+        run.advance(STEP_MS);
+        await app.settle();
+        return app;
+      }
+
+      it("has the scene encode no picture before it opens", async () => {
+        const encode = vi.spyOn(Textures.TextureManager.prototype, "getBase64");
+
+        await renderWithScene();
+
+        expect(encode).not.toHaveBeenCalled();
+      });
+
+      it("shows the pictures the scene drew", async () => {
+        const user = userEvent.setup();
+        const { settle } = await renderWithScene();
+
+        await askForHelp(user);
+        await settle();
+
+        expect(
+          within(helpDialog()!)
+            .getAllByRole("presentation")
+            .map((picture) => picture.getAttribute("src")),
+        ).toEqual(
+          SLEEPER_KINDS.map(
+            () => expect.stringMatching(/^data:image\/png/) as string,
+          ),
+        );
+      });
+    });
+
+    describe("on a slow connection", () => {
+      /** Renders the game with How to play's load held, and asks for it. */
+      async function renderAsking(
+        ask: (user: UserEvent) => Promise<void>,
+      ): Promise<RenderedApp & { readonly help: HeldLoad }> {
+        const help = heldLoad(HelpComponent);
+        const app = await renderApp({
+          provide: LOAD_HELP,
+          useValue: help.load,
+        });
+        await ask(userEvent.setup());
+        // Not settled, as the page settles only once the load is in.
+        TestBed.tick();
+        return { ...app, help };
+      }
+
+      it("has the menu's button busy while it loads", async () => {
+        await renderAsking(askForHelp);
+
+        expect(
+          screen.getByRole("button", { name: "More actions" }),
+        ).toHaveAttribute("aria-busy", "true");
+      });
+
+      it("has the card's button busy while it loads", async () => {
+        await renderAsking(pressHelpOnCard);
+
+        expect(
+          screen.getByRole("button", { name: "How to play" }),
+        ).toHaveAttribute("aria-busy", "true");
+      });
+
+      it("opens over the card once it has loaded, the card's button busy no more", async () => {
+        const { help, settle } = await renderAsking(pressHelpOnCard);
+
+        help.arrive();
+        await settle();
+
+        expect(helpDialog()).toBeVisible();
+        expect(
+          within(screen.getByRole("main")).getByRole("button", {
+            name: "How to play",
+            hidden: true,
+          }),
+        ).not.toHaveAttribute("aria-busy");
+      });
+
+      it("says it couldn't be loaded where it can't, the menu's button busy no more", async () => {
+        const errors = collectErrors();
+        const { help, settle } = await renderAsking(askForHelp);
+
+        help.fail();
+        await settle();
+
+        expect(TestBed.inject(AnnouncerService).message()).toBe(
+          HELP_FAILED_WORDS,
+        );
+        expect(
+          screen.getByRole("button", { name: "More actions" }),
+        ).not.toHaveAttribute("aria-busy");
+        expect(errors).toHaveLength(1);
+      });
     });
   });
 

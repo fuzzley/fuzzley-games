@@ -4,6 +4,8 @@ import {
   afterRenderEffect,
   computed,
   inject,
+  input,
+  output,
   signal,
   viewChild,
 } from "@angular/core";
@@ -14,11 +16,13 @@ import {
   boardFocus,
   boardHostOptions,
   canvasRoom,
+  settledPictures,
 } from "@fz/phaser/canvas";
 import { cssRectStyle, rectAttribute } from "@fz/phaser/layout";
 import { ThemeService } from "@fz/ui/theme";
 import { STILL } from "../../rules/you/steer";
 import type { FuzzSnoozeSceneOptions } from "../../scene/fuzz_snooze_scene";
+import type { Pictures } from "../../view/art/pictures";
 import { type CssLayout, cssLayoutOf, layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
@@ -42,8 +46,6 @@ import { type ShownField, showAlike, shownField } from "./shown_field";
  * The board is an application to assistive technology, named for the sky
  * and described by its keys, so a screen reader hands it the arrow keys
  * rather than reading with them; the canvas in it is hidden.
- *
- * Stand-in: the scene is handed nowhere to put its pictures.
  */
 @Component({
   selector: "app-board",
@@ -68,6 +70,12 @@ export class BoardComponent {
   private readonly settings = inject(SettingsService);
   private readonly held = inject(SHARED_HELD_WAYS);
   private readonly feel = inject(TuningService).feel;
+
+  /** Whether How to play is loading, to open once it arrives. */
+  readonly helpLoading = input.required<boolean>();
+
+  /** Emitted when the player asks for How to play, from the card the game starts from. */
+  readonly openHelp = output();
 
   /** Hands the board the focus, as a game begins and for a press on it. */
   protected readonly boardFocus = boardFocus();
@@ -138,6 +146,18 @@ export class BoardComponent {
     artPalette,
   );
 
+  private readonly picturesState = signal<(() => Pictures) | null>(null);
+
+  /** What returns the fuzzballs' pictures as the scene last drew them, or null before it has. It encodes them as it is first called, so call it only as they are shown. */
+  readonly pictures = this.picturesState.asReadonly();
+
+  /** Takes each drawing's pictures: the first at once, and a later one once the scene's art has settled. */
+  private readonly takePictures = settledPictures<() => Pictures>(
+    (pictures) => {
+      this.picturesState.set(pictures);
+    },
+  );
+
   /** What the scene is handed: plain functions over the board and the game. */
   private readonly sceneOptions: FuzzSnoozeSceneOptions = {
     tick: (deltaMs, steer, hear) => {
@@ -160,8 +180,9 @@ export class BoardComponent {
     onLayout: (layout) => {
       this.laidOut.set(layout);
     },
-    // Nothing in the shell shows a picture yet.
-    onPictures: () => undefined,
+    onPictures: (pictures) => {
+      this.takePictures(pictures);
+    },
   };
 
   /**
@@ -202,6 +223,12 @@ export class BoardComponent {
     this.playPressed.set(true);
     this.held.letGo();
     this.host.nativeElement.focus();
+  }
+
+  /** Asks for How to play, from the card the game starts from. */
+  protected help(): void {
+    this.game.cue("button");
+    this.openHelp.emit();
   }
 
   /** Goes on with the paused game, and hands the focus back to the board. */

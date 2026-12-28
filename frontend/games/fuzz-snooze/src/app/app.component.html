@@ -5,7 +5,7 @@
 -->
 <main class="stage">
   <div class="room" fzPlayRoom (away)="game.pause()">
-    <app-board #board />
+    <app-board #board [helpLoading]="help.loading()" (openHelp)="help.ask()" />
     <!-- Over the board, but outside it, so a screen reader reads it as a page. -->
     @if (board.layout(); as layout) {
       <app-around-sky
@@ -21,7 +21,12 @@
   </div>
 </main>
 
-<app-bar (openSettings)="settingsOpen.set(true)" (handBack)="board.focus()" />
+<app-bar
+  [helpLoading]="help.loading()"
+  (openSettings)="settingsOpen.set(true)"
+  (openHelp)="help.ask()"
+  (handBack)="board.focus()"
+/>
 
 <!-- In the page from the start, so a screen reader is listening to it. -->
 <fz-announcer />
@@ -29,6 +34,8 @@
 @if (game.lastEnd(); as end) {
   <app-result [open]="game.resultOpen()" [end]="end" (tryAgain)="tryAgain()" />
 }
+<!-- How to play, loaded as it first opens. -->
+<ng-container #helpHost />
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />
 <fz-bug-report-dialog [touch]="viewport.isTouchScreen()" />

@@ -19,6 +19,7 @@ import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
+import { ROLES } from "../../testing/roles";
 import { startPlay } from "../../testing/start_play";
 import { layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
@@ -26,28 +27,23 @@ import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { GameService } from "../play/game.service";
 import { BoardComponent } from "./board.component";
 
-/** The colors the page gives the board, as a palette's stylesheet would. */
-const ROLES = {
-  panel: "#f1f3f5",
-  text: "#1f2328",
-  muted: "#5e6978",
-  warning: "#946400",
-};
-
 /**
  * Renders the board on a fake canvas, and waits for its scene to be drawn,
  * unless `readyAtOnce` is false.
  */
 async function renderBoard(options: FakeCanvasOptions = {}): Promise<{
+  component: BoardComponent;
   board: HTMLElement;
   fake: FakePhaserCanvas;
   detectChanges: () => void;
 }> {
   const view = await render(BoardComponent, {
+    inputs: { helpLoading: false },
     providers: [provideFakePhaserCanvas(options)],
   });
   await view.fixture.whenStable();
   return {
+    component: view.fixture.componentInstance,
     board: screen.getByRole("application"),
     fake: TestBed.inject(FakePhaserCanvas),
     detectChanges: () => {
@@ -221,13 +217,16 @@ describe("BoardComponent", () => {
     });
   });
 
-  it("sounds as a button does at Play", async () => {
-    await renderBoard();
+  it.each(["Play", "How to play"])(
+    "sounds as a button does at %s",
+    async (name) => {
+      await renderBoard();
 
-    await userEvent.click(screen.getByRole("button", { name: "Play" }));
+      await userEvent.click(screen.getByRole("button", { name }));
 
-    expect(TestBed.inject(GameService).takeSounds()).toEqual(["button"]);
-  });
+      expect(TestBed.inject(GameService).takeSounds()).toEqual(["button"]);
+    },
+  );
 
   it.each([
     ["the game going on", "Resume", "resume"],
@@ -270,14 +269,15 @@ describe("BoardComponent", () => {
 
     /** Runs the scene the board hands its canvas, as Phaser would. */
     async function runBoardScene(): Promise<{
+      component: BoardComponent;
       board: HTMLElement;
       run: SceneRun<HostedScene>;
       detectChanges: () => void;
     }> {
-      const { board, fake, detectChanges } = await renderBoard();
+      const { component, board, fake, detectChanges } = await renderBoard();
       const run = await runShownScene(fake, board);
       run.advance(16);
-      return { board, run, detectChanges };
+      return { component, board, run, detectChanges };
     }
 
     it("publishes where the scene laid the sky out", async () => {
@@ -313,6 +313,12 @@ describe("BoardComponent", () => {
       run.advance(16);
 
       expect(game.takeSounds()).toEqual([]);
+    });
+
+    it("hands on the pictures of the fuzzballs the scene draws", async () => {
+      const { component } = await runBoardScene();
+
+      expect(component.pictures()?.().you).toMatch(/^data:image\/png/);
     });
 
     it("hands the scene the page's colors", async () => {

@@ -18,7 +18,9 @@
   @if (shownCard) {
     <app-board-card
       [card]="shownCard"
+      [helpLoading]="helpLoading()"
       (playGame)="play()"
+      (openHelp)="help()"
       (resumeGame)="resume()"
       (newGame)="newGame()"
     />

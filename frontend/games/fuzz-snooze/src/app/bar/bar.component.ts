@@ -1,8 +1,9 @@
-import { Component, computed, inject, output } from "@angular/core";
+import { Component, computed, inject, input, output } from "@angular/core";
 import {
   type BarOverflowAction,
   BarOverflowComponent,
   type BarOverflowItem,
+  HELP_MENU_ACTION,
   NEW_GAME_MENU_ACTION,
   SETTINGS_MENU_ACTION,
   withHomeLink,
@@ -15,6 +16,7 @@ import { GameService } from "../play/game.service";
 /** The actions the menu offers at every size. */
 const MENU_ACTIONS = [
   SETTINGS_MENU_ACTION,
+  HELP_MENU_ACTION,
   NEW_GAME_MENU_ACTION,
 ] as const satisfies readonly BarOverflowAction[];
 
@@ -23,8 +25,8 @@ type MenuAction = (typeof MENU_ACTIONS)[number]["id"];
 
 /**
  * Shows the game bar: the link home, the game's name, Pause, and the menu,
- * which holds Settings and New game at every size, and on the narrowest the
- * link home too.
+ * which holds Settings, How to play and New game at every size, and on the
+ * narrowest the link home too.
  */
 @Component({
   selector: "app-bar",
@@ -36,8 +38,14 @@ export class BarComponent {
   protected readonly game = inject(GameService);
   protected readonly viewport = inject(GameViewportService);
 
+  /** Whether How to play is loading, which shows the menu's button busy. */
+  readonly helpLoading = input.required<boolean>();
+
   /** Emitted when the player asks for the settings. */
   readonly openSettings = output();
+
+  /** Emitted when the player asks for How to play. */
+  readonly openHelp = output();
 
   /** Emitted when the board should take the focus, as the game goes on. */
   readonly handBack = output();
@@ -66,6 +74,9 @@ export class BarComponent {
     switch (id) {
       case "settings":
         this.openSettings.emit();
+        break;
+      case "help":
+        this.openHelp.emit();
         break;
       case "new-game":
         void this.game.newGame();

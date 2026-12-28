@@ -5,8 +5,8 @@ import { KeepKeysDirective } from "@fz/phaser/canvas";
 export type BoardCard = "start" | "paused";
 
 /**
- * Shows the card over the sky: the one the game starts from, with Play, or
- * Paused, with Resume and New game.
+ * Shows the card over the sky: the one the game starts from, with Play and
+ * How to play, or Paused, with Resume and New game.
  *
  * Its buttons take their keys themselves (`fzKeepKeys`), so the board's
  * scene never hears a press meant for one.
@@ -21,8 +21,14 @@ export class BoardCardComponent {
   /** The card to show. */
   readonly card = input.required<BoardCard>();
 
+  /** Whether How to play is loading, which shows its button busy. */
+  readonly helpLoading = input.required<boolean>();
+
   /** Emitted when the player presses Play. */
   readonly playGame = output();
+
+  /** Emitted when the player presses How to play. */
+  readonly openHelp = output();
 
   /** Emitted when the player presses Resume. */
   readonly resumeGame = output();

@@ -4,14 +4,25 @@
     <div class="card">
       <p class="card-title">Fuzz Snooze</p>
       <p>Wake the sleepyheads before they land on your rug.</p>
-      <button
-        type="button"
-        class="fz-button"
-        fzKeepKeys
-        (click)="playGame.emit()"
-      >
-        Play
-      </button>
+      <div class="card-actions">
+        <button
+          type="button"
+          class="fz-button"
+          fzKeepKeys
+          (click)="playGame.emit()"
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          class="fz-button fz-button-secondary"
+          fzKeepKeys
+          [attr.aria-busy]="helpLoading() || null"
+          (click)="openHelp.emit()"
+        >
+          How to play
+        </button>
+      </div>
     </div>
   }
   @case ("paused") {

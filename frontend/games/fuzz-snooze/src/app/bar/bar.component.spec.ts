@@ -16,15 +16,20 @@ import { BarComponent } from "./bar.component";
 interface RenderedBar {
   readonly user: UserEvent;
   readonly openSettings: ReturnType<typeof vi.fn>;
+  readonly openHelp: ReturnType<typeof vi.fn>;
   readonly handBack: ReturnType<typeof vi.fn>;
 }
 
-/** Renders the bar, and listens to what it asks for. */
-async function renderBar(): Promise<RenderedBar> {
+/** Renders the bar, How to play loading or not, and listens to what it asks for. */
+async function renderBar(helpLoading = false): Promise<RenderedBar> {
   const openSettings = vi.fn();
+  const openHelp = vi.fn();
   const handBack = vi.fn();
-  await render(BarComponent, { on: { openSettings, handBack } });
-  return { user: userEvent.setup(), openSettings, handBack };
+  await render(BarComponent, {
+    inputs: { helpLoading },
+    on: { openSettings, openHelp, handBack },
+  });
+  return { user: userEvent.setup(), openSettings, openHelp, handBack };
 }
 
 /** Returns the page's one heading, which names the game. */
@@ -33,7 +38,7 @@ function title(): HTMLElement {
 }
 
 describe("BarComponent", () => {
-  renderOnceFirst(renderBar, shellSpecProviders());
+  renderOnceFirst(() => renderBar(), shellSpecProviders());
 
   it.each([
     ["a roomy screen", 1280, 800],
@@ -90,12 +95,12 @@ describe("BarComponent", () => {
     }).toEqual({ outcome: "playing", handedBack: 1 });
   });
 
-  it("holds Settings and New game in the menu", async () => {
+  it("holds Settings, How to play and New game in the menu", async () => {
     const { user } = await renderBar();
 
     const items = await openBarMenu(user);
 
-    expect(items).toEqual(["Settings", "New game"]);
+    expect(items).toEqual(["Settings", "How to play", "New game"]);
   });
 
   it("asks for the settings from the menu", async () => {
@@ -105,6 +110,23 @@ describe("BarComponent", () => {
     await user.click(screen.getByRole("menuitem", { name: "Settings" }));
 
     expect(openSettings).toHaveBeenCalledOnce();
+  });
+
+  it("asks for How to play from the menu", async () => {
+    const { user, openHelp } = await renderBar();
+    await openBarMenu(user);
+
+    await user.click(screen.getByRole("menuitem", { name: "How to play" }));
+
+    expect(openHelp).toHaveBeenCalledOnce();
+  });
+
+  it("shows the menu's button busy while How to play loads", async () => {
+    await renderBar(true);
+
+    expect(
+      screen.getByRole("button", { name: "More actions" }),
+    ).toHaveAttribute("aria-busy", "true");
   });
 
   it("starts a new game from the menu", async () => {
@@ -134,6 +156,11 @@ describe("BarComponent", () => {
 
     const items = await openBarMenu(user);
 
-    expect(items).toEqual(["Fuzzley Games", "Settings", "New game"]);
+    expect(items).toEqual([
+      "Fuzzley Games",
+      "Settings",
+      "How to play",
+      "New game",
+    ]);
   });
 });
