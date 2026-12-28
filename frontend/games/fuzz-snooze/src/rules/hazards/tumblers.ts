@@ -9,6 +9,7 @@ import { tumbleSpeedAt, tumbleWaitAt } from "../field/waves";
 import type { Flock, Sleeper } from "../flock/flock";
 import type { SleeperKind } from "../flocks/kinds";
 import { stepsIn } from "../stepper";
+import type { Tuning } from "../tuning";
 import { landOnRug } from "./rug";
 
 /**
@@ -35,6 +36,11 @@ export interface Tumbler extends Moving {
   steps: number;
   /** The side its fall swings to: left (-1) or right (1). */
   readonly side: -1 | 1;
+}
+
+/** Returns how many steps a sleeper rocks for before it rolls out, at the pace. */
+export function tumbleTellSteps({ tumbleTellMs, pace }: Tuning): number {
+  return stepsIn(tumbleTellMs / pace);
 }
 
 /** Counts the flock a step on to its next tumbler, and has one of those it has left start to rock as the time comes. */
@@ -71,8 +77,7 @@ export function takeLastFewsTurn(field: Field, flock: Flock): void {
 
 /** Has each sleeper that rocks do so for a step more, and roll out once it has rocked for long enough, but for one that static is on its way to. */
 export function rockSleepers(field: Field, flock: Flock): void {
-  const { tuning } = field;
-  const tellSteps = stepsIn(tuning.tumbleTellMs / tuning.pace);
+  const tellSteps = tumbleTellSteps(field.tuning);
   for (const sleeper of [...flock.sleepers]) {
     if (sleeper.rocking < 0 || sleeper.staticIn >= 0) continue;
     sleeper.rocking += 1;

@@ -447,15 +447,15 @@ describe("the last 3 roll out", () => {
 
   it("has them come down, each turning to its own side", () => {
     const tumblers = [
-      { x: 3, y: 4, kind: "light", side: -1, fallSteps: 108, steps: 27 },
-      { x: 5, y: 7, kind: "deep", side: 1, fallSteps: 108, steps: 9 },
+      { x: 3, y: 4, kind: "light", side: -1, fallSteps: 108, steps: 63 },
+      { x: 5, y: 7, kind: "deep", side: 1, fallSteps: 108, steps: 45 },
     ] as const;
 
     const [, ...falling] = seenIn(frameAt(0, { tumblers }));
 
     expect(falling).toMatchObject([
-      { body: "light-rest", turn: -180 },
-      { body: "deep-rest", turn: 60 },
+      { body: "light-rest", turn: -420 },
+      { body: "deep-rest", turn: 300 },
     ]);
   });
 

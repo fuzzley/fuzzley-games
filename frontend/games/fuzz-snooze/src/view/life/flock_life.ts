@@ -65,8 +65,12 @@ function stretchOf(sleeper: Readonly<Sleeper>, moment: Moment): number {
 function rockOf(sleeper: Readonly<Sleeper>, moment: Moment): number {
   const { rocking } = sleeper;
   if (rocking < 0) return 0;
-  const { rockDegrees, rockMs } = moment.feel;
   const steps = isStruck(sleeper) ? rocking : countedUp(rocking, moment);
+  return rockedIn(steps, moment.feel);
+}
+
+/** Returns how far a sleeper is rocked, in degrees clockwise, so many steps after it started to. */
+export function rockedIn(steps: number, { rockDegrees, rockMs }: Feel): number {
   return rockDegrees * swungAt(steps * STEP_MS, rockMs);
 }
 

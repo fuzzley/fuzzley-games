@@ -269,11 +269,12 @@ export function feelFor(feel: Feel, welcomesMotion: boolean): Feel {
 
 /**
  * Returns a feel with Less motion: 1 tuft at a wake, no shake, a bolt that
- * holds one shape, no sway as a woken sleeper rises, no breath, no turn as a
- * tumbler falls, no wobble of a yawn and no lean of yours. What tells the
- * player something still moves, as a sleeper rocks before it rolls out and a
- * tumbler comes over to where it is in your way, and so does the flock as it
- * settles at the end, slowly and once.
+ * holds one shape, no sway as a woken sleeper rises, no breath, no turning
+ * round as a tumbler falls, which only comes upright from its rock, no wobble
+ * of a yawn and no lean of yours. What tells the player something still moves,
+ * as a sleeper rocks before it rolls out and a tumbler comes over to where it
+ * is in your way, and so does the flock as it settles at the end, slowly and
+ * once.
  */
 function lessMotionOf(feel: Feel): Feel {
   return {

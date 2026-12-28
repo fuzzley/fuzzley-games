@@ -1,4 +1,6 @@
-import type { Tumbler } from "../../rules/hazards/tumblers";
+import { type Tumbler, tumbleTellSteps } from "../../rules/hazards/tumblers";
+import { tuningAt } from "../../rules/speed";
+import { PINNED_TUNING } from "../../rules/tuning";
 import { AS_STEPPED, sleeperOf, tumblerOf } from "../../testing/built_field";
 import { type Feel, PINNED_FEEL } from "../feel";
 import { BREATHLESS } from "../testing/layout_and_feel";
@@ -6,6 +8,12 @@ import { poseSleeper } from "./flock_life";
 import type { Moment } from "./moment";
 import { type Pose, createPose } from "./pose";
 import { poseTumbler } from "./tumbler_life";
+
+/** The numbers at Slow, where a sleeper rolls out well over to one side of its rock. */
+const SLOW = tuningAt("slow", PINNED_TUNING);
+
+/** A feel in which no one rocks before it rolls out, so how it turns as it falls stands alone. */
+const UNROCKED: Feel = { ...PINNED_FEEL, rockDegrees: 0 };
 
 /** Returns how a tumbler is posed, as of its last step but for what is named of the moment. */
 function posed(tumbler: Partial<Tumbler>, moment: Partial<Moment> = {}): Pose {
@@ -24,15 +32,20 @@ describe("poseTumbler", () => {
     expect(pose).toMatchObject({ x: 2.5, y: 6.5, face: "asleep", lift: 0 });
   });
 
-  it.each(["light", "sinker"] as const)(
-    "leaves its place in the flock as it lay there, a %s one",
-    (kind) => {
+  it.each([
+    { kind: "light", side: 1 },
+    { kind: "sinker", side: -1 },
+  ] as const)(
+    "leaves its place in the flock as it lay there, a $kind one that falls to the side $side",
+    ({ kind, side }) => {
       const lay = createPose();
-      const moment = { ...AS_STEPPED, feel: BREATHLESS };
-      poseSleeper(lay, sleeperOf({ x: 3, y: 6, kind }, 0), moment);
+      const moment = { ...AS_STEPPED, feel: BREATHLESS, tuning: SLOW };
+      const rocking = tumbleTellSteps(SLOW) - 1;
+      poseSleeper(lay, sleeperOf({ x: 3, y: 6, kind, rocking }, 0), moment);
 
-      const falls = posed({ kind, steps: 1 }, { share: 0, feel: BREATHLESS });
+      const falls = posed({ kind, side, steps: 1 }, { ...moment, share: 0 });
 
+      expect(lay.turnDegrees).toBeGreaterThan(10);
       expect(falls).toEqual(lay);
     },
   );
@@ -51,14 +64,19 @@ describe("poseTumbler", () => {
     ({ side, turn }) => {
       const fallSteps = 108;
 
-      expect(posed({ side, fallSteps, steps: 54 }).turnDegrees).toBe(turn);
+      const { turnDegrees } = posed(
+        { side, fallSteps, steps: 54 },
+        { feel: UNROCKED },
+      );
+
+      expect(turnDegrees).toBe(turn);
     },
   );
 
   it("turns on evenly between two steps", () => {
     const { turnDegrees } = posed(
       { fallSteps: 108, steps: 28 },
-      { share: 0.5 },
+      { share: 0.5, feel: UNROCKED },
     );
 
     expect(turnDegrees).toBeCloseTo((720 * 27.5) / 108);
@@ -71,7 +89,10 @@ describe("poseTumbler", () => {
   ])(
     "turns the whole number of times nearest to 900 ms each: by $turn degrees halfway down $fallSteps steps",
     ({ fallSteps, turn }) => {
-      const { turnDegrees } = posed({ fallSteps, steps: fallSteps / 2 });
+      const { turnDegrees } = posed(
+        { fallSteps, steps: fallSteps / 2 },
+        { feel: UNROCKED },
+      );
 
       expect(turnDegrees).toBeCloseTo(turn);
     },
@@ -86,9 +107,15 @@ describe("poseTumbler", () => {
     },
   );
 
-  it("falls without a turn where a turn takes forever, as with Less motion", () => {
+  it("only comes upright from its rock where a turn takes forever, as with Less motion", () => {
     const feel: Feel = { ...PINNED_FEEL, tumbleTurnMs: Infinity };
 
-    expect(posed({ steps: 50 }, { feel }).turnDegrees).toBe(0);
+    const [leaves, halfway, lands] = [0, 60, 120].map(
+      (steps) => posed({ steps }, { feel, tuning: SLOW }).turnDegrees,
+    );
+
+    expect(leaves).toBeCloseTo(12.3, 1);
+    expect(halfway).toBeCloseTo(6.15, 1);
+    expect(lands).toBeCloseTo(0);
   });
 });
