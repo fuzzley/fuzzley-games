@@ -46,7 +46,7 @@ import { STEP_MS } from "../rules/stepper";
 import { PINNED_TUNING } from "../rules/tuning";
 import { STILL } from "../rules/you/steer";
 import { PICTURES } from "../testing/pictures";
-import { ROLES } from "../testing/roles";
+import { LIGHT_ROLES } from "../testing/roles";
 import { playToLanding, startPlay } from "../testing/start_play";
 import type { Pictures } from "../view/art/pictures";
 import { ART_ROLES } from "../view/colors/art_palette";
@@ -513,7 +513,7 @@ describe("AppComponent", () => {
 
     describe("with the scene the board loads", () => {
       beforeEach(() => {
-        paintRoles(ART_ROLES, ROLES);
+        paintRoles(ART_ROLES, LIGHT_ROLES);
       });
 
       /** Renders the game, and runs the scene the board hands its canvas, its first frame drawn. */

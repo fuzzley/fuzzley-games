@@ -28,18 +28,13 @@ import { DEFAULT_TOUCH, type TouchSettings } from "../view/input/touch";
 import { SnoozePlay } from "../view/snooze_play";
 import type { SoundName } from "../view/sounds/sounds";
 import { type FieldParts, builtField } from "./built_field";
+import { DARK_ROLES, LIGHT_ROLES } from "./roles";
 
 /** The art's colors in a light palette. */
-export const LIGHT: ArtPalette = artPalette(
-  { panel: "#f1f3f5", text: "#1b1f24", muted: "#5e6978", warning: "#946400" },
-  "light",
-);
+export const LIGHT: ArtPalette = artPalette(LIGHT_ROLES, "light");
 
 /** The art's colors in a dark palette. */
-export const DARK: ArtPalette = artPalette(
-  { panel: "#172741", text: "#e6edf7", muted: "#92a4c0", warning: "#fee267" },
-  "dark",
-);
+export const DARK: ArtPalette = artPalette(DARK_ROLES, "dark");
 
 /** Plays the shell's part: a field's play, which the scene moves on, and what the scene tells it, kept. */
 export class FakeShell implements FuzzSnoozeSceneOptions {

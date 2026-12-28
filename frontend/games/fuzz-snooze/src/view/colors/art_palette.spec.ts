@@ -1,7 +1,7 @@
 import { FUZZBALL_INKS } from "@fz/phaser/color";
 import { artPalette } from "./art_palette";
 
-/** The roles of a page, as a palette's stylesheet sets them. */
+/** The roles of a page, each a color of its own. */
 const ROLES = {
   panel: "#182845",
   text: "#f1f5fd",

@@ -1,17 +1,10 @@
-import path from "node:path";
 import { colorNumber, mixColors } from "@fz/phaser/color";
 import { FUZZBALL } from "@fz/style/fuzzball";
-import { stylesheetPalettes } from "@fz/style/testing";
 import { against, holdContrast } from "@fz/style/testing/contrast";
+import { PALETTES } from "../../testing/roles";
 import { FUZZBALLS } from "../art/fuzzballs";
 import { PINNED_FEEL } from "../feel";
 import { ART_ROLES, artPalette } from "./art_palette";
-
-/** The game's palettes, as its global stylesheet sets them. */
-const PALETTES = stylesheetPalettes(
-  // Built from `import.meta.dirname`, since jsdom's `URL` isn't Node's.
-  path.join(import.meta.dirname, "../../app/styles/global.scss"),
-);
 
 /** The eyes every fuzzball wears, as the house's fuzzball has them. */
 const EYES = colorNumber(FUZZBALL.ink);

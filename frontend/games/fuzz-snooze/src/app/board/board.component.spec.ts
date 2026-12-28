@@ -20,7 +20,7 @@ import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { userEvent } from "@testing-library/user-event";
-import { ROLES } from "../../testing/roles";
+import { LIGHT_ROLES } from "../../testing/roles";
 import { startPlay } from "../../testing/start_play";
 import { layoutOf } from "../../view/board/layout";
 import { ART_ROLES, artPalette } from "../../view/colors/art_palette";
@@ -312,7 +312,7 @@ describe("BoardComponent", () => {
     }, 30_000);
 
     beforeEach(() => {
-      paintRoles(ART_ROLES, ROLES);
+      paintRoles(ART_ROLES, LIGHT_ROLES);
     });
 
     /** Runs the scene the board hands its canvas, as Phaser would. */
@@ -373,7 +373,7 @@ describe("BoardComponent", () => {
       const { run } = await runBoardScene();
 
       expect(run.scene).toMatchObject({
-        sky: { ground: { fillColor: artPalette(ROLES, "light").ground } },
+        sky: { ground: { fillColor: artPalette(LIGHT_ROLES, "light").ground } },
       });
     });
   });
