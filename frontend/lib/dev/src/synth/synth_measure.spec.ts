@@ -2,11 +2,13 @@ import {
   amplitudeAt,
   energyShares,
   frames,
+  loudestNoteOf,
   loudness,
   measure,
   seam,
   spectrum,
 } from "./synth_measure.ts";
+import { pitch } from "./synth_music.ts";
 import { SR, gain, mix, osc, silence } from "./synth_signal.ts";
 
 describe("spectrum", () => {
@@ -38,6 +40,25 @@ describe("amplitudeAt", () => {
       expect.closeTo(0.5, 3) as unknown,
       expect.closeTo(0, 3) as unknown,
     ]);
+  });
+});
+
+describe("loudestNoteOf", () => {
+  /** A strong E5 over a weak C5. */
+  const chord = mix([
+    gain(osc("sine", pitch("C5"), 0.5), 0.2),
+    gain(osc("sine", pitch("E5"), 0.5), 0.5),
+  ]);
+
+  it("names the note that rings loudest, of those it is handed alone", () => {
+    expect([
+      loudestNoteOf(chord, ["C5", "E5", "D5"]),
+      loudestNoteOf(chord, ["D5", "C5"]),
+    ]).toEqual(["E5", "C5"]);
+  });
+
+  it("throws with no note to choose from", () => {
+    expect(() => loudestNoteOf(chord, [])).toThrow(RangeError);
   });
 });
 

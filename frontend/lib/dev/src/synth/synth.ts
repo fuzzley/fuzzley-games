@@ -91,6 +91,7 @@ export {
   amplitudeAt,
   energyShares,
   frames,
+  loudestNoteOf,
   loudness,
   measure,
   seam,

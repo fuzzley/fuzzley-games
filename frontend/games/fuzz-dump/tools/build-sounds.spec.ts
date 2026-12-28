@@ -1,41 +1,16 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { builtSpriteOf, changedBuiltFiles } from "@fz/dev/sounds";
-import { SR, type Signal, energyShares, loudness } from "@fz/dev/synth";
+import {
+  builtSpriteOf,
+  changedBuiltFiles,
+  measuredSounds,
+  soundNamed,
+} from "@fz/dev/sounds";
+import { SR, type Signal } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
 import { SOUNDS } from "../src/view/sounds/sounds";
-import { type Recipe, SOUND_BUILD } from "./build-sounds.mjs";
+import { SOUND_BUILD } from "./build-sounds.mjs";
 import pinnedMeasures from "./sounds/measures.json";
-
-/** Describes a sound by its pinned measures, taken from the port as it was first made. */
-interface Measures {
-  /** Its length, in milliseconds. */
-  readonly ms: number;
-  /** Its loudest sample, in dB below full scale: the design's peak. */
-  readonly peak: number;
-  /** Its level over its whole length, in dB below full scale. */
-  readonly rms: number;
-  /** Where its energy centers, in Hz. */
-  readonly centroid: number;
-}
-
-/** The pinned measures of the game's sounds, by name. */
-const PINNED: ReadonlyMap<string, Measures> = new Map(
-  Object.entries(pinnedMeasures),
-);
-
-/** Describes a recipe's sound, finished and measured, beside its pinned measures. */
-interface Measured extends Measures {
-  readonly name: string;
-  readonly x: Signal;
-  /** When it peaks, in milliseconds from its start. */
-  readonly peakAtMs: number;
-  /** The share of its energy under 200 Hz, from 0 to 1. */
-  readonly low: number;
-  /** The share of its energy over 6 kHz, from 0 to 1. */
-  readonly high: number;
-  readonly pinned: Measures;
-}
 
 /** Returns when a sound peaks, in milliseconds from its start. */
 function peakAtMsOf(x: Signal): number {
@@ -46,42 +21,8 @@ function peakAtMsOf(x: Signal): number {
   return (loudest / SR) * 1000;
 }
 
-/**
- * Returns a recipe's sound, finished and measured as its measures were
- * pinned, its energy read by `energyShares()`, or throws for one with no
- * measures pinned.
- */
-function measured(recipe: Recipe): Measured {
-  const pinned = PINNED.get(recipe.name);
-  if (pinned === undefined) {
-    throw new Error(`No measures are pinned for "${recipe.name}".`);
-  }
-  const x = SOUND_BUILD.finish(recipe);
-  const { peak, rms } = loudness(x);
-  const shares = energyShares(x);
-  return {
-    name: recipe.name,
-    x,
-    ms: (x.length / SR) * 1000,
-    peak,
-    rms,
-    centroid: shares.centroid,
-    peakAtMs: peakAtMsOf(x),
-    low: shares.under(200),
-    high: shares.over(6000),
-    pinned,
-  };
-}
-
-/** Every recipe's sound, finished and measured once for every case. */
-const MEASURED = SOUND_BUILD.recipes.map(measured);
-
-/** Returns a recipe's sound, finished and measured, by its name, or throws for a name no recipe has. */
-function measuredOf(name: string): Measured {
-  const found = MEASURED.find((sound) => sound.name === name);
-  if (found === undefined) throw new Error(`No recipe makes "${name}".`);
-  return found;
-}
+/** Every recipe's sound, finished and measured once for every case, beside its pinned measures, taken from the port as it was first made. */
+const MEASURED = measuredSounds(SOUND_BUILD, pinnedMeasures);
 
 /** The sprite the recipes make now. */
 const SPRITE = builtSpriteOf(
@@ -124,7 +65,7 @@ describe("the shipped sprite", () => {
 
 describe("each sound, held to its pinned measures", () => {
   it("pins measures for every sound of the view's, in its order, and no other", () => {
-    expect([...PINNED.keys()]).toEqual(SOUNDS);
+    expect(Object.keys(pinnedMeasures)).toEqual(SOUNDS);
   });
 
   it.each(MEASURED)(
@@ -161,34 +102,33 @@ describe("each sound, held to its pinned measures", () => {
 describe("each sound, held to the design's bounds", () => {
   it.each(MEASURED)(
     "$name keeps no more than 3% of its energy under 200 Hz, which a phone's speaker loses",
-    ({ low }) => {
-      expect(low).toBeLessThanOrEqual(0.03);
+    ({ shares }) => {
+      expect(shares.under(200)).toBeLessThanOrEqual(0.03);
     },
   );
 
   it.each(MEASURED)(
     "$name keeps no more than 0.1% of its energy over 6 kHz, where a small speaker turns harsh",
-    ({ high }) => {
-      expect(high).toBeLessThanOrEqual(0.001);
+    ({ shares }) => {
+      expect(shares.over(6000)).toBeLessThanOrEqual(0.001);
     },
   );
 
   it.each(MEASURED)(
     "$name starts and ends at zero, peaks no sooner than 2 ms in, and never above -3 dBFS",
-    ({ x, peakAtMs, peak }) => {
+    ({ x, peak }) => {
       expect({
         atZero: x[0] === 0 && x.at(-1) === 0,
-        lateEnough: peakAtMs >= 2,
+        lateEnough: peakAtMsOf(x) >= 2,
         over: peak > -3,
       }).toEqual({ atZero: true, lateEnough: true, over: false });
     },
   );
 
   it("is quietest where heard most: a move peaks at -22 dBFS, and a clear of 4 rows at -4", () => {
-    expect([measuredOf("move").peak, measuredOf("row-4").peak]).toEqual([
-      expect.closeTo(-22, 6),
-      expect.closeTo(-4, 6),
-    ]);
+    expect(
+      ["move", "row-4"].map((name) => soundNamed(MEASURED, name).peak),
+    ).toEqual([expect.closeTo(-22, 6), expect.closeTo(-4, 6)]);
   });
 });
 

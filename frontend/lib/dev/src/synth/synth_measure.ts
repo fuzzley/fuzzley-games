@@ -4,6 +4,7 @@
 // and catch what is broken, thin, dull or too quiet for a phone; a person's
 // ear decides the rest.
 
+import { pitch } from "./synth_music.ts";
 import { SR, type Signal, filter, shelf } from "./synth_signal.ts";
 
 /** A band a sound's energy is reported in, by its upper edge in Hz. */
@@ -173,6 +174,15 @@ export function amplitudeAt(x: Signal, freq: number): number {
     weights += w;
   });
   return (2 * Math.hypot(re, im)) / weights;
+}
+
+/** Returns the note a sound rings loudest, of some notes by name, such as "C5", or throws for none to choose from. */
+export function loudestNoteOf(x: Signal, notes: readonly string[]): string {
+  const [loudest] = notes
+    .map((note) => ({ note, amplitude: amplitudeAt(x, pitch(note)) }))
+    .sort((one, other) => other.amplitude - one.amplitude);
+  if (!loudest) throw new RangeError("There is no note to choose from.");
+  return loudest.note;
 }
 
 /** Returns a level in dB, a billionth's for silence. */

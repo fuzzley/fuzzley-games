@@ -2,20 +2,22 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import {
   type BuiltSprite,
+  type MeasuredSound,
   builtSpriteOf,
   changedBuiltFiles,
+  measuredSounds,
+  soundNamed,
   spriteDigestOf,
 } from "@fz/dev/sounds";
 import {
   SR,
   type Signal,
   amplitudeAt,
-  energyShares,
+  loudestNoteOf,
   loudness,
   mix,
   osc,
   pitch,
-  silence,
 } from "@fz/dev/synth";
 import shipped from "../src/scene/sounds/sprite.json";
 import { SOUND_NAMES } from "../src/view/sounds/sounds";
@@ -24,26 +26,6 @@ import { RECIPES as ANSWERS } from "./sounds/answers.mjs";
 import { RECIPES as HOUSE } from "./sounds/house.mjs";
 import pinnedMeasures from "./sounds/measures.json";
 import { RECIPES as REQUESTS } from "./sounds/requests.mjs";
-
-/** Describes a sound by its pinned baseline measures. */
-interface Measures {
-  readonly ms: number;
-  /** Its loudest sample, in dB below full scale. */
-  readonly peak: number;
-  /** Its level over its whole length, in dB below full scale. */
-  readonly rms: number;
-  /** The mean frequency of its power, in Hz. */
-  readonly centroid: number;
-  /** The share of its energy from 250 to 900 Hz, from 0 to 1. */
-  readonly mid: number;
-  /** The share of its energy above 6 kHz, from 0 to 1. */
-  readonly high: number;
-}
-
-/** The pinned baseline measures of the game's sounds, by name. */
-const BASELINE: ReadonlyMap<string, Measures> = new Map(
-  Object.entries(pinnedMeasures),
-);
 
 /** Returns an amplitude in dB. */
 function decibels(amplitude: number): number {
@@ -57,52 +39,8 @@ function sum(values: Iterable<number>): number {
   return total;
 }
 
-/**
- * Returns a sound measured the same way the pinned baseline in
- * `tools/sounds/measures.json` was: its power read by one transform over its
- * whole length, padded with silence to a power of two, as `energyShares()`
- * reads it, so its numbers are comparable.
- */
-function measuresOf(x: Signal): Measures {
-  const { peak, rms } = loudness(x);
-  const shares = energyShares(x);
-  return {
-    ms: (x.length / SR) * 1000,
-    peak,
-    rms,
-    centroid: shares.centroid,
-    // The band's edges in it, as the baseline counted them.
-    mid: shares.between(250, 900),
-    high: shares.over(6000),
-  };
-}
-
-/** Describes a recipe's sound, finished and measured, beside its pinned baseline measures. */
-interface Measured extends Measures {
-  readonly name: string;
-  readonly x: Signal;
-  readonly baseline: Measures;
-}
-
-/** Returns a recipe's sound, finished and measured, or throws for one with no pinned baseline. */
-function measured(recipe: Recipe): Measured {
-  const baseline = BASELINE.get(recipe.name);
-  if (baseline === undefined) {
-    throw new Error(`No pinned baseline measures "${recipe.name}".`);
-  }
-  const x = SOUND_BUILD.finish(recipe);
-  return { name: recipe.name, x, ...measuresOf(x), baseline };
-}
-
-/** Every recipe's sound, finished and measured once for every case. */
-const MEASURED = SOUND_BUILD.recipes.map(measured);
-
-/** Returns a recipe's sound, finished and measured, by its name, or throws for a name no recipe has. */
-function measuredOf(name: string): Measured {
-  const found = MEASURED.find((sound) => sound.name === name);
-  if (found === undefined) throw new Error(`No recipe makes "${name}".`);
-  return found;
-}
+/** Every recipe's sound, finished and measured once for every case, beside its pinned measures. */
+const MEASURED = measuredSounds(SOUND_BUILD, pinnedMeasures);
 
 /**
  * The notes of the house's key, `@fz/dev/synth`'s C major pentatonic, from
@@ -122,19 +60,8 @@ const SCALE: readonly string[] = [
   "C6",
 ];
 
-/** Returns the note a sound rings loudest, of some notes, or of {@link SCALE} if none are given. */
-function loudestNoteOf(x: Signal, notes = SCALE): string {
-  const heard = notes.map((note) => ({
-    note,
-    amplitude: amplitudeAt(x, pitch(note)),
-  }));
-  return heard.reduce((most, each) =>
-    each.amplitude > most.amplitude ? each : most,
-  ).note;
-}
-
 /** Returns the sprite of some sounds, finished and measured, as the build packs it. */
-function spriteOfSounds(sounds: readonly Measured[]): BuiltSprite {
+function spriteOfSounds(sounds: readonly MeasuredSound[]): BuiltSprite {
   return builtSpriteOf(sounds.map(({ name, x }) => ({ name, takes: [x] })));
 }
 
@@ -196,54 +123,52 @@ describe("the shipped sprite", () => {
 
 describe("each sound, held to its pinned measures", () => {
   it("pins a baseline for every sound of the view's, in order, and no other", () => {
-    expect([...BASELINE.keys()]).toEqual(SOUND_NAMES);
+    expect(Object.keys(pinnedMeasures)).toEqual(SOUND_NAMES);
   });
 
   it.each(MEASURED)(
     "$name lasts as long as pinned, within 10%",
-    ({ ms, baseline }) => {
-      expect(Math.abs(ms / baseline.ms - 1)).toBeLessThanOrEqual(0.1);
+    ({ ms, pinned }) => {
+      expect(Math.abs(ms / pinned.ms - 1)).toBeLessThanOrEqual(0.1);
     },
   );
 
   it.each(MEASURED)(
     "$name peaks at its pinned peak, within 1 dB",
-    ({ peak, baseline }) => {
-      expect(Math.abs(peak - baseline.peak)).toBeLessThanOrEqual(1);
+    ({ peak, pinned }) => {
+      expect(Math.abs(peak - pinned.peak)).toBeLessThanOrEqual(1);
     },
   );
 
   it.each(MEASURED)(
     "$name sits at its pinned level, within 1 dB",
-    ({ rms, baseline }) => {
-      expect(Math.abs(rms - baseline.rms)).toBeLessThanOrEqual(1);
+    ({ rms, pinned }) => {
+      expect(Math.abs(rms - pinned.rms)).toBeLessThanOrEqual(1);
     },
   );
 
   it.each(MEASURED)(
     "$name centers its energy where pinned, within 15%",
-    ({ centroid, baseline }) => {
-      expect(Math.abs(centroid / baseline.centroid - 1)).toBeLessThanOrEqual(
+    ({ centroid, pinned }) => {
+      expect(Math.abs(centroid / pinned.centroid - 1)).toBeLessThanOrEqual(
         0.15,
       );
     },
   );
 
-  it("measures none of a silent sound's energy from 250 to 900 Hz", () => {
-    expect(measuresOf(silence(0.1)).mid).toBe(0);
-  });
-
   it.each(MEASURED)(
     "$name keeps as much of its energy from 250 to 900 Hz as pinned, within 10 points",
-    ({ mid, baseline }) => {
-      expect(Math.abs(mid - baseline.mid)).toBeLessThanOrEqual(0.1);
+    ({ shares, pinned }) => {
+      expect(
+        Math.abs(shares.between(250, 900) - pinned.mid),
+      ).toBeLessThanOrEqual(0.1);
     },
   );
 
   it.each(MEASURED)(
     "$name keeps under 3% of its energy above 6 kHz",
-    ({ high }) => {
-      expect(high).toBeLessThan(0.03);
+    ({ shares }) => {
+      expect(shares.over(6000)).toBeLessThan(0.03);
     },
   );
 
@@ -268,7 +193,9 @@ describe("wearing", () => {
   ])(
     "puts a thing on the %s on its note, %s, the note of the scale it rings loudest",
     (slot, note) => {
-      expect(loudestNoteOf(measuredOf(`${slot}-on`).x)).toBe(note);
+      expect(loudestNoteOf(soundNamed(MEASURED, `${slot}-on`).x, SCALE)).toBe(
+        note,
+      );
     },
   );
 });
@@ -290,11 +217,11 @@ describe("the fur", () => {
     ["charge-2", "E5"],
     ["charge-3", "G5"],
   ])("rises a level of static with %s, landing on %s", (sound, note) => {
-    expect(loudestNoteOf(measuredOf(sound).x)).toBe(note);
+    expect(loudestNoteOf(soundNamed(MEASURED, sound).x, SCALE)).toBe(note);
   });
 
   it("hums while a finger is held, louder each quarter and 6 dB or more louder in its last than its first, with no ending of its own: its last 100 ms within 1 dB of its loudest", () => {
-    const { x } = measuredOf("charging");
+    const { x } = soundNamed(MEASURED, "charging");
 
     const quarters = levelsOf(x, 4);
     const steps = levelsOf(x, Math.round((x.length / SR) * 10));
@@ -315,7 +242,7 @@ describe("the wish ladder", () => {
     ["wish-2", "E5"],
     ["wish-3", "G5"],
   ])("rings %s on its bell up the ladder, %s", (sound, note) => {
-    expect(loudestNoteOf(measuredOf(sound).x)).toBe(note);
+    expect(loudestNoteOf(soundNamed(MEASURED, sound).x, SCALE)).toBe(note);
   });
 });
 
@@ -327,7 +254,7 @@ describe("a request", () => {
   ])(
     "lights %s on its bell up the card, %s, the loudest of C6, E6 and G6, over a hum an octave under it, %s, about as strong",
     (sound, note, hum) => {
-      const { x } = measuredOf(sound);
+      const { x } = soundNamed(MEASURED, sound);
 
       expect({
         note: loudestNoteOf(x, ["C6", "E6", "G6"]),
@@ -430,9 +357,9 @@ describe("heardOf", () => {
 
 describe("the room things' answers", () => {
   /** How loud furniture set down is heard. */
-  const place = heardOf(measuredOf("place").x);
+  const place = heardOf(soundNamed(MEASURED, "place").x);
 
-  it.each(ANSWERS.map(({ name }) => measuredOf(name)))(
+  it.each(ANSWERS.map(({ name }) => soundNamed(MEASURED, name)))(
     "$name is heard no louder than `place`, by its loudest 200 ms",
     ({ x }) => {
       expect(heardOf(x)).toBeLessThanOrEqual(place);
@@ -444,13 +371,13 @@ describe("leveled", () => {
   it("brings a sound to a level over its whole length where its peak stays under the one given", () => {
     const x = leveled(osc("sine", 440, 0.1), -20, -3);
 
-    expect(measuresOf(x).rms).toBeCloseTo(-20, 6);
+    expect(loudness(x).rms).toBeCloseTo(-20, 6);
   });
 
   it("brings a sound no higher than the peak given, short of its level", () => {
     const x = leveled(osc("sine", 440, 0.1), -3, -6);
 
-    expect(measuresOf(x).peak).toBeCloseTo(-6, 6);
+    expect(loudness(x).peak).toBeCloseTo(-6, 6);
   });
 
   it("throws for a sound that is silent", () => {
@@ -471,9 +398,9 @@ describe("finish", () => {
     });
 
     expect({
-      ms: measuresOf(x).ms,
+      ms: (x.length / SR) * 1000,
       atZero: x[0] === 0 && x.at(-1) === 0,
-      rms: measuresOf(x).rms,
+      rms: loudness(x).rms,
     }).toEqual({
       ms: expect.closeTo(300, 6) as unknown,
       atZero: true,
@@ -484,7 +411,7 @@ describe("finish", () => {
   it("brings no sound past the shared peak, of -3.5 dB, whatever its level", () => {
     const x = SOUND_BUILD.finish({ name: "tone", seconds: 0.3, rms: 0, make });
 
-    expect(measuresOf(x).peak).toBeCloseTo(-3.5, 6);
+    expect(loudness(x).peak).toBeCloseTo(-3.5, 6);
   });
 
   it("hears a sound in more of the room as its recipe asks: its tail past a short tone more than twice as loud at twice the room's level", () => {

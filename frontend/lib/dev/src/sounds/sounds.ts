@@ -22,6 +22,13 @@ import {
 } from "../cli/script.ts";
 import { SR, type Signal, wav as synthWav } from "../synth/synth_signal.ts";
 
+export {
+  type MeasuredSound,
+  type SoundMeasures,
+  measuredSounds,
+  soundNamed,
+} from "./measured_sounds.ts";
+
 /** A wave: its value at a time, in seconds. */
 export type Wave = (t: number) => number;
 
