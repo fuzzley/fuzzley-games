@@ -1,14 +1,12 @@
 import { type DrawCommand, shifted } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { colorsIn, frameNamed, reachOf } from "@fz/phaser/testing/pure";
 import { MARKS, type Mark, RING_RADII } from "./frame_names";
 import { markFrames } from "./marks";
 import {
   SMALLEST_SCALE,
   SPEC_PALETTE,
   SPEC_SCALE,
-  colorsOf,
   lineWidthsOf,
-  reachOf,
 } from "./testing/art_frames";
 
 /** The marks as the specs draw them. */
@@ -54,7 +52,7 @@ describe("markFrames", () => {
     ["ring", "static"],
     ["pop", "yawn"],
   ])("draws the %s in the %s's color alone", (mark, color) => {
-    expect(colorsOf(frameNamed(FRAMES_DRAWN, mark).commands)).toEqual(
+    expect(colorsIn(frameNamed(FRAMES_DRAWN, mark).commands)).toEqual(
       new Set([SPEC_PALETTE[color]]),
     );
   });
@@ -108,7 +106,7 @@ describe("markFrames", () => {
       expect(rim).toEqual(
         yawn.map((command) => widened(command, rimWidth, SPEC_PALETTE.ground)),
       );
-      expect(colorsOf(yawn)).toEqual(new Set([SPEC_PALETTE.yawn]));
+      expect(colorsIn(yawn)).toEqual(new Set([SPEC_PALETTE.yawn]));
     },
   );
 

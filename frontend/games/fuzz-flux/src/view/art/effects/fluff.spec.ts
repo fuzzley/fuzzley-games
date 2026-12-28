@@ -1,5 +1,10 @@
-import { type ArtFrame, type DrawCommand, extentOf } from "@fz/phaser/shapes";
-import { billionths, frameNamed } from "@fz/phaser/testing/pure";
+import type { DrawCommand } from "@fz/phaser/shapes";
+import {
+  billionths,
+  colorsIn,
+  frameNamed,
+  reachOf,
+} from "@fz/phaser/testing/pure";
 import { KIND_IDS } from "../../../rules/catalog/kinds";
 import {
   ART_PALETTE,
@@ -18,22 +23,8 @@ function sizeOf(commands: readonly DrawCommand[]): {
   width: number;
   height: number;
 } {
-  const areas = commands.map(extentOf);
-  const left = Math.min(...areas.map(({ x }) => x));
-  const top = Math.min(...areas.map(({ y }) => y));
-  return {
-    width: billionths(
-      Math.max(...areas.map(({ x, width }) => x + width)) - left,
-    ),
-    height: billionths(
-      Math.max(...areas.map(({ y, height }) => y + height)) - top,
-    ),
-  };
-}
-
-/** Returns the colors a frame is drawn in. */
-function colorsOf(frame: ArtFrame): ReadonlySet<number> {
-  return new Set(frame.commands.map(({ color }) => color));
+  const { up, down, left, right } = reachOf(commands);
+  return { width: billionths(left + right), height: billionths(up + down) };
 }
 
 describe("fluffFrames", () => {
@@ -53,7 +44,7 @@ describe("fluffFrames", () => {
       const tuft = frameNamed(KIT, FRAMES.tuft(kind));
 
       expect({
-        colors: colorsOf(tuft),
+        colors: colorsIn(tuft.commands),
         size: sizeOf(tuft.commands),
       }).toEqual({
         colors: new Set([ART_PALETTE.kinds[kind]]),
@@ -85,7 +76,7 @@ describe("fluffFrames", () => {
     const alphas = tail.map(({ alpha }) => alpha ?? 1);
 
     expect({
-      colors: colorsOf(streak),
+      colors: colorsIn(streak.commands),
       head:
         head?.kind === "circle"
           ? { ahead: head.x - streak.width / 2, radius: head.radius }
@@ -111,7 +102,7 @@ describe("fluffFrames", () => {
     );
 
     expect({
-      colors: colorsOf(bolt),
+      colors: colorsIn(bolt.commands),
       length: sizeOf(
         bolt.commands.filter(({ color }) => color === ART_PALETTE.spark),
       ).width,

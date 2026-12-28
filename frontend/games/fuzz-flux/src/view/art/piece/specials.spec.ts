@@ -1,25 +1,21 @@
-import { type DrawCommand, extentOf } from "@fz/phaser/shapes";
-import { billionths } from "@fz/phaser/testing/pure";
-import { SPECIAL_IDS } from "../../../rules/catalog/specials";
+import { type Reach, billionths, reachOf } from "@fz/phaser/testing/pure";
+import { SPECIAL_IDS, type SpecialId } from "../../../rules/catalog/specials";
 import { BODY } from "../design_square";
 import { SPECIAL_ART } from "./specials";
 
 /** The ink the specs draw second furs in. */
 const INK = 0x123456;
 
-/** Returns how far a drawing reaches each way from the body's middle, to a billionth. */
-function reachOf(commands: readonly DrawCommand[]): {
-  left: number;
-  right: number;
-  up: number;
-  down: number;
-} {
-  const areas = commands.map(extentOf);
+/** Returns how far a special's second fur reaches each way from the body's middle, to a billionth. */
+function furReachOf(special: SpecialId): Reach {
+  const { up, down, left, right } = reachOf(
+    SPECIAL_ART[special].secondFur(INK),
+  );
   return {
-    left: billionths(-Math.min(...areas.map(({ x }) => x))),
-    right: billionths(Math.max(...areas.map(({ x, width }) => x + width))),
-    up: billionths(-Math.min(...areas.map(({ y }) => y))),
-    down: billionths(Math.max(...areas.map(({ y, height }) => y + height))),
+    up: billionths(up),
+    down: billionths(down),
+    left: billionths(left),
+    right: billionths(right),
   };
 }
 
@@ -34,9 +30,7 @@ describe("SPECIAL_ART", () => {
   );
 
   it("streams a dasher across out either side, its long streamers reaching 1.9 of a body's radius along its line, further than it reaches up or down", () => {
-    const { left, right, up, down } = reachOf(
-      SPECIAL_ART["dasher-across"].secondFur(INK),
-    );
+    const { left, right, up, down } = furReachOf("dasher-across");
 
     expect({
       past: Math.min(left, right) > 1.9 * BODY,
@@ -45,9 +39,9 @@ describe("SPECIAL_ART", () => {
   });
 
   it("draws a dasher up and down as a dasher across turned a quarter turn", () => {
-    const across = reachOf(SPECIAL_ART["dasher-across"].secondFur(INK));
+    const across = furReachOf("dasher-across");
 
-    expect(reachOf(SPECIAL_ART["dasher-down"].secondFur(INK))).toEqual({
+    expect(furReachOf("dasher-down")).toEqual({
       left: across.up,
       right: across.down,
       up: across.left,
@@ -56,9 +50,7 @@ describe("SPECIAL_ART", () => {
   });
 
   it("stands a puffer's ruff out all round, as far each way to within its strands' wobble", () => {
-    const { left, right, up, down } = reachOf(
-      SPECIAL_ART.puffer.secondFur(INK),
-    );
+    const { left, right, up, down } = furReachOf("puffer");
     const reaches = [left, right, up, down];
 
     expect(Math.max(...reaches) - Math.min(...reaches)).toBeLessThan(

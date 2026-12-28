@@ -1,5 +1,6 @@
 import { createRandom } from "@fz/core/random";
 import { type DrawCommand, extentOf, shifted } from "../shapes";
+import { type Reach, colorsIn, reachOf } from "../testing/pure";
 import { KIND_BODY, KIND_SQUARE, kindBody } from "./kind_art";
 import { FUZZBALL_KINDS, type FuzzballKind, kindArts } from "./kinds";
 
@@ -9,14 +10,6 @@ const KINDS = kindArts(createRandom);
 /** An ink no kind's art would take for itself. */
 const INK = 0x123456;
 
-/** Describes how far a drawing reaches from its middle each way, in the body's radii, to a thousandth. */
-interface Reach {
-  readonly up: number;
-  readonly down: number;
-  readonly left: number;
-  readonly right: number;
-}
-
 /** Every way a drawing reaches from its middle. */
 const WAYS = [
   "up",
@@ -25,20 +18,9 @@ const WAYS = [
   "right",
 ] as const satisfies readonly (keyof Reach)[];
 
-/** Returns how far a drawing reaches from its middle each way, in the square's units. */
-function edgesOf(commands: readonly DrawCommand[]): Reach {
-  const areas = commands.map(extentOf);
-  return {
-    up: -Math.min(...areas.map(({ y }) => y)),
-    down: Math.max(...areas.map(({ y, height }) => y + height)),
-    left: -Math.min(...areas.map(({ x }) => x)),
-    right: Math.max(...areas.map(({ x, width }) => x + width)),
-  };
-}
-
 /** Returns how far a drawing reaches from its middle each way, in the body's radii, to a thousandth. */
-function reachOf(commands: readonly DrawCommand[]): Reach {
-  const { up, down, left, right } = edgesOf(commands);
+function radiiReachedBy(commands: readonly DrawCommand[]): Reach {
+  const { up, down, left, right } = reachOf(commands);
   const inRadii = (units: number): number =>
     Math.round((units / KIND_BODY) * 1000) / 1000;
   return {
@@ -51,7 +33,7 @@ function reachOf(commands: readonly DrawCommand[]): Reach {
 
 /** Returns how far a drawing spreads from side to side, in the square's units. */
 function spreadOf(commands: readonly DrawCommand[]): number {
-  const { left, right } = edgesOf(commands);
+  const { left, right } = reachOf(commands);
   return left + right;
 }
 
@@ -77,9 +59,7 @@ describe("kindArts", () => {
   it.each(FUZZBALL_KINDS)(
     "draws the %s kind's fur in the ink it is handed alone, at rest and on end",
     (kind) => {
-      const colors = new Set(
-        [...furOf(kind, 0), ...furOf(kind, 1)].map(({ color }) => color),
-      );
+      const colors = colorsIn([...furOf(kind, 0), ...furOf(kind, 1)]);
 
       expect(colors).toEqual(new Set([INK]));
     },
@@ -88,7 +68,10 @@ describe("kindArts", () => {
   it.each(FUZZBALL_KINDS)(
     "spreads the %s kind's fur wider on end than at rest",
     (kind) => {
-      const [rest, onEnd] = [reachOf(furOf(kind, 0)), reachOf(furOf(kind, 1))];
+      const [rest, onEnd] = [
+        radiiReachedBy(furOf(kind, 0)),
+        radiiReachedBy(furOf(kind, 1)),
+      ];
 
       expect(onEnd.left + onEnd.right).toBeGreaterThan(rest.left + rest.right);
     },
@@ -136,7 +119,7 @@ describe("kindArts", () => {
   ] as const)(
     "tells the %s kind by its outline at rest, reaching %s a fifth further than any other way",
     (kind, way) => {
-      const reach = reachOf(furOf(kind, 0));
+      const reach = radiiReachedBy(furOf(kind, 0));
 
       expect(
         WAYS.filter((other) => other !== way).every(
@@ -149,7 +132,7 @@ describe("kindArts", () => {
   it.each(["blue", "green"] as const)(
     "tells the %s kind by its outline at rest, as round as a disc, reaching every way within 5% of every other",
     (kind) => {
-      const reach = reachOf(furOf(kind, 0));
+      const reach = radiiReachedBy(furOf(kind, 0));
       const ways = WAYS.map((way) => reach[way]);
 
       expect(Math.max(...ways) / Math.min(...ways)).toBeLessThan(1.05);
@@ -157,7 +140,7 @@ describe("kindArts", () => {
   );
 
   it("tells the red kind by its outline at rest, a star whose long spikes reach up and down further than its short ones to either side", () => {
-    const { up, down, left, right } = reachOf(furOf("red", 0));
+    const { up, down, left, right } = radiiReachedBy(furOf("red", 0));
 
     expect({
       upAsDown: up === down,
@@ -192,7 +175,7 @@ describe("kindArts", () => {
   it.each(FUZZBALL_KINDS)(
     "keeps the whole of the %s kind at rest inside its square, fur and all",
     (kind) => {
-      const { up, down, left, right } = edgesOf(wholeOf(kind));
+      const { up, down, left, right } = reachOf(wholeOf(kind));
 
       expect(Math.max(up, down, left, right)).toBeLessThanOrEqual(
         KIND_SQUARE / 2,
@@ -203,7 +186,7 @@ describe("kindArts", () => {
   it.each(FUZZBALL_KINDS)(
     "seats the %s kind so the whole of it at rest lies centered in its square, to 3% of it",
     (kind) => {
-      const { up, down, left, right } = edgesOf(wholeOf(kind));
+      const { up, down, left, right } = reachOf(wholeOf(kind));
 
       expect(
         Math.max(Math.abs(right - left), Math.abs(down - up)) / 2,

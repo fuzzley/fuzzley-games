@@ -1,12 +1,6 @@
 import { SHAPES, SMALLEST } from "@fz/dev/layout";
-import {
-  type ArtFrame,
-  type ArtScale,
-  type DrawCommand,
-  atlasSize,
-  extentOf,
-} from "@fz/phaser/shapes";
-import { viewport } from "@fz/phaser/testing/pure";
+import { type ArtFrame, type ArtScale, atlasSize } from "@fz/phaser/shapes";
+import { drawsWithin, viewport } from "@fz/phaser/testing/pure";
 import { layoutOf } from "../board/layout";
 import { FRAME_NAMES } from "./frame_names";
 import { artFrames } from "./frames";
@@ -32,20 +26,6 @@ const LARGEST_SCALE: ArtScale = {
   ),
   pixelRatio: CHECKED_RATIO,
 };
-
-/** How far a drawing may stray past its frame and still pass, for a rounding. */
-const SLACK = 1e-9;
-
-/** Returns whether a shape lies within its frame, give or take a rounding. */
-function drawsWithin(command: DrawCommand, frame: ArtFrame): boolean {
-  const { x, y, width, height } = extentOf(command);
-  return (
-    x >= -SLACK &&
-    y >= -SLACK &&
-    x + width <= frame.width + SLACK &&
-    y + height <= frame.height + SLACK
-  );
-}
 
 /** Returns the names of the frames that break a rule. */
 function breaking(
@@ -98,11 +78,7 @@ describe("artFrames", () => {
   it.each([SMALLEST_SCALE, SPEC_SCALE, LARGEST_SCALE])(
     "draws each frame within itself, at a square of $unit device pixels",
     (scale) => {
-      expect(
-        breaking(artFrames(SPEC_PALETTE, scale), (frame) =>
-          frame.commands.every((command) => drawsWithin(command, frame)),
-        ),
-      ).toEqual([]);
+      expect(breaking(artFrames(SPEC_PALETTE, scale), drawsWithin)).toEqual([]);
     },
   );
 });

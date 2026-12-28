@@ -4,7 +4,7 @@ import {
   atlasSize,
   lineWidth,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
+import { drawnIn, drawsWithin, frameNamed } from "@fz/phaser/testing/pure";
 import { FUZZBALL_FACES, MOST_LIFT } from "@fz/style/fuzzball";
 import { PICKUP_IDS } from "../../rules/catalog/pickups";
 import { STRAY_RADIUS } from "../../rules/tuning";
@@ -52,20 +52,6 @@ const ATLAS_SIDE = 2048;
 
 /** How far a size may stray from what it should be and still pass, for a rounding. */
 const SLACK = 1e-9;
-
-/**
- * Returns whether a command draws within its frame, its edge's every point,
- * give or take a rounding.
- */
-function drawsWithin(command: DrawCommand, frame: ArtFrame): boolean {
-  return edgeOf(command).every(
-    ({ x, y }) =>
-      x >= -SLACK &&
-      y >= -SLACK &&
-      x <= frame.width + SLACK &&
-      y <= frame.height + SLACK,
-  );
-}
 
 /** Returns how wide a command's line is, or null for one that fills. */
 function widthOf(command: DrawCommand): number | null {
@@ -135,9 +121,13 @@ function holdsFrames(
   pixelRatio: number,
 ): void {
   it("draws every frame within its size", () => {
+    expect(breaking(frames(), drawsWithin)).toEqual([]);
+  });
+
+  it("draws no polyline, whose corners a canvas joins past its width", () => {
     expect(
-      breaking(frames(), (frame) =>
-        frame.commands.every((command) => drawsWithin(command, frame)),
+      breaking(frames(), ({ commands }) =>
+        commands.every(({ kind }) => kind !== "polyline"),
       ),
     ).toEqual([]);
   });

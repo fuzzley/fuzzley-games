@@ -1,17 +1,12 @@
 import { colorNumber } from "@fz/phaser/color";
 import { kindEyes } from "@fz/phaser/fuzzball";
 import type { DrawCommand } from "@fz/phaser/shapes";
+import { colorsIn, reachOf } from "@fz/phaser/testing/pure";
 import { FUZZBALL } from "@fz/style/fuzzball";
 import { eyesDrawing, eyesFrames } from "./eyes";
 import { FILL } from "./fill";
 import { EYES, type EyesFrame } from "./frame_names";
-import {
-  SMALLEST_SCALE,
-  SPEC_SCALE,
-  colorsOf,
-  lineWidthsOf,
-  reachOf,
-} from "./testing/art_frames";
+import { SMALLEST_SCALE, SPEC_SCALE, lineWidthsOf } from "./testing/art_frames";
 
 /** The house's eyes' ink and their glints'. */
 const INK = colorNumber(FUZZBALL.ink);
@@ -36,7 +31,7 @@ describe("eyesFrames", () => {
   });
 
   it("draws the eyes in the house's ink, their glints in its glint", () => {
-    const colors = colorsOf(
+    const colors = colorsIn(
       eyesFrames(SPEC_SCALE).flatMap(({ commands }) => commands),
     );
 

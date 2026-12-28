@@ -9,8 +9,8 @@ import {
   type ArtScale,
   type DrawCommand,
   atlasSize,
-  extentOf,
 } from "@fz/phaser/shapes";
+import { drawsWithin } from "@fz/phaser/testing/pure";
 import { ART_FRAMES, ART_PALETTE } from "../../testing/art_frames";
 import { atlasFrames } from "./atlas_frames";
 import {
@@ -67,17 +67,6 @@ function mayReachPast(frame: ArtFrame, command: DrawCommand): boolean {
   );
 }
 
-/** Returns whether a command draws within its frame, give or take a rounding. */
-function drawsWithin(command: DrawCommand, frame: ArtFrame): boolean {
-  const { x, y, width, height } = extentOf(command);
-  return (
-    x >= -SLACK &&
-    y >= -SLACK &&
-    x + width <= frame.width + SLACK &&
-    y + height <= frame.height + SLACK
-  );
-}
-
 /** Returns how wide a command's line is, or null for one that fills. */
 function lineOf(command: DrawCommand): number | null {
   return command.kind === "line" ||
@@ -113,11 +102,7 @@ describe.each(ART_SCALES)(
     );
 
     it("draws every frame within its cell", () => {
-      expect(
-        breaking(frames, (frame) =>
-          frame.commands.every((command) => drawsWithin(command, frame)),
-        ),
-      ).toEqual([]);
+      expect(breaking(frames, drawsWithin)).toEqual([]);
     });
 
     it("draws every brick's frame within the chunky tile's rounded square, so no mark shows past it, but the zappers' and the plated bricks' steel", () => {

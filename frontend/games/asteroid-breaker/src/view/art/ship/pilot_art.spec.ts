@@ -1,6 +1,6 @@
 import { FUZZBALL_STRANDS } from "@fz/phaser/fuzzball";
 import type { ArtFrame, ArtScale, DrawCommand } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { colorsIn, frameNamed } from "@fz/phaser/testing/pure";
 import {
   FUZZBALL,
   FUZZBALL_FACES,
@@ -56,11 +56,6 @@ const SMALL_FRAMES = pilotFrames(ART_PALETTE, SMALL, false);
 /** Every lift the pod's pilot's fur is baked at, from flat to on end. */
 const LIFTS = Array.from({ length: MOST_LIFT + 1 }, (_, lift) => lift);
 
-/** Returns the colors a frame draws in, each once. */
-function colorsOf(frame: ArtFrame): ReadonlySet<number> {
-  return new Set(frame.commands.map((command) => command.color));
-}
-
 /** Returns how far right of a frame's middle what it draws lies, on average, over its lines' ends and its circles' middles. */
 function leaningOf(frame: ArtFrame): number {
   const xs = frame.commands.flatMap((command: DrawCommand) => {
@@ -97,7 +92,7 @@ describe("the pod's pilot's fur", () => {
   it("draws every frame white, for the scene to tint in the pilot's ink", () => {
     const colors = LIFTS.flatMap((lift) =>
       LEANS.map((lean) => [
-        ...colorsOf(frameNamed(ART_FRAMES, furFrame(lift, lean))),
+        ...colorsIn(frameNamed(ART_FRAMES, furFrame(lift, lean)).commands),
       ]),
     );
 
@@ -164,7 +159,9 @@ describe("static's sparks", () => {
       const { halo, core } = sparksFrames(lean);
 
       expect(
-        [halo, core].map((name) => [...colorsOf(frameNamed(ART_FRAMES, name))]),
+        [halo, core].map((name) => [
+          ...colorsIn(frameNamed(ART_FRAMES, name).commands),
+        ]),
       ).toEqual([[0xffffff], [0xffffff]]);
     },
   );
@@ -218,7 +215,9 @@ describe("a pilot adrift", () => {
     );
 
     expect({
-      colors: [fur, puffed].map((frame) => frame && [...colorsOf(frame)]),
+      colors: [fur, puffed].map(
+        (frame) => frame && [...colorsIn(frame.commands)],
+      ),
       puffs: fur && puffed && reachOf(puffed) > reachOf(fur),
     }).toEqual({ colors: [[0xffffff], [0xffffff]], puffs: true });
   });
@@ -266,7 +265,7 @@ describe("a pilot's eyes", () => {
 
   it.each(SEATS)("draws each face's eyes in the eyes' ink, %s", (seat) => {
     const inks = FUZZBALL_FACES.map((face) =>
-      colorsOf(frameNamed(ART_FRAMES, eyesFrame(seat, face))).has(
+      colorsIn(frameNamed(ART_FRAMES, eyesFrame(seat, face)).commands).has(
         ART_PALETTE.eyes,
       ),
     );
@@ -278,7 +277,7 @@ describe("a pilot's eyes", () => {
     "glints the eyes at rest where the field keeps its fine marks, %s",
     (seat) => {
       expect(
-        colorsOf(frameNamed(ART_FRAMES, eyesFrame(seat, "rest"))).has(
+        colorsIn(frameNamed(ART_FRAMES, eyesFrame(seat, "rest")).commands).has(
           ART_PALETTE.glint,
         ),
       ).toBe(true);
@@ -289,7 +288,7 @@ describe("a pilot's eyes", () => {
     "glints no eyes where the field doesn't keep them, %s",
     (seat) => {
       const glinting = FUZZBALL_FACES.filter((face) =>
-        colorsOf(frameNamed(SMALL_FRAMES, eyesFrame(seat, face))).has(
+        colorsIn(frameNamed(SMALL_FRAMES, eyesFrame(seat, face)).commands).has(
           ART_PALETTE.glint,
         ),
       );

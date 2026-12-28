@@ -1,11 +1,7 @@
 import { colorNumber } from "@fz/phaser/color";
 import { KIND_BODY, KIND_SQUARE } from "@fz/phaser/fuzzball";
-import {
-  type DrawCommand,
-  type LineCommand,
-  extentOf,
-} from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import type { DrawCommand, LineCommand } from "@fz/phaser/shapes";
+import { colorsIn, frameNamed, reachOf } from "@fz/phaser/testing/pure";
 import { FUZZBALL, restingLook } from "@fz/style/fuzzball";
 import { seatOf } from "./bodies";
 import { eyesDrawing, eyesFrames, eyesOffsetOf } from "./eyes";
@@ -16,22 +12,6 @@ import { SMALLEST_SCALE, SPEC_SCALE } from "./testing/art_frames";
 /** The house's eyes' ink and their glints'. */
 const INK = colorNumber(FUZZBALL.ink);
 const GLINT = colorNumber(FUZZBALL.glint);
-
-/** Returns how far left, right, up and down a drawing reaches. */
-function reachOf(commands: readonly DrawCommand[]): {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-} {
-  const areas = commands.map(extentOf);
-  return {
-    left: Math.min(...areas.map(({ x }) => x)),
-    right: Math.max(...areas.map(({ x, width }) => x + width)),
-    top: Math.min(...areas.map(({ y }) => y)),
-    bottom: Math.max(...areas.map(({ y, height }) => y + height)),
-  };
-}
 
 /** Returns how wide each of a drawing's lines is, straight or not. */
 function lineWidthsOf(commands: readonly DrawCommand[]): readonly number[] {
@@ -66,10 +46,8 @@ describe("eyesFrames", () => {
   });
 
   it("draws the eyes in the house's ink, their glints in its glint", () => {
-    const colors = new Set(
-      eyesFrames(SPEC_SCALE).flatMap(({ commands }) =>
-        commands.map(({ color }) => color),
-      ),
+    const colors = colorsIn(
+      eyesFrames(SPEC_SCALE).flatMap(({ commands }) => commands),
     );
 
     expect([...colors].sort()).toEqual([INK, GLINT].sort());
@@ -81,7 +59,7 @@ describe("eyesFrames", () => {
       frame.commands.filter(({ color }) => color === INK),
     );
 
-    expect((left + right) / 2).toBeCloseTo(frame.width / 2, 9);
+    expect((right - left) / 2).toBeCloseTo(frame.width / 2, 9);
   });
 
   it.each(["blink", "happy", "sleepy", "worry"] as const)(
@@ -109,20 +87,20 @@ describe("worry", () => {
   });
 
   it("draws its brows above the eyes", () => {
-    expect(reachOf(brows).bottom).toBeLessThan(
-      reachOf(eep.filter(({ color }) => color === INK)).top,
+    expect(-reachOf(brows).down).toBeGreaterThan(
+      reachOf(eep.filter(({ color }) => color === INK)).up,
     );
   });
 
   it("centers its brows across the body's middle, as its eyes are", () => {
     const { left, right } = reachOf(brows);
 
-    expect((left + right) / 2).toBeCloseTo(0, 9);
+    expect(left).toBeCloseTo(right, 9);
   });
 
   it("slants each brow up to the middle, its inner end higher than its outer", () => {
     const { left, right } = reachOf(eep);
-    const middle = (left + right) / 2;
+    const middle = (right - left) / 2;
 
     expect(linesOf(brows).map((line) => risesToward(middle, line))).toEqual([
       true,

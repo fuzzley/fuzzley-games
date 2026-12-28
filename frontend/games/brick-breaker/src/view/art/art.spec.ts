@@ -7,7 +7,7 @@ import {
   extentOf,
   lineWidth,
 } from "@fz/phaser/shapes";
-import { drawnIn, frameNamed } from "@fz/phaser/testing/pure";
+import { drawnIn, drawsWithin, frameNamed } from "@fz/phaser/testing/pure";
 import { BALL_KIND_IDS } from "../../rules/catalog/balls";
 import { BRICK_KIND_IDS } from "../../rules/catalog/bricks";
 import {
@@ -35,18 +35,6 @@ import {
 } from "./capsule_art";
 import { FRAMES } from "./effect_frames";
 import { SYMBOLS } from "./symbols";
-
-/** Returns whether a command draws within its frame, give or take a rounding. */
-function drawsWithin(command: DrawCommand, frame: ArtFrame): boolean {
-  const { x, y, width, height } = extentOf(command);
-  const slack = 1e-9;
-  return (
-    x >= -slack &&
-    y >= -slack &&
-    x + width <= frame.width + slack &&
-    y + height <= frame.height + slack
-  );
-}
 
 /** Returns how wide a command's line is, or null for one that fills. */
 function widthOf(command: DrawCommand): number | null {
@@ -190,10 +178,7 @@ describe.each(FIELD_SCALES)(
     const frames = atlasFrames(ART_PALETTE, scale);
 
     it("draws every frame within its size", () => {
-      const outside = frames.filter(
-        (frame) =>
-          !frame.commands.every((command) => drawsWithin(command, frame)),
-      );
+      const outside = frames.filter((frame) => !drawsWithin(frame));
 
       expect(outside.map((frame) => frame.name)).toEqual([]);
     });

@@ -7,7 +7,7 @@ import {
   atlasSize,
   svgOf,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { drawsWithin, frameNamed } from "@fz/phaser/testing/pure";
 import {
   ROCK_KIND_IDS,
   type RockKindId,
@@ -259,15 +259,7 @@ describe("rockFrames", () => {
             Number.isInteger(frame.height) &&
             frame.width >= 1 &&
             frame.height >= 1 &&
-            frame.commands.every((command) =>
-              edgeOf(command).every(
-                ({ x, y }) =>
-                  x >= -SLACK &&
-                  y >= -SLACK &&
-                  x <= frame.width + SLACK &&
-                  y <= frame.height + SLACK,
-              ),
-            ),
+            drawsWithin(frame),
         ),
       ).toEqual([]);
     },

@@ -1,8 +1,10 @@
-import { type ArtFrame, type DrawCommand, extentOf } from "@fz/phaser/shapes";
+import type { ArtFrame, DrawCommand } from "@fz/phaser/shapes";
 import {
   billionths,
+  colorsIn,
   coverageOf,
   frameNamed,
+  reachOf,
   shareApart,
 } from "@fz/phaser/testing/pure";
 import { KIND_IDS, type KindId } from "../../../rules/catalog/kinds";
@@ -41,22 +43,6 @@ function bodyIn(kind: KindId, fur: Fur, lift: Lift = "rest"): ArtFrame {
   return frameNamed(BODIES, FRAMES.body(kind, fur, lift));
 }
 
-/** Returns where a drawing reaches each way. */
-function edgesOf(commands: readonly DrawCommand[]): {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-} {
-  const areas = commands.map(extentOf);
-  return {
-    left: Math.min(...areas.map(({ x }) => x)),
-    right: Math.max(...areas.map(({ x, width }) => x + width)),
-    top: Math.min(...areas.map(({ y }) => y)),
-    bottom: Math.max(...areas.map(({ y, height }) => y + height)),
-  };
-}
-
 /** Returns which points of a grid about its square's middle, half a square further each way, a body's frame covers, a point to each square's fortieth. */
 function maskOf(frame: ArtFrame): Uint8Array {
   const step = ART_SCALE.unit / POINTS_A_SQUARE;
@@ -76,11 +62,6 @@ function pairsOfKinds(): readonly (readonly [KindId, KindId])[] {
   return KIND_IDS.flatMap((kind, i) =>
     KIND_IDS.slice(i + 1).map((other) => [kind, other] as const),
   );
-}
-
-/** Returns the colors a drawing is drawn in, in the order they first come, each once. */
-function colorsIn(commands: readonly DrawCommand[]): readonly number[] {
-  return [...new Set(commands.map(({ color }) => color))];
 }
 
 /** Returns how far a special's rim reaches past its body's disc, the last shape in the square's color past the last of all, to a billionth. */
@@ -113,7 +94,7 @@ describe("bodyFrames", () => {
 
   it.each(KIND_IDS)("draws a plain %s in its ink alone", (kind) => {
     expect(
-      LIFTS.map((lift) => colorsIn(bodyIn(kind, "plain", lift).commands)),
+      LIFTS.map((lift) => [...colorsIn(bodyIn(kind, "plain", lift).commands)]),
     ).toEqual(LIFTS.map(() => [ART_PALETTE.kinds[kind]]));
   });
 
@@ -188,25 +169,23 @@ describe("bodyOf", () => {
   it.each(KIND_IDS)(
     "keeps a plain %s at rest inside its square, fur and all",
     (kind) => {
-      const { left, right, top, bottom } = edgesOf(
+      const { up, down, left, right } = reachOf(
         bodyOf(kind, "plain", "rest", bodyInksOf(ART_PALETTE, kind), 0),
       );
 
-      expect(Math.max(-left, right, -top, bottom)).toBeLessThanOrEqual(
-        SQUARE / 2,
-      );
+      expect(Math.max(up, down, left, right)).toBeLessThanOrEqual(SQUARE / 2);
     },
   );
 
   it.each(KIND_IDS)(
     "seats a plain %s so the whole of it at rest lies centered in its square, to 3% of it",
     (kind) => {
-      const { left, right, top, bottom } = edgesOf(
+      const { up, down, left, right } = reachOf(
         bodyOf(kind, "plain", "rest", bodyInksOf(ART_PALETTE, kind), 0),
       );
 
       expect(
-        Math.max(Math.abs(left + right), Math.abs(top + bottom)) / 2,
+        Math.max(Math.abs(right - left), Math.abs(down - up)) / 2,
       ).toBeLessThanOrEqual(0.03 * SQUARE);
     },
   );

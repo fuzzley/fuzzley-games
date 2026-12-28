@@ -1,9 +1,5 @@
-import {
-  type ArtFrame,
-  type DrawCommand,
-  atlasSize,
-  extentOf,
-} from "@fz/phaser/shapes";
+import { type ArtFrame, atlasSize } from "@fz/phaser/shapes";
+import { drawsWithin } from "@fz/phaser/testing/pure";
 import {
   ART_PALETTE,
   ART_SCALE,
@@ -20,20 +16,6 @@ const PAGES = 2;
 
 /** The atlas at its largest, baked for a board of the largest squares, at a pixel ratio of 3. */
 const LARGEST = bakedScale({ unit: 10_000, pixelRatio: 3 });
-
-/** How far a drawing may stray past its frame and still pass, for a rounding. */
-const SLACK = 1e-9;
-
-/** Returns whether a shape lies within its frame, give or take a rounding. */
-function drawsWithin(command: DrawCommand, frame: ArtFrame): boolean {
-  const { x, y, width, height } = extentOf(command);
-  return (
-    x >= -SLACK &&
-    y >= -SLACK &&
-    x + width <= frame.width + SLACK &&
-    y + height <= frame.height + SLACK
-  );
-}
 
 /** Returns the names of the frames that break a rule. */
 function breaking(
@@ -73,11 +55,9 @@ describe("atlasFrames", () => {
   it.each([SMALLEST_SCALE, ART_SCALE, LARGEST])(
     "draws each frame within itself, at a square of $unit device pixels, $pixelRatio to a CSS pixel",
     (scale) => {
-      expect(
-        breaking(atlasFrames(ART_PALETTE, scale), (frame) =>
-          frame.commands.every((command) => drawsWithin(command, frame)),
-        ),
-      ).toEqual([]);
+      expect(breaking(atlasFrames(ART_PALETTE, scale), drawsWithin)).toEqual(
+        [],
+      );
     },
   );
 });

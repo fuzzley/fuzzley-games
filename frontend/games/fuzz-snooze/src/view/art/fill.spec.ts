@@ -1,11 +1,16 @@
 import { shifted } from "@fz/phaser/shapes";
-import { type Grid, coverageOf, frameNamed } from "@fz/phaser/testing/pure";
+import {
+  type Grid,
+  coverageOf,
+  frameNamed,
+  reachOf,
+} from "@fz/phaser/testing/pure";
 import { SLEEPER_KINDS, type SleeperKind } from "../../rules/flocks/kinds";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { PINNED_FEEL } from "../feel";
 import { bodyDrawing } from "./bodies";
 import { markFrames } from "./marks";
-import { SPEC_PALETTE, SPEC_SCALE, reachOf } from "./testing/art_frames";
+import { SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
 
 /** How far apart the lines are along which a sleeper's reach is taken, in widths, and how many lie each way across it, its middle in theirs. */
 const STEP = 0.005;

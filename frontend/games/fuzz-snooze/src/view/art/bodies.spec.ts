@@ -6,18 +6,12 @@ import {
   kindBody,
   onSquare,
 } from "@fz/phaser/fuzzball";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { colorsIn, frameNamed, reachOf } from "@fz/phaser/testing/pure";
 import { bodyDrawing, bodyFrames } from "./bodies";
 import { FILL } from "./fill";
 import { BODIES } from "./frame_names";
 import { FUZZBALLS, type Fuzzball, HOUSE_KINDS } from "./fuzzballs";
-import {
-  FRAMES,
-  SPEC_PALETTE,
-  SPEC_SCALE,
-  colorsOf,
-  reachOf,
-} from "./testing/art_frames";
+import { FRAMES, SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
 
 /** The bodies as the specs draw them. */
 const FRAMES_DRAWN = bodyFrames(SPEC_PALETTE, SPEC_SCALE);
@@ -46,7 +40,7 @@ describe("bodyFrames", () => {
 
   it.each(FUZZBALLS)("draws %s in its own fur's ink alone", (fuzzball) => {
     const colors = BODIES[fuzzball].map(({ frame }) =>
-      colorsOf(frameNamed(FRAMES_DRAWN, frame).commands),
+      colorsIn(frameNamed(FRAMES_DRAWN, frame).commands),
     );
 
     expect(colors).toEqual(

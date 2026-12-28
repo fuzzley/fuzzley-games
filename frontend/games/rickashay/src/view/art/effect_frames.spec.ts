@@ -1,7 +1,12 @@
 import { ART_SCALE } from "@fz/brick-wall/testing/art_frames";
 import { SHARD } from "@fz/brick-wall/view/art";
-import { type ArtFrame, extentOf, widthOf } from "@fz/phaser/shapes";
-import { billionths, frameNamed } from "@fz/phaser/testing/pure";
+import { type ArtFrame, widthOf } from "@fz/phaser/shapes";
+import {
+  billionths,
+  colorsIn,
+  frameNamed,
+  reachOf,
+} from "@fz/phaser/testing/pure";
 import { ART_PALETTE } from "../../testing/art_frames";
 import { STREAK } from "../effects/timing";
 import {
@@ -23,15 +28,11 @@ function frameOf(name: string): ArtFrame {
 }
 
 /** Returns how far a frame's drawing reaches either way from its middle, across and down, to a billionth. */
-function reachOf(frame: ArtFrame): { across: number; down: number } {
-  const areas = frame.commands.map(extentOf);
+function reachFromMiddle(frame: ArtFrame): { across: number; down: number } {
+  const { down, right } = reachOf(frame.commands);
   return {
-    across: billionths(
-      Math.max(...areas.map(({ x, width }) => x + width)) - frame.width / 2,
-    ),
-    down: billionths(
-      Math.max(...areas.map(({ y, height }) => y + height)) - frame.height / 2,
-    ),
+    across: billionths(right - frame.width / 2),
+    down: billionths(down - frame.height / 2),
   };
 }
 
@@ -97,7 +98,7 @@ describe("effectFrames", () => {
       const streak = frameOf(name);
 
       expect({
-        reach: reachOf(streak),
+        reach: reachFromMiddle(streak),
         colors: streak.commands.map((command) => command.color),
       }).toEqual({
         reach: {
@@ -114,8 +115,8 @@ describe("effectFrames", () => {
     const half = widthOf(SPARK.width, ART_SCALE) / 2;
 
     expect({
-      reach: reachOf(spark).across,
-      colors: new Set(spark.commands.map((command) => command.color)),
+      reach: reachFromMiddle(spark).across,
+      colors: colorsIn(spark.commands),
     }).toEqual({
       reach: billionths(SPARK.reach * ART_SCALE.unit + half),
       colors: new Set([ART_PALETTE.spark]),
@@ -126,7 +127,7 @@ describe("effectFrames", () => {
     const puff = frameOf(EFFECT_FRAMES.puff);
 
     expect({
-      reach: reachOf(puff).across,
+      reach: reachFromMiddle(puff).across,
       colors: puff.commands.map((command) => command.color),
     }).toEqual({
       reach: billionths((PUFF * ART_SCALE.unit) / 2),

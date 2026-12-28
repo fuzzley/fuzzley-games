@@ -1,4 +1,11 @@
-export { drawnIn, frameNamed } from "./art_frames";
+export {
+  type Reach,
+  colorsIn,
+  drawnIn,
+  drawsWithin,
+  frameNamed,
+  reachOf,
+} from "./art_frames";
 export {
   billionths,
   commandInBillionths,

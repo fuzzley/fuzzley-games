@@ -1,12 +1,7 @@
+import { colorsIn, reachOf } from "@fz/phaser/testing/pure";
 import type { FrameName } from "./frame_names";
 import { rugFrame } from "./rug";
-import {
-  SMALLEST_SCALE,
-  SPEC_PALETTE,
-  SPEC_SCALE,
-  colorsOf,
-  reachOf,
-} from "./testing/art_frames";
+import { SMALLEST_SCALE, SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
 
 /** The rug as the specs draw it. */
 const RUG = rugFrame(SPEC_PALETTE, SPEC_SCALE);
@@ -23,7 +18,7 @@ describe("rugFrame", () => {
   });
 
   it("draws the strip first, under its bands, its zigzags and its fringe", () => {
-    expect([...colorsOf(RUG.commands)]).toEqual([
+    expect([...colorsIn(RUG.commands)]).toEqual([
       SPEC_PALETTE.rug,
       SPEC_PALETTE.rugBand,
       SPEC_PALETTE.rugFringe,

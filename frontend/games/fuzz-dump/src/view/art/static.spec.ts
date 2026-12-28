@@ -4,7 +4,7 @@ import type {
   LineCommand,
   PolygonCommand,
 } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { colorsIn, frameNamed } from "@fz/phaser/testing/pure";
 import { COLUMNS } from "../../rules/tray/tray";
 import {
   BOLT_SHAPES,
@@ -66,9 +66,7 @@ describe("staticFrames", () => {
   });
 
   it.each(BOLT_SHAPES)("draws bolt %s in static's color alone", (shape) => {
-    const colors = new Set(
-      frameNamed(STATIC, boltFrame(shape)).commands.map(({ color }) => color),
-    );
+    const colors = colorsIn(frameNamed(STATIC, boltFrame(shape)).commands);
 
     expect([...colors]).toEqual([SPEC_PALETTE.static]);
   });
@@ -125,7 +123,7 @@ describe("staticFrames", () => {
     "draws the %s spark's halo in static's color and its core in the spark's",
     (spark) => {
       const colorsOf = (frame: ArtFrame): readonly number[] => [
-        ...new Set(frame.commands.map(({ color }) => color)),
+        ...colorsIn(frame.commands),
       ];
 
       expect({

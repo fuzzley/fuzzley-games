@@ -7,6 +7,7 @@ import {
   type Point,
   extentOf,
 } from "@fz/phaser/shapes";
+import { reachOf } from "@fz/phaser/testing/pure";
 import { FUZZBALL } from "@fz/style/fuzzball";
 import { SHAPES, SHAPE_IDS, type ShapeId } from "../../rules/clumps/shapes";
 import { artPalette } from "../colors/art_palette";
@@ -46,12 +47,8 @@ const EYES_AT_REST = eyesDrawing("rest", { unit: 100, pixelRatio: 1 }).filter(
 
 /** Returns the middle of the area a drawing's shapes cover. */
 function middleOf(commands: readonly DrawCommand[]): Point {
-  const areas = commands.map(extentOf);
-  const left = Math.min(...areas.map(({ x }) => x));
-  const right = Math.max(...areas.map(({ x, width }) => x + width));
-  const top = Math.min(...areas.map(({ y }) => y));
-  const bottom = Math.max(...areas.map(({ y, height }) => y + height));
-  return { x: (left + right) / 2, y: (top + bottom) / 2 };
+  const { up, down, left, right } = reachOf(commands);
+  return { x: (right - left) / 2, y: (down - up) / 2 };
 }
 
 /** Returns whether a body's disc is one of a picture's shapes: a disc of a body's size. */

@@ -5,7 +5,7 @@ import {
   atlasSize,
   extentOf,
 } from "@fz/phaser/shapes";
-import { billionths } from "@fz/phaser/testing/pure";
+import { billionths, reachOf } from "@fz/phaser/testing/pure";
 import type { Fuzzball, Piece } from "../../rules/catalog/pieces";
 import { ART_PALETTE, ART_SCALE } from "../../testing/art_frames";
 import { BURRED_SCALE } from "./elements/burr";
@@ -36,16 +36,8 @@ function spanOf(commands: readonly DrawCommand[]): {
   readonly y: number;
   readonly width: number;
 } {
-  const extents = commands.map(extentOf);
-  const left = Math.min(...extents.map(({ x }) => x));
-  const right = Math.max(...extents.map(({ x, width }) => x + width));
-  const top = Math.min(...extents.map(({ y }) => y));
-  const bottom = Math.max(...extents.map(({ y, height }) => y + height));
-  return {
-    x: (left + right) / 2,
-    y: (top + bottom) / 2,
-    width: right - left,
-  };
+  const { up, down, left, right } = reachOf(commands);
+  return { x: (right - left) / 2, y: (down - up) / 2, width: left + right };
 }
 
 /** Returns a command's kind, color and size, its size at a scale undone, as a picture draws a frame scaled. */

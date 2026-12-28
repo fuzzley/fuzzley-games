@@ -1,16 +1,11 @@
 import { type DrawCommand, type Point, shifted } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import { frameNamed, reachOf } from "@fz/phaser/testing/pure";
 import { SLEEPER_KINDS, type SleeperKind } from "../../rules/flocks/kinds";
 import { bodyDrawing } from "./bodies";
 import { eyesDrawing } from "./eyes";
 import { type Eyes, FACES } from "./frame_names";
 import { PICTURE_FRAMES, pictureFrames } from "./pictures";
-import {
-  FRAMES,
-  SPEC_PALETTE,
-  SPEC_SCALE,
-  reachOf,
-} from "./testing/art_frames";
+import { FRAMES, SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
 
 /** The pictures as the specs draw them. */
 const PICTURES = pictureFrames(SPEC_PALETTE, SPEC_SCALE);

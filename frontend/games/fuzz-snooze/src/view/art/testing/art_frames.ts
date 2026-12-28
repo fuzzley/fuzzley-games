@@ -1,7 +1,7 @@
 // What the art's specs share: the palette and the scales they draw in, every
-// frame they hold the art to, and how a drawing is measured.
+// frame they hold the art to, and how wide a drawing's lines are.
 
-import { type ArtScale, type DrawCommand, extentOf } from "@fz/phaser/shapes";
+import type { ArtScale, DrawCommand } from "@fz/phaser/shapes";
 import { type ArtRoles, artPalette } from "../../colors/art_palette";
 import {
   BODIES,
@@ -42,25 +42,6 @@ export const FRAMES: readonly FrameName[] = [
   "rug",
 ];
 
-/** Describes how far a drawing reaches from the point it is drawn about, each way. */
-export interface Reach {
-  readonly left: number;
-  readonly right: number;
-  readonly up: number;
-  readonly down: number;
-}
-
-/** Returns how far a drawing reaches from the point it is drawn about, in its own pixels. */
-export function reachOf(commands: readonly DrawCommand[]): Reach {
-  const areas = commands.map(extentOf);
-  return {
-    left: -Math.min(...areas.map(({ x }) => x)),
-    right: Math.max(...areas.map(({ x, width }) => x + width)),
-    up: -Math.min(...areas.map(({ y }) => y)),
-    down: Math.max(...areas.map(({ y, height }) => y + height)),
-  };
-}
-
 /** Returns the widths of a drawing's lines and rings. */
 export function lineWidthsOf(
   commands: readonly DrawCommand[],
@@ -68,11 +49,4 @@ export function lineWidthsOf(
   return commands.flatMap((command) =>
     command.kind === "line" || command.kind === "ring" ? [command.width] : [],
   );
-}
-
-/** Returns each color a drawing takes, once. */
-export function colorsOf(
-  commands: readonly DrawCommand[],
-): ReadonlySet<number> {
-  return new Set(commands.map(({ color }) => color));
 }

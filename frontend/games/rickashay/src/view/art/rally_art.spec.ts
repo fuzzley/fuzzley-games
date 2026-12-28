@@ -1,8 +1,8 @@
 import { COLUMNS } from "@fz/brick-wall/rules/field";
 import { DANGER_ROW } from "@fz/brick-wall/rules/wall";
 import { ART_SCALE, PIXEL_RATIOS } from "@fz/brick-wall/testing/art_frames";
-import { type ArtFrame, extentOf } from "@fz/phaser/shapes";
-import { billionths, frameNamed } from "@fz/phaser/testing/pure";
+import type { ArtFrame } from "@fz/phaser/shapes";
+import { billionths, frameNamed, reachOf } from "@fz/phaser/testing/pure";
 import { ART_PALETTE } from "../../testing/art_frames";
 import { RALLY_POP } from "../effects/flourish";
 import {
@@ -49,14 +49,12 @@ interface Ink {
 
 /** Returns the area a frame's drawing covers, about its middle, in device pixels. */
 function inkOf(frame: ArtFrame): Ink {
-  const areas = frame.commands.map(extentOf);
+  const { up, down, left, right } = reachOf(frame.commands);
   return {
-    left: Math.min(...areas.map(({ x }) => x)) - frame.width / 2,
-    top: Math.min(...areas.map(({ y }) => y)) - frame.height / 2,
-    right:
-      Math.max(...areas.map(({ x, width }) => x + width)) - frame.width / 2,
-    bottom:
-      Math.max(...areas.map(({ y, height }) => y + height)) - frame.height / 2,
+    left: -left - frame.width / 2,
+    top: -up - frame.height / 2,
+    right: right - frame.width / 2,
+    bottom: down - frame.height / 2,
   };
 }
 

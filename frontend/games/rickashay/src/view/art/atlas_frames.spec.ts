@@ -14,6 +14,7 @@ import {
   atlasSize,
   extentOf,
 } from "@fz/phaser/shapes";
+import { drawsWithin } from "@fz/phaser/testing/pure";
 import { ART_PALETTE } from "../../testing/art_frames";
 import { atlasFrames, brickLayers, wallAtlasFrames } from "./atlas_frames";
 import {
@@ -63,17 +64,6 @@ const ART_SCALES: readonly ArtScale[] = [
   { unit: 128, pixelRatio: 1 },
   { unit: 128, pixelRatio: 3 },
 ];
-
-/** Returns whether a command draws within its frame, give or take a rounding. */
-function drawsWithin(command: DrawCommand, frame: ArtFrame): boolean {
-  const { x, y, width, height } = extentOf(command);
-  return (
-    x >= -SLACK &&
-    y >= -SLACK &&
-    x + width <= frame.width + SLACK &&
-    y + height <= frame.height + SLACK
-  );
-}
 
 /** Returns the corners of an area a command covers. */
 function cornersOf(command: DrawCommand): readonly Point[] {
@@ -163,11 +153,7 @@ describe.each(ART_SCALES)(
     const tiled = bricks.filter(({ name }) => !hatches.has(name));
 
     it("draws every frame within its cell", () => {
-      expect(
-        breaking(frames, (frame) =>
-          frame.commands.every((command) => drawsWithin(command, frame)),
-        ),
-      ).toEqual([]);
+      expect(breaking(frames, drawsWithin)).toEqual([]);
     });
 
     // A ramp stands on no tile, so its points reach the square corners of
@@ -254,11 +240,7 @@ describe.each(ART_SCALES)(
     });
 
     it("draws each of the field's own frames within itself", () => {
-      expect(
-        breaking(added, (frame) =>
-          frame.commands.every((command) => drawsWithin(command, frame)),
-        ),
-      ).toEqual([]);
+      expect(breaking(added, drawsWithin)).toEqual([]);
     });
 
     it("draws each of the field's own frames' lines a CSS pixel wide or more", () => {

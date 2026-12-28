@@ -1,7 +1,7 @@
 import { createRandom } from "@fz/core/random";
 import { KIND_BODY, KIND_SQUARE, kindArts } from "@fz/phaser/fuzzball";
-import { type ArtFrame, type CircleCommand, extentOf } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import type { ArtFrame, CircleCommand } from "@fz/phaser/shapes";
+import { frameNamed, reachOf } from "@fz/phaser/testing/pure";
 import { KIND_IDS, type KindId } from "../../rules/clumps/shapes";
 import { bodyFrames } from "./bodies";
 import { FRAME_NAMES, LIFTS, type Lift, kindFrame } from "./frame_names";
@@ -16,14 +16,8 @@ const BY = (SPEC_SCALE.unit * FILL) / KIND_SQUARE;
 
 /** Returns how far a frame's drawing spans, across or down, whichever is the further, in squares at the specs' scale. */
 function spanOf({ commands }: ArtFrame): number {
-  const areas = commands.map(extentOf);
-  const across =
-    Math.max(...areas.map(({ x, width }) => x + width)) -
-    Math.min(...areas.map(({ x }) => x));
-  const down =
-    Math.max(...areas.map(({ y, height }) => y + height)) -
-    Math.min(...areas.map(({ y }) => y));
-  return Math.max(across, down) / SPEC_SCALE.unit;
+  const { up, down, left, right } = reachOf(commands);
+  return Math.max(left + right, up + down) / SPEC_SCALE.unit;
 }
 
 /** Returns a kind's body at a lift. */

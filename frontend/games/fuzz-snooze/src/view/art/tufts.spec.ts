@@ -1,11 +1,7 @@
+import { colorsIn, reachOf } from "@fz/phaser/testing/pure";
 import { SLEEPER_KINDS } from "../../rules/flocks/kinds";
 import { TUFTS } from "./frame_names";
-import {
-  SPEC_PALETTE,
-  SPEC_SCALE,
-  colorsOf,
-  reachOf,
-} from "./testing/art_frames";
+import { SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
 import { tuftFrames } from "./tufts";
 
 /** The tufts as the specs draw them. */
@@ -14,7 +10,7 @@ const FRAMES_DRAWN = tuftFrames(SPEC_PALETTE, SPEC_SCALE);
 describe("tuftFrames", () => {
   it("draws each kind's tuft once, in its own fur's ink alone", () => {
     expect(
-      FRAMES_DRAWN.map(({ name, commands }) => [name, colorsOf(commands)]),
+      FRAMES_DRAWN.map(({ name, commands }) => [name, colorsIn(commands)]),
     ).toEqual(
       SLEEPER_KINDS.map((kind) => [
         TUFTS[kind],

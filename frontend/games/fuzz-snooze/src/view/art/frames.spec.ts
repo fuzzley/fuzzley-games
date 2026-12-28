@@ -1,10 +1,5 @@
-import {
-  type ArtFrame,
-  type ArtScale,
-  type DrawCommand,
-  atlasSize,
-  extentOf,
-} from "@fz/phaser/shapes";
+import { type ArtFrame, type ArtScale, atlasSize } from "@fz/phaser/shapes";
+import { drawsWithin } from "@fz/phaser/testing/pure";
 import { atlasFrames, bakedScale } from "./frames";
 import { PICTURE_FRAMES } from "./pictures";
 import {
@@ -22,20 +17,6 @@ const LARGEST_SCALE = bakedScale({ unit: 10_000, pixelRatio: 3 });
 
 /** A small scale at a pixel ratio that isn't whole, whose thinnest line is rounded up to 2 device pixels. */
 const FRACTIONAL_SCALE: ArtScale = { unit: 22, pixelRatio: 1.25 };
-
-/** How far a drawing may stray past its frame and still pass, for a rounding. */
-const SLACK = 1e-9;
-
-/** Returns whether a shape lies within its frame, give or take a rounding. */
-function drawsWithin(command: DrawCommand, frame: ArtFrame): boolean {
-  const { x, y, width, height } = extentOf(command);
-  return (
-    x >= -SLACK &&
-    y >= -SLACK &&
-    x + width <= frame.width + SLACK &&
-    y + height <= frame.height + SLACK
-  );
-}
 
 /** Returns the names of the frames of the atlas at a scale that break a rule. */
 function breaking(
@@ -71,11 +52,7 @@ describe("atlasFrames", () => {
   it.each([SMALLEST_SCALE, FRACTIONAL_SCALE, SPEC_SCALE, LARGEST_SCALE])(
     "draws each frame within itself, at a width of $unit device pixels",
     (scale) => {
-      expect(
-        breaking(scale, (frame) =>
-          frame.commands.every((command) => drawsWithin(command, frame)),
-        ),
-      ).toEqual([]);
+      expect(breaking(scale, drawsWithin)).toEqual([]);
     },
   );
 

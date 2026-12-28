@@ -1,5 +1,6 @@
 import { colorNumber, mixColors } from "@fz/phaser/color";
 import { type DrawCommand, extentOf } from "@fz/phaser/shapes";
+import { colorsIn } from "@fz/phaser/testing/pure";
 import { THEMES } from "@fz/style/themes";
 import { contrast, rgbOf } from "@fz/style/testing";
 import { FIELD_ROLES } from "../../app/board/field_roles";
@@ -24,11 +25,6 @@ import {
 
 /** Inks no palette takes, so a spec tells the motifs from the grid. */
 const INKS = { motif: 0x123456, faint: 0x654321 };
-
-/** Returns the colors a drawing's commands are drawn in. */
-function colorsOf(commands: readonly DrawCommand[]): ReadonlySet<number> {
-  return new Set(commands.map(({ color }) => color));
-}
 
 /** Returns whether what a command may cover lies wholly inside a square from the origin. */
 function liesInside(command: DrawCommand, side: number): boolean {
@@ -99,7 +95,7 @@ describe("placeTile", () => {
     (place) => {
       const tile = placeTile(place, ART_SCALE, INKS);
 
-      expect(colorsOf(tile.commands)).toEqual(new Set([INKS.motif]));
+      expect(colorsIn(tile.commands)).toEqual(new Set([INKS.motif]));
     },
   );
 
@@ -108,8 +104,8 @@ describe("placeTile", () => {
 
     const firstMotif = commands.findIndex(({ color }) => color === INKS.motif);
     expect({
-      under: colorsOf(commands.slice(0, firstMotif)),
-      over: colorsOf(commands.slice(firstMotif)),
+      under: colorsIn(commands.slice(0, firstMotif)),
+      over: colorsIn(commands.slice(firstMotif)),
       lines: commands.filter(({ color }) => color === INKS.faint).length,
     }).toEqual({
       under: new Set([INKS.faint]),

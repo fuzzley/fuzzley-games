@@ -1,5 +1,5 @@
-import { type ArtFrame, extentOf } from "@fz/phaser/shapes";
-import { frameNamed } from "@fz/phaser/testing/pure";
+import type { ArtFrame } from "@fz/phaser/shapes";
+import { frameNamed, reachOf } from "@fz/phaser/testing/pure";
 import {
   ART_PALETTE,
   ART_SCALE,
@@ -13,14 +13,10 @@ const MARKS = markFrames(ART_PALETTE, ART_SCALE);
 
 /** Returns how far a frame's drawing stands off its middle, across and down. */
 function offMiddleOf(frame: ArtFrame): { across: number; down: number } {
-  const areas = frame.commands.map(extentOf);
-  const left = Math.min(...areas.map(({ x }) => x));
-  const right = Math.max(...areas.map(({ x, width }) => x + width));
-  const top = Math.min(...areas.map(({ y }) => y));
-  const bottom = Math.max(...areas.map(({ y, height }) => y + height));
+  const { up, down, left, right } = reachOf(frame.commands);
   return {
-    across: Math.abs((left + right) / 2 - frame.width / 2),
-    down: Math.abs((top + bottom) / 2 - frame.height / 2),
+    across: Math.abs((right - left) / 2 - frame.width / 2),
+    down: Math.abs((down - up) / 2 - frame.height / 2),
   };
 }
 
