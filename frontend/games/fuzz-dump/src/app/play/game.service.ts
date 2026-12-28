@@ -89,8 +89,9 @@ const NO_SOUNDS: readonly SoundName[] = [];
  * announcer says only the last of several things said together.
  *
  * As the game ends, its score goes into the records, unless a bug report
- * carried it. The play goes on while the pile nods off, its card opening
- * once it has, with the `best` sound on a new best.
+ * carried it. The play goes on until its card opens, once the pile has
+ * nodded off and no dialog covers the board, with the `best` sound on a new
+ * best.
  *
  * Each frame hands the play the timing in use before its steps,
  * `TuningService.timing()`, the pinned one until the debug menu tunes it,
@@ -128,7 +129,7 @@ export class GameService extends RunLifecycle {
   private readonly frameSteps: Step[] = [];
   /** Whether the play was last handed Relaxed on, as a game begins with it off. */
   private relaxedHanded = false;
-  /** When the ended game's card opens, once the pile has nodded off, or null where it isn't waiting to. */
+  /** When the ended game's card opens, once the pile has nodded off, put off while a dialog covers the board, or null where it isn't waiting to. */
   private resultAt: PlayMs | null = null;
   /** The timing of the rest the game ended on, which its nod off is drawn by, or null before one. */
   private endTiming: Timing | null = null;
@@ -265,9 +266,11 @@ export class GameService extends RunLifecycle {
   /**
    * Moves the game on by the time a frame took, once the board is drawn:
    * the count back into play while it counts, else the play while the clump
-   * may move, or the pile nods off, handing the play the commands since the
-   * last frame, reading the frame's events into the shell, and handing
-   * `hear` each, once, with the step it came at.
+   * may move, or until an ended game's card opens, handing the play the
+   * commands since the last frame, reading the frame's events into the
+   * shell, and handing `hear` each, once, with the step it came at. The wait
+   * for the ended game's card stands still while a dialog covers the board,
+   * though the pile nods off behind it.
    */
   tick(deltaMs: number, hear: (event: PlayEvent, at: Step) => void): void {
     if (!this.drawn()) return;
@@ -276,6 +279,7 @@ export class GameService extends RunLifecycle {
       return;
     }
     if (!this.moving() && this.resultAt === null) return;
+    const from = this.playMs();
     const events = this.frameEvents;
     events.length = 0;
     this.frameSteps.length = 0;
@@ -291,9 +295,7 @@ export class GameService extends RunLifecycle {
       // No event tells of it, as the pile's busy time ends or Relaxed is turned on or off.
       this.showAnew(events);
     }
-    if (this.resultAt !== null && this.playMs() >= this.resultAt) {
-      this.openResult();
-    }
+    this.waitForResult(this.playMs() - from);
   }
 
   /**
@@ -472,6 +474,19 @@ export class GameService extends RunLifecycle {
       this.newBestState.set(this.records.recordEnd(score, relaxed));
     }
     this.outcomeState.set("over");
+  }
+
+  /**
+   * Opens the ended game's card once its time has come, or, while a dialog
+   * covers the board, puts that time off by as long as the frame played.
+   */
+  private waitForResult(playedMs: number): void {
+    if (this.resultAt === null) return;
+    if (this.covered()) {
+      this.resultAt = playMsOf(this.resultAt + playedMs);
+    } else if (this.playMs() >= this.resultAt) {
+      this.openResult();
+    }
   }
 
   /** Opens the ended game's card, with the `best` sound on a new best. */

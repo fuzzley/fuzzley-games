@@ -2,7 +2,9 @@ import { TestBed } from "@angular/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { DialogComponent } from "@fz/ui/dialog";
 import { itemAt } from "@fz/core/records";
+import { render } from "@testing-library/angular";
 import { nodOffMs } from "../../rules/beats/beats";
 import type { Clump } from "../../rules/clumps/clump";
 import { entryOf } from "../../rules/game/arrival";
@@ -1105,6 +1107,45 @@ describe("GameService", () => {
         newBest: true,
         sounds: ["best"],
       });
+    });
+
+    it("holds the card's wait, and the best sound, while a dialog is open, and waits out the rest once it closes", async () => {
+      const { rerender } = await render(DialogComponent, {
+        inputs: { open: false },
+      });
+      const nodOff = nodOffMs(PINNED_TIMING);
+      const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS + nodOff / 2);
+      await rerender({ inputs: { open: true } });
+      playFor(game, 2 * nodOff);
+      const behindDialog = [game.resultOpen(), game.takeSounds()];
+      await rerender({ inputs: { open: false } });
+      playFor(game, nodOff / 2 - 2 * FRAME_MS);
+      const before = game.resultOpen();
+
+      playFor(game, FRAME_MS);
+
+      expect({
+        behindDialog,
+        before,
+        after: [game.resultOpen(), game.takeSounds()],
+      }).toEqual({
+        behindDialog: [false, []],
+        before: false,
+        after: [true, ["best"]],
+      });
+    });
+
+    it("plays on behind a dialog, where the pile nods off, while the card waits", async () => {
+      await render(DialogComponent, { inputs: { open: true } });
+      const game = droppedLast(
+        lastRest(500),
+        LAST_REST_ENDS_MS + nodOffMs(PINNED_TIMING) / 2,
+      );
+      const from = game.playMs();
+
+      playFor(game, 10 * FRAME_MS);
+
+      expect(game.playMs() - from).toBe(10 * FRAME_MS);
     });
 
     it("shows the best a game fell short of, with no best sound", () => {
