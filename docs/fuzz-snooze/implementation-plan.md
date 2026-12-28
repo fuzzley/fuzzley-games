@@ -17,8 +17,10 @@ build it:
   (§7), the practices (§8), the budgets (§9), the risks (§10) and the finish
   (§11).
 
-**The build started on 2026-12-27.** §6.1 says what starting took, and what you
-answered.
+**Built** on 2026-12-27, and live on the site since that evening, marked "In
+development" until you say otherwise. [As built](#as-built-2026-12-27), below,
+says what each gate landed, where the build left this file, the budgets as
+measured, what it cost, and what is left for you.
 
 Where this file and the design disagree, this file is the newer, and §2 says why
 at each point. Paths are relative to `frontend/` unless they start with `docs/`,
@@ -47,6 +49,114 @@ relative to `frontend/games/fuzz-snooze/`.
   - Recorded games, to size the fixtures: 28 to 37 KB for a full game (C2).
   - The house's kinds drawn with their fur raised by steps, to see whether
     static reads on the pink one (C6).
+
+## As built (2026-12-27)
+
+Built in the three phases of §5, by the `multi-agent-build` skill. The game has
+been live since G1, marked "In development". Every commit was reviewed as
+`commit-review-process` says, and its message gives each finding, taken or left,
+with why. A message that names no review had no findings.
+
+| Gate | Commit on `main`        | Commits | The packages, in the order they landed, with their commits                                                                             |
+| ---- | ----------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| G0   | 748ab6007               | 34      | This plan 1, LK 3, LP 3, LG 8, LS 4, LC 4, Q0a 6, Q0b 3, and 2 at the gate                                                             |
+| G1   | 741fc33f4               | 129     | O1 4, K1 5, K2 5, I1 4, V1 8, N1 6, A1 8, R1 12, U1 9, B1 4, S1 10, R2 5, U2 8, F2 1, U3 6, T1 8, F1 6, Z1 9, Z2 10, and 1 at the gate |
+| G2   | the push this row is in | 21      | F5 3, F3 13, F4 4, and this section. Zb found nothing to mend                                                                          |
+
+### Where the build left this file, and why
+
+- **Words, access and speed came before G1,** not after it (F1, F2). Nothing
+  else touched what they own, and Za then read their changes with the rest. F1
+  also mended quick taps, more than half of which sent up no spark on a 120 Hz
+  screen, and that had to be right before anyone played.
+- **S1 started before R1 was in,** on the contracts alone, and **T1 before U3
+  was,** as its first half needed only the board.
+- **Za was four read-only passes,** for faults and for simplicity, over the
+  rules with the drawing and over the page with the libraries. Two workers, Z1
+  and Z2, then made the changes. The passes found no serious fault in the game.
+- **Zb was one read-only pass,** over phase 3's changes in every live game they
+  reach. It found nothing to mend.
+- **F3 split in two.** F3 kept the lifts. F4 took the game's own health and what
+  an agent is told.
+- **F5 is new.** You asked for it on 2026-12-27: the result card no longer opens
+  over Settings in Snake, Brick Breaker, Asteroid Breaker, Fuzz Dump, Brick Fuzz
+  Pop and Rickaashay. Its wait stands still while any dialog is open.
+- **The game has no `AGENTS.md` and no testing skill.** Its specs, their
+  comments and its README already say what either would. When a recorded game may
+  be written again, and how, is in `src/testing/replay.ts`.
+- **The lift §3.5 left open was weighed and refused** (F3): the on-screen buttons
+  that hand back the focus. So were two found since, the test for a finger or the
+  main button and the library's polygon fill. Each is a few lines, and sharing the first
+  would have changed what a held Enter does in Fuzz Dump. The README lists seven
+  pieces a library may still take.
+- **A slide button pressed with no hold sends up a spark too** (F1), where C13
+  has it only slide you. A key or a button let go before a frame sees it still
+  counts.
+- **No spec holds the recorded games to §9's 240 KB.** The 6 games come to
+  225 kB, 233 with the bots' figures.
+- **A drawn number was added:** `landingMs`, 150. A tumbler that lands on you or
+  a napper with no room now glides to its place, where it used to jump there.
+
+### Faults found in code that was already live
+
+- **Esc twice closed a dialog that must stay open** (`@fz/ui`): the result card
+  in Fuzz Dump and Solitaire, and Solitaire's list of games on a phone, which then
+  never came back. Mended for every game at G1.
+- **The image that runs CI moved to Chrome 159,** which draws no WebGL without a
+  graphics card unless asked. Mended in `@fz/dev/chrome` at G0.
+- **House of Loom's wide Looks button** said it was busy to a screen reader, but
+  showed nothing. It shows the arc the round buttons do, from G2.
+- **The result card opened over Settings** in the six games F5 names above, until
+  G2.
+
+### The budgets of §9, as measured
+
+| What                            | Bound                                                                       | Measured                                                                                                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The rules, against the sketch   | Every event of 6 games                                                      | All 6 match, to the bit                                                                                                                                                       |
+| The bots, against the sketch    | Every figure of 120 games                                                   | All match                                                                                                                                                                     |
+| Mutants on the rules            | None alive without a reason                                                 | 4 alive of 401, each with its reason in R1's or R2's commits                                                                                                                  |
+| Coverage floors                 | Rules 100% and 99.5% of branches; view 99 and 96; scene and shell 98 and 94 | Set at rules 100 and 99.5; view 99.5 and 97.5; scene 99 and 97; shell 99.5 and 98.5                                                                                           |
+| The sprite                      | 250 KB in each format                                                       | 102 kB as Ogg, 162 kB as AAC                                                                                                                                                  |
+| The main chunk, gzipped         | 135 kB                                                                      | 114.7 kB at G1, 114.6 at G2                                                                                                                                                   |
+| The scene's chunk, gzipped      | 25 kB                                                                       | 18.2 kB at G1 and G2                                                                                                                                                          |
+| A steady frame, update and draw | 4 ms, and no garbage but numbers the engine boxes                           | 0.38 ms at the median. It makes 36 kB of garbage, 20 of it as Phaser draws, mostly the numbers it boxes                                                                       |
+| A jolt, update and draw         | 4 ms                                                                        | 0.54 ms at the median and 0.95 at the 95th percentile. **Over once:** the first jolt after a page loads takes about 5.5 ms in its first frame                                 |
+| Other games after a lift        | Chunks within 1%                                                            | Each game within 0.03% in all. In phase 3 the debug menus' chunks came to between 1.5% less and 0.7% more, and each game's stylesheet grew 43 bytes, **1.4%, over the bound** |
+
+### What it cost
+
+184 commits, against the 170 to 200 this file expected, in 11 hours from this
+file's commit to the last package. By `/measure`, 228 agents used $561 at list
+prices, or $3.05 a commit. The account's own weekly figure rose 12 points while
+it ran, and `/measure` puts the share of a week at 27%. This file expected 24%
+to 41%.
+
+### Left for you
+
+1. **Listen to the 29 sounds.** Nobody has heard them. They were only measured.
+2. **Say which way to slide feels right on a phone:** Drag, Tap or Buttons. A
+   new player gets Drag.
+3. **Say when "In development" comes off,** and when this folder moves to
+   `docs/archive/`. Search the name in a trademark register before the mark comes
+   off (§10).
+4. **Say whether a game is too long,** above all on a phone, and whether Bookends,
+   waves 18 and 30, is too hard. The design left the length to be decided after
+   playing. Both are numbers, or rows of a flock.
+5. **Sudoku and Minesweeper** can open their result card over Settings too, from
+   their code. You were asked about them on 2026-12-27.
+6. **A jolt's points stay as they are for now,** as you said on 2026-12-27.
+   Without jolts the bots score within 5% of the same.
+7. **Flocks 4 and 20** bring 8 sleepers of a kind into a jolt's reach in the
+   middle of a sway, where the design says 4 to 7. The sketch does the same. It
+   happens in about 1% of jolts.
+8. **Small things other games here do too:** a screen reader says "Press Enter to
+   resume." on a touch screen too; on a Mac, a key let go while Cmd is held may
+   stay held; two open tabs can write over each other's best score; and a bug
+   report begun in the moment before a game's result card can have the card open
+   under it.
+9. **On Android,** the back gesture over a result card should now leave the
+   page. It wasn't tried on a phone.
 
 ## Your rules
 
@@ -1072,6 +1182,9 @@ each way of touch in headless Chrome. Then **G1**: the game is live, marked "In
 development".
 
 ### 5.3 Phase 3: finishing, on `fuzz-snooze` after G1
+
+F1 and F2 ran before G1, F3 became F3 and F4, and F5 was added, as "As
+built" says.
 
 - **F1. Words and access (6 commits).** Waits on: G1. Every word a player reads
   or hears, by `player-text`; the game played with keys alone, by Buttons, by
