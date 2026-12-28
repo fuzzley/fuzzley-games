@@ -74,10 +74,11 @@
 
   @if (debugMenu) {
     <fz-debug-tuning
-      [sliders]="debugSliders()"
-      [lines]="debugLines()"
-      (tune)="setBallSpeedScale($event.value)"
-      (resetNumbers)="resetBallSpeed()"
+      [tuning]="ballSpeed"
+      [sliders]="debugSliders"
+      [formatValue]="formatValue"
+      [formatLines]="formatLines"
+      [formatDescription]="formatDescription"
     >
       <fz-bug-report-loader (loaded)="closed.emit()">
         <p class="setting-desc">

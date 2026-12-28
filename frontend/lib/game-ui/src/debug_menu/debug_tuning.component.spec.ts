@@ -1,4 +1,3 @@
-import { computed } from "@angular/core";
 import { fireEvent, render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
 import { DebugTuningComponent, type TuningSlider } from "./index";
@@ -20,6 +19,19 @@ const SLIDERS = [
   { id: "reach", name: "Reach", least: 1, most: 8, step: 0.5 },
 ] as const satisfies readonly TuningSlider<"speed" | "reach">[];
 
+/** Writes a number in its unit. */
+function formatValue(_: string, value: number): string {
+  return `${String(value)} u`;
+}
+
+/** Says what the reach comes to, and nothing of the speed. */
+function formatDescription(
+  id: "speed" | "reach",
+  value: number,
+): string | undefined {
+  return id === "reach" ? `A reach of ${String(value)} cells.` : undefined;
+}
+
 /** Returns the lines of code a game's numbers would replace. */
 function linesOf({ speed, reach, wrap }: Feel): string {
   return [
@@ -36,32 +48,18 @@ interface RenderedMenu {
 }
 
 /**
- * Renders a debug menu as a game shows it, at the game's own numbers, taking
- * each move and Reset into the game's tuning, with its switch among the
- * sliders.
+ * Renders a debug menu as a game shows it, over the game's tuning at its own
+ * numbers, with its switch among the sliders.
  */
 async function renderMenu(): Promise<RenderedMenu> {
   const tuner = createTuning(TUNED);
-  const sliders = computed(() => {
-    const { speed, reach } = tuner.tuning();
-    const [speedSlider, reachSlider] = SLIDERS;
-    return [
-      { ...speedSlider, value: speed, valueText: `${String(speed)} u` },
-      {
-        ...reachSlider,
-        value: reach,
-        valueText: `${String(reach)} u`,
-        description: `A reach of ${String(reach)} cells.`,
-      },
-    ];
-  });
-  const lines = computed(() => linesOf(tuner.tuning()));
   await render(
     `<fz-debug-tuning
-      [sliders]="sliders()"
-      [lines]="lines()"
-      (tune)="tuner.tune($event.id, $event.value)"
-      (resetNumbers)="tuner.reset()"
+      [tuning]="tuner"
+      [sliders]="sliders"
+      [formatValue]="formatValue"
+      [formatLines]="linesOf"
+      [formatDescription]="formatDescription"
     >
       <div class="setting-check">
         <input #wrap id="wrap" type="checkbox" [checked]="tuner.tuning().wrap"
@@ -71,7 +69,13 @@ async function renderMenu(): Promise<RenderedMenu> {
     </fz-debug-tuning>`,
     {
       imports: [DebugTuningComponent],
-      componentProperties: { tuner, sliders, lines },
+      componentProperties: {
+        tuner,
+        sliders: SLIDERS,
+        formatValue,
+        linesOf,
+        formatDescription,
+      },
     },
   );
   return { user: userEvent.setup(), tuner };
@@ -281,17 +285,23 @@ describe("DebugTuningComponent", () => {
   });
 
   it("names its sliders, their descriptions and its heading by ids apart from another menu's on the page", async () => {
-    const sliders = SLIDERS.map((slider) => ({
-      ...slider,
-      value: TUNED[slider.id],
-      valueText: "",
-      description: `${slider.name}, in words.`,
-    }));
-    await render(
-      `<fz-debug-tuning [sliders]="sliders" lines="" />
-      <fz-debug-tuning [sliders]="sliders" lines="" />`,
-      { imports: [DebugTuningComponent], componentProperties: { sliders } },
-    );
+    const menu = `<fz-debug-tuning
+      [tuning]="tuner"
+      [sliders]="sliders"
+      [formatValue]="formatValue"
+      [formatLines]="linesOf"
+      [formatDescription]="formatDescription"
+    />`;
+    await render(menu + menu, {
+      imports: [DebugTuningComponent],
+      componentProperties: {
+        tuner: createTuning(TUNED),
+        sliders: SLIDERS,
+        formatValue,
+        linesOf,
+        formatDescription: (id: string) => `The ${id}, in words.`,
+      },
+    });
 
     const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
     expect(screen.getAllByRole("slider", { name: "Speed" })).toHaveLength(2);
@@ -299,21 +309,38 @@ describe("DebugTuningComponent", () => {
   });
 
   it("names its sliders apart from its heading and its descriptions, whatever their ids", async () => {
-    const slider = { least: 0, most: 10, step: 1, value: 5, valueText: "5" };
-    const sliders = [
-      { ...slider, id: "heading", name: "Heading" },
-      { ...slider, id: "speed", name: "Speed", description: "How fast." },
+    const range = { least: 0, most: 10, step: 1 };
+    const descriptions: Readonly<Record<string, string>> = {
+      speed: "How fast.",
+      "speed-description": "How it reads.",
+    };
+    await render(
+      `<fz-debug-tuning
+        [tuning]="tuner"
+        [sliders]="sliders"
+        [formatValue]="formatValue"
+        [formatLines]="formatLines"
+        [formatDescription]="formatDescription"
+      />`,
       {
-        ...slider,
-        id: "speed-description",
-        name: "Speed's words",
-        description: "How it reads.",
+        imports: [DebugTuningComponent],
+        componentProperties: {
+          tuner: createTuning({
+            heading: 5,
+            speed: 5,
+            "speed-description": 5,
+          }),
+          sliders: [
+            { ...range, id: "heading", name: "Heading" },
+            { ...range, id: "speed", name: "Speed" },
+            { ...range, id: "speed-description", name: "Speed's words" },
+          ],
+          formatValue,
+          formatLines: () => "",
+          formatDescription: (id: string) => descriptions[id],
+        },
       },
-    ];
-    await render(`<fz-debug-tuning [sliders]="sliders" lines="" />`, {
-      imports: [DebugTuningComponent],
-      componentProperties: { sliders },
-    });
+    );
 
     const menu = screen.getByRole("region", { name: "Debug" });
     const ids = [...menu.querySelectorAll("[id]")].map(({ id }) => id);

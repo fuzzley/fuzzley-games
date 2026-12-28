@@ -22,7 +22,7 @@
           [attr.aria-valuetext]="slider.valueText"
           [attr.aria-describedby]="slider.descriptionId"
           [value]="slider.value"
-          (input)="move(slider.id, range.valueAsNumber)"
+          (input)="tune(slider.id, range.valueAsNumber)"
         />
         <span class="value" aria-hidden="true">{{ slider.valueText }}</span>
       </div>
@@ -37,7 +37,7 @@
   <ng-content />
 
   <div class="debug-actions">
-    <button type="button" class="fz-button" (click)="resetNumbers.emit()">
+    <button type="button" class="fz-button" (click)="resetNumbers()">
       Reset the numbers
     </button>
     <button type="button" class="fz-button" (click)="copyNumbers()">

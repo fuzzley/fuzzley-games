@@ -154,10 +154,10 @@
 
   @if (debugMenu) {
     <fz-debug-tuning
-      [sliders]="debugSliders()"
-      [lines]="debugLines()"
-      (tune)="tune($event)"
-      (resetNumbers)="resetTuning()"
+      [tuning]="tuner"
+      [sliders]="debugSliders"
+      [formatValue]="formatTuning"
+      [formatLines]="tuningLines"
     >
       <div class="setting-check">
         <input

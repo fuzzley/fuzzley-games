@@ -1,6 +1,10 @@
 import { Component, computed, inject, input, output } from "@angular/core";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
-import { DEBUG_MENU, DebugTuningComponent } from "@fz/game-ui/debug_menu";
+import {
+  DEBUG_MENU,
+  DebugTuningComponent,
+  type SliderTuning,
+} from "@fz/game-ui/debug_menu";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
 import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
 import { ThemePickerComponent } from "@fz/ui/theme";
@@ -18,7 +22,8 @@ import {
 import { GameService } from "../play/game.service";
 import { SPEED_CHOICES } from "./choices";
 import {
-  BALL_SPEED_SLIDER,
+  type BallSpeedTuning,
+  TUNING_SLIDERS,
   formatScale,
   speedLines,
   unitsOf,
@@ -101,32 +106,37 @@ export class SettingsComponent {
 
   protected readonly touchSteerings = TOUCH_CHOICES;
 
-  /**
-   * The debug menu's slider, at the ball's speed as it scales it, how that
-   * reads, and what it comes to at the run's speed.
-   */
-  protected readonly debugSliders = computed(() => {
-    const value = this.game.ballSpeedScale();
+  /** The scale of the ball's speed the run plays at, as the debug menu tunes it. */
+  protected readonly ballSpeed: SliderTuning<
+    keyof BallSpeedTuning,
+    BallSpeedTuning
+  > = {
+    tuning: computed(() => ({ ballSpeedScale: this.game.ballSpeedScale() })),
+    tune: (_, scale) => {
+      this.game.setBallSpeedScale(scale);
+    },
+    reset: () => {
+      this.game.setBallSpeedScale(1);
+    },
+  };
+
+  protected readonly debugSliders = TUNING_SLIDERS;
+  protected readonly formatValue = (_: string, scale: number): string =>
+    formatScale(scale);
+  protected readonly formatLines = (tuned: BallSpeedTuning): string =>
+    speedLines(tuned.ballSpeedScale);
+
+  /** Says what a scale of the ball's speed comes to at the run's speed. */
+  protected readonly formatDescription = (_: string, scale: number): string => {
     const speed = this.game.speed();
     const { name, base, top } = SPEED_INFO[speed];
-    const scaled = value * customFactor(speed, this.settings().customPercent);
-    return [
-      {
-        ...BALL_SPEED_SLIDER,
-        value,
-        valueText: formatScale(value),
-        description:
-          `At ${name}, the ball serves at ${unitsOf(base * scaled)} and ` +
-          `climbs to ${unitsOf(top * scaled)} units a second, before a ` +
-          `level's pace and what a capsule does to it.`,
-      },
-    ];
-  });
-
-  /** The ball's speed as the debug menu scales it, as the lines of `speed.ts` it would replace. */
-  protected readonly debugLines = computed(() =>
-    speedLines(this.game.ballSpeedScale()),
-  );
+    const scaled = scale * customFactor(speed, this.settings().customPercent);
+    return (
+      `At ${name}, the ball serves at ${unitsOf(base * scaled)} and ` +
+      `climbs to ${unitsOf(top * scaled)} units a second, before a ` +
+      `level's pace and what a capsule does to it.`
+    );
+  };
 
   /** Starts a run at the speed chosen, unless it is the speed in use. */
   protected async chooseSpeed(speed: Speed): Promise<void> {
@@ -147,15 +157,5 @@ export class SettingsComponent {
   /** Turns the sound on or off, as its checkbox says. */
   protected setSound(sound: boolean): void {
     this.store.update({ sound });
-  }
-
-  /** Scales the ball's speed, as the debug menu's slider says. */
-  protected setBallSpeedScale(scale: number): void {
-    this.game.setBallSpeedScale(scale);
-  }
-
-  /** Puts the ball's speed back to the speed's own, as Reset the numbers asks. */
-  protected resetBallSpeed(): void {
-    this.game.setBallSpeedScale(1);
   }
 }

@@ -1,16 +1,12 @@
-import { Component, computed, inject, output } from "@angular/core";
+import { Component, inject, output } from "@angular/core";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
-import {
-  DebugTuningComponent,
-  type ShownSlider,
-  type SliderMove,
-} from "@fz/game-ui/debug_menu";
+import { DebugTuningComponent } from "@fz/game-ui/debug_menu";
 import {
   TUNING_SLIDERS,
   formatTuning,
   tuningLines,
 } from "../../view/debug/tuning_menu";
-import { FEEL, type FeelTuning } from "../../view/moment/feel";
+import { FEEL } from "../../view/moment/feel";
 import { DebugService } from "./debug.service";
 
 /**
@@ -32,38 +28,17 @@ import { DebugService } from "./debug.service";
 })
 export class DebugMenuComponent {
   private readonly debug = inject(DebugService);
-  private readonly tuning = this.debug.tuningFrom(FEEL);
+
+  protected readonly tuning = this.debug.tuningFrom(FEEL);
+  protected readonly sliders = TUNING_SLIDERS;
+  protected readonly formatValue = formatTuning;
+  protected readonly formatLines = tuningLines;
 
   /** Emitted once the menu has put a reported game in play, so the drawer can put itself away. */
   readonly played = output();
 
   /** Whether everything is owned, as Own everything says. */
   protected readonly ownsEverything = this.debug.ownsEverything;
-
-  /** The sliders, each at the number in use, read in its unit. */
-  protected readonly sliders = computed(
-    (): readonly ShownSlider<keyof FeelTuning>[] => {
-      const tuned = this.tuning.tuning();
-      return TUNING_SLIDERS.map((slider) => ({
-        ...slider,
-        value: tuned[slider.id],
-        valueText: formatTuning(slider.id, tuned[slider.id]),
-      }));
-    },
-  );
-
-  /** The numbers in use as the lines they would replace. */
-  protected readonly lines = computed(() => tuningLines(this.tuning.tuning()));
-
-  /** Tunes a number, as its slider says. */
-  protected tune({ id, value }: SliderMove<keyof FeelTuning>): void {
-    this.tuning.tune(id, value);
-  }
-
-  /** Puts every number back to the design's own. */
-  protected resetNumbers(): void {
-    this.tuning.reset();
-  }
 
   /** Owns everything, or only what the player was given, as Own everything says. */
   protected setOwnsEverything(on: boolean): void {

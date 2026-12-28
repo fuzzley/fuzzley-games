@@ -1,8 +1,8 @@
 <fz-debug-tuning
-  [sliders]="sliders()"
-  [lines]="lines()"
-  (tune)="tune($event)"
-  (resetNumbers)="resetNumbers()"
+  [tuning]="tuning"
+  [sliders]="sliders"
+  [formatValue]="formatValue"
+  [formatLines]="formatLines"
 >
   <p class="setting-desc status" role="status">{{ status() }}</p>
 

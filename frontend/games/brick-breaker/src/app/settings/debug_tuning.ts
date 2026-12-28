@@ -5,6 +5,11 @@
 import type { TuningSlider } from "@fz/game-ui/debug_menu";
 import { PRESET_SPEEDS, SPEED_INFO } from "../../rules/speed";
 
+/** Describes what the debug menu tunes: how fast the balls go against the speed's own. */
+export interface BallSpeedTuning {
+  readonly ballSpeedScale: number;
+}
+
 /** The debug menu's one slider: how fast the balls go against the speed's own, from ×0.5 to ×2. */
 export const BALL_SPEED_SLIDER = {
   id: "ballSpeedScale",
@@ -12,7 +17,12 @@ export const BALL_SPEED_SLIDER = {
   least: 0.5,
   most: 2,
   step: 0.05,
-} as const satisfies TuningSlider<"ballSpeedScale">;
+} as const satisfies TuningSlider<keyof BallSpeedTuning>;
+
+/** The debug menu's sliders. */
+export const TUNING_SLIDERS: readonly TuningSlider<keyof BallSpeedTuning>[] = [
+  BALL_SPEED_SLIDER,
+];
 
 /** Returns a scale of the ball's speed as the debug menu writes it: "×1.50". */
 export function formatScale(scale: number): string {

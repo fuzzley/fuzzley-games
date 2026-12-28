@@ -1,11 +1,6 @@
-import { Component, computed, inject, output } from "@angular/core";
+import { Component, inject, output } from "@angular/core";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
-import {
-  DebugTuningComponent,
-  type ShownSlider,
-  type SliderMove,
-} from "@fz/game-ui/debug_menu";
-import type { TunedNumbers } from "../../view/debug/tuned_numbers";
+import { DebugTuningComponent } from "@fz/game-ui/debug_menu";
 import {
   TUNING_SLIDERS,
   formatTuning,
@@ -29,33 +24,11 @@ import { TuningService } from "./tuning.service";
   styleUrl: "./debug_menu.component.scss",
 })
 export class DebugMenuComponent {
-  private readonly numbers = inject(TuningService).numbers;
+  protected readonly tuning = inject(TuningService).numbers;
+  protected readonly sliders = TUNING_SLIDERS;
+  protected readonly formatValue = formatTuning;
+  protected readonly formatLines = tuningLines;
 
   /** Emitted once a report is loaded, so the drawer can put itself away. */
   readonly reportLoaded = output();
-
-  /** The sliders, each at the number in use, read in its unit. */
-  protected readonly sliders = computed(
-    (): readonly ShownSlider<keyof TunedNumbers>[] => {
-      const tuned = this.numbers.tuning();
-      return TUNING_SLIDERS.map((slider) => ({
-        ...slider,
-        value: tuned[slider.id],
-        valueText: formatTuning(slider.id, tuned[slider.id]),
-      }));
-    },
-  );
-
-  /** The numbers in use as the lines they would replace. */
-  protected readonly lines = computed(() => tuningLines(this.numbers.tuning()));
-
-  /** Tunes a number, as its slider says. */
-  protected tune({ id, value }: SliderMove<keyof TunedNumbers>): void {
-    this.numbers.tune(id, value);
-  }
-
-  /** Puts every number back to the design's own. */
-  protected resetNumbers(): void {
-    this.numbers.reset();
-  }
 }

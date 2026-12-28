@@ -1,12 +1,7 @@
 import { Component, computed, inject, output } from "@angular/core";
 import { count } from "@fz/core/format";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
-import {
-  DebugTuningComponent,
-  type ShownSlider,
-  type SliderMove,
-} from "@fz/game-ui/debug_menu";
-import type { FeelTuning } from "../../view/timeline/config/feel";
+import { DebugTuningComponent } from "@fz/game-ui/debug_menu";
 import {
   TUNING_SLIDERS,
   formatTuning,
@@ -55,25 +50,13 @@ export class DebugMenuComponent {
   private readonly game = inject(GameService);
   private readonly certificates = inject(CertificateLineService);
 
+  protected readonly tuning = this.debug.tuning;
+  protected readonly sliders = TUNING_SLIDERS;
+  protected readonly formatValue = formatTuning;
+  protected readonly formatLines = tuningLines;
+
   /** Emitted once the menu has put a deal, a certificate or a reported state in play, so the drawer can put itself away. */
   readonly played = output();
-
-  /** The sliders, each at the number in use, read in its unit. */
-  protected readonly sliders = computed(
-    (): readonly ShownSlider<keyof FeelTuning>[] => {
-      const tuned = this.debug.tuning.tuning();
-      return TUNING_SLIDERS.map((slider) => ({
-        ...slider,
-        value: tuned[slider.id],
-        valueText: formatTuning(slider.id, tuned[slider.id]),
-      }));
-    },
-  );
-
-  /** The numbers in use as the lines they would replace. */
-  protected readonly lines = computed(() =>
-    tuningLines(this.debug.tuning.tuning()),
-  );
 
   /** What the menu says of the level's records, or nothing while it keeps them. */
   protected readonly status = computed(() =>
@@ -103,16 +86,6 @@ export class DebugMenuComponent {
     const { level, deal, moves } = offer;
     return `Plays level ${String(level)} again on deal ${String(deal)} and clears it in ${count(moves.length, "move", "moves")}. It keeps no records.`;
   });
-
-  /** Tunes a number, as its slider says. */
-  protected tune({ id, value }: SliderMove<keyof FeelTuning>): void {
-    this.debug.tuning.tune(id, value);
-  }
-
-  /** Puts every number back to the design's own. */
-  protected resetNumbers(): void {
-    this.debug.tuning.reset();
-  }
 
   /** Plays the level in play again on the deal its list names, off the record, putting the drawer away once it does. */
   protected async playDeal(value: string): Promise<void> {

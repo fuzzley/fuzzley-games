@@ -1,9 +1,5 @@
 import { Component, computed, inject, input, output } from "@angular/core";
-import {
-  DEBUG_MENU,
-  DebugTuningComponent,
-  type SliderMove,
-} from "@fz/game-ui/debug_menu";
+import { DEBUG_MENU, DebugTuningComponent } from "@fz/game-ui/debug_menu";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
 import { SettingsDrawerComponent } from "@fz/game-ui/settings_drawer";
 import { ChoiceListComponent, type ChoiceOption } from "@fz/ui/radio_group";
@@ -12,7 +8,6 @@ import type { Speed } from "../../rules/speed";
 import type { SoundSwitches } from "../../view/effects/audio/sounds";
 import {
   TUNING_SLIDERS,
-  type TuningNumber,
   formatTuning,
   tuningLines,
 } from "../../view/debug_tuning";
@@ -76,7 +71,6 @@ const DECK_CHOICES: readonly ChoiceOption<DeckShowing>[] = DECK_SHOWINGS.map(
 export class SettingsComponent {
   private readonly game = inject(GameService);
   private readonly store = inject(SettingsService);
-  private readonly tuner = inject(TUNING);
 
   protected readonly settings = this.store.settings;
 
@@ -99,23 +93,14 @@ export class SettingsComponent {
 
   protected readonly deckChoices = DECK_CHOICES;
 
-  /** The debug menu's sliders, each at the number in use, and how it reads. */
-  protected readonly debugSliders = computed(() => {
-    const tuning = this.tuner.tuning();
-    return TUNING_SLIDERS.map((slider) => ({
-      ...slider,
-      value: tuning[slider.id],
-      valueText: formatTuning(slider.id, tuning[slider.id]),
-    }));
-  });
+  /** The numbers the debug menu tunes. */
+  protected readonly tuner = inject(TUNING);
+  protected readonly debugSliders = TUNING_SLIDERS;
+  protected readonly formatTuning = formatTuning;
+  protected readonly tuningLines = tuningLines;
 
   /** Whether shots leave with the ship's speed, as the debug menu tunes it. */
   protected readonly carryShip = computed(() => this.tuner.tuning().carryShip);
-
-  /** The numbers in use as the lines of `tuning.ts` they would replace. */
-  protected readonly debugLines = computed(() =>
-    tuningLines(this.tuner.tuning()),
-  );
 
   /** Starts a run at the speed chosen, unless it is the speed in use. */
   protected async chooseSpeed(speed: Speed): Promise<void> {
@@ -153,18 +138,8 @@ export class SettingsComponent {
     this.store.update(change);
   }
 
-  /** Tunes a number, as its slider in the debug menu says. */
-  protected tune({ id, value }: SliderMove<TuningNumber>): void {
-    this.tuner.tune(id, value);
-  }
-
   /** Has shots leave with the ship's speed or not, as the debug menu's checkbox says. */
   protected setCarryShip(carryShip: boolean): void {
     this.tuner.tune("carryShip", carryShip);
-  }
-
-  /** Puts every number the debug menu tunes back to `tuning.ts`'s. */
-  protected resetTuning(): void {
-    this.tuner.reset();
   }
 }

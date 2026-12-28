@@ -1,11 +1,7 @@
 import { Component, computed, input, output } from "@angular/core";
 import type { TuningSlider } from "@fz/core/tuning";
 import { BugReportLoaderComponent } from "@fz/game-ui/bug_report";
-import {
-  DebugTuningComponent,
-  type ShownSlider,
-  type SliderMove,
-} from "@fz/game-ui/debug_menu";
+import { DebugTuningComponent } from "@fz/game-ui/debug_menu";
 import { DEPTHS } from "../../rules/field";
 import type { WallDebugService } from "../debug_service";
 
@@ -89,28 +85,6 @@ export class WallDebugMenuComponent<Id extends string = string> {
   protected readonly everyLevelId = `${this.menuId}-every-level`;
   protected readonly everyLevelDescId = `${this.menuId}-every-level-desc`;
 
-  /** The sliders, each paired with its current value, formatted text and optional description. */
-  protected readonly shownSliders = computed<readonly ShownSlider<Id>[]>(() => {
-    const tuned = this.debug().tuning.tuning();
-    const formatValue = this.formatValue();
-    const formatDescription = this.formatDescription();
-    return this.sliders().map((slider) => {
-      const value = tuned[slider.id];
-      const description = formatDescription?.(slider.id, value);
-      return {
-        ...slider,
-        value,
-        valueText: formatValue(slider.id, value),
-        ...(description === undefined ? {} : { description }),
-      };
-    });
-  });
-
-  /** The current tuning formatted as code lines for Copy the numbers. */
-  protected readonly copyLines = computed(() =>
-    this.formatLines()(this.debug().tuning.tuning()),
-  );
-
   /** Status text naming stale certificates and off-record runs, or empty when neither holds. */
   protected readonly status = computed(() => {
     const debug = this.debug();
@@ -145,16 +119,6 @@ export class WallDebugMenuComponent<Id extends string = string> {
       descriptionId: `${this.menuId}-line-${line.id}-desc`,
     })),
   );
-
-  /** Tunes one number on the debug service. */
-  protected tune({ id, value }: SliderMove<Id>): void {
-    this.debug().tuning.tune(id, value);
-  }
-
-  /** Resets every tuned number to the game's default. */
-  protected resetNumbers(): void {
-    this.debug().tuning.reset();
-  }
 
   /** Applies the selected depth option, or restores the room's depth. */
   protected chooseDepth(value: string): void {
