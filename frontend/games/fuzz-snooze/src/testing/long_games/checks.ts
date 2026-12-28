@@ -12,7 +12,8 @@ import {
 import type { Flock, Sleeper } from "../../rules/flock/flock";
 import type { Yawn } from "../../rules/hazards/yawns";
 import { stepsIn } from "../../rules/stepper";
-import { NEVER, playSteps } from "../field_picture";
+import { playSteps } from "../field_picture";
+import { NEVER } from "../field_records";
 
 /** Keeps what the checks need of a field as a step left it, which the next step changes in place. */
 export interface Seen {

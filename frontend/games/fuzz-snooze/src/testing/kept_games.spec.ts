@@ -10,6 +10,7 @@ import { stepsIn } from "../rules/stepper";
 import { PINNED_TUNING } from "../rules/tuning";
 import { STILL, type Steer } from "../rules/you/steer";
 import { isStaticFull } from "../rules/you/static";
+import { eventsSince } from "./events_since";
 import { keptGame } from "./kept_games";
 import type { ScriptMoment } from "./script_api";
 
@@ -34,9 +35,7 @@ function playOn(
   for (let step = 0; step < steps; step++) {
     steerField(field, step === 0 ? steer : heldOn);
     stepField(field);
-    field.events.forEachSince(heard, (event) => {
-      events.push({ ...event });
-    });
+    events.push(...eventsSince(field.events, heard));
     heard = field.events.latest;
   }
   return events;

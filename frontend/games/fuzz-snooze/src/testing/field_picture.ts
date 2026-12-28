@@ -21,12 +21,21 @@ import {
 } from "../rules/field/field";
 import { type Moving, type Place, standingAt } from "../rules/field/moving";
 import { RUG_MIDDLE, SKY_HEIGHT, SKY_WIDTH } from "../rules/field/sky";
-import type { Flock, Sleeper } from "../rules/flock/flock";
+import type { Flock } from "../rules/flock/flock";
 import { LETTERS } from "../rules/flocks/flocks";
-import { KINDS, type SleeperKind } from "../rules/flocks/kinds";
+import type { SleeperKind } from "../rules/flocks/kinds";
 import type { Speed } from "../rules/speed";
 import { PINNED_TUNING, type Tuning } from "../rules/tuning";
 import { STILL, type Steer } from "../rules/you/steer";
+import { eventsSince } from "./events_since";
+import {
+  NEVER,
+  flockOf,
+  napperOf,
+  sleeperOf,
+  tumblerOf,
+  yawnOf,
+} from "./field_records";
 
 /** Says how a pictured field is played, where a spec cares. */
 export interface PictureOptions {
@@ -41,9 +50,6 @@ export interface PictureOptions {
   /** What the flock does, nothing by default: it neither sways nor sinks, and no one in it yawns or rocks. */
   readonly flock?: Partial<Omit<Flock, "columns" | "y" | "sleepers">>;
 }
-
-/** More steps than any spec plays, by which what a picture doesn't set going is put off. */
-export const NEVER = 1_000_000;
 
 /** What draws nothing. */
 const EMPTY = ".";
@@ -142,11 +148,7 @@ export function playSteps(
   const heard = field.events.latest;
   steerField(field, { ...STILL, ...steer });
   for (let step = 0; step < steps; step++) stepField(field);
-  const events: FieldEvent[] = [];
-  field.events.forEachSince(heard, (event) => {
-    events.push({ ...event });
-  });
-  return events;
+  return eventsSince(field.events, heard);
 }
 
 /** Returns the letter a picture and a flock's plan write a kind of sleeper with. */
@@ -186,69 +188,47 @@ function flockFrom(
   does: PictureOptions["flock"],
 ): Flock {
   const lowest = Math.min(...marks.map(({ row }) => row), SKY_HEIGHT);
-  return {
+  const sleepers = marks.map((mark) =>
+    sleeperOf({
+      ...standingOn(mark),
+      id: field.nextId++,
+      column: mark.column,
+      row: mark.row - lowest,
+      kind: kindOf(mark.character),
+    }),
+  );
+  return flockOf(sleepers, {
     name: "Pictured",
-    sway: "together",
-    swayWidth: 0,
-    swaySteps: NEVER,
-    steps: 0,
-    coming: false,
-    low: false,
-    sinkSpeed: 0,
-    tumbleIn: NEVER,
-    lastIn: NEVER,
     ...does,
     columns: SKY_WIDTH,
     y: middleOf(lowest),
-    sleepers: marks.map((mark) => sleeperFrom(field, mark, lowest)),
-  };
-}
-
-/** Returns the sleeper of the flock a mark draws, given the row of the flock's lowest. */
-function sleeperFrom(field: Field, mark: Mark, lowest: number): Sleeper {
-  const kind = kindOf(mark.character);
-  return {
-    ...placeOf(mark),
-    id: field.nextId++,
-    column: mark.column,
-    row: mark.row - lowest,
-    kind,
-    sparks: KINDS[kind].sparks,
-    stirring: false,
-    yawnIn: NEVER,
-    stretching: false,
-    rocking: -1,
-    staticIn: -1,
-    staticFrom: null,
-  };
+  });
 }
 
 /** Puts what a mark of no one in the flock draws on a field. */
 function putOn(field: Field, mark: Mark): void {
   const { character, column, row } = mark;
-  const place = placeOf(mark);
+  const place = standingOn(mark);
   if (row === 0 && character === "@") {
     field.you.x = place.x;
     field.you.lastX = place.x;
   } else if (row === 0 && isKeyOf(character, LETTERS)) {
     const id = field.nextId++;
-    field.rug.push({ id, kind: kindOf(character), x: place.x, pushed: 0 });
+    field.rug.push(napperOf({ x: place.x, id, kind: kindOf(character) }));
   } else if (row > 0 && character === "o") {
-    field.yawns.push({ ...place, fromX: place.x, steps: 0 });
+    field.yawns.push(yawnOf(place));
   } else if (row > 0 && character === "*") {
     field.sparks.push(place);
   } else if (row > 0 && isKeyOf(character.toLowerCase(), LETTERS)) {
-    field.tumblers.push({
-      ...place,
-      id: field.nextId++,
-      kind: kindOf(character.toLowerCase()),
-      fromX: place.x,
-      fromY: place.y,
-      toX: place.x,
-      fallSteps: NEVER,
-      steps: 0,
-      side: 1,
-    });
+    field.tumblers.push(
+      tumblerOf({
+        ...place,
+        id: field.nextId++,
+        kind: kindOf(character.toLowerCase()),
+        fallSteps: NEVER,
+        steps: 0,
+      }),
+    );
   } else {
     throw new Error(
       `"${character}" draws nothing at column ${String(column)}, ${String(row)} rows up.`,
@@ -256,8 +236,8 @@ function putOn(field: Field, mark: Mark): void {
   }
 }
 
-/** Returns the place of what a mark draws, which hasn't moved. */
-function placeOf({ column, row }: Mark): Moving {
+/** Returns where what a mark draws stands, which hasn't moved. */
+function standingOn({ column, row }: Mark): Moving {
   return standingAt({ x: middleOf(column), y: middleOf(row) });
 }
 

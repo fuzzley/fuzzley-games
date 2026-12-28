@@ -1,4 +1,5 @@
 import { playSteps } from "../../testing/field_picture";
+import { tumblerOf, yawnOf } from "../../testing/field_records";
 import { stepsIn } from "../stepper";
 import { landingAt, yawnLowAt } from "../testing/hazards";
 import { PINNED_TUNING } from "../tuning";
@@ -202,18 +203,8 @@ describe("holdField", () => {
     Object.assign(field.you, { x: 4, lastX: 3.9 });
     field.flock?.sleepers.forEach((sleeper) => Object.assign(sleeper, MOVED));
     field.sparks.push({ ...MOVED });
-    field.yawns.push({ ...MOVED, fromX: 4, steps: 3 });
-    field.tumblers.push({
-      ...MOVED,
-      id: 1,
-      kind: "tumbler",
-      fromX: 3,
-      fromY: 9,
-      toX: 5,
-      fallSteps: 60,
-      steps: 20,
-      side: 1,
-    });
+    field.yawns.push(yawnOf(MOVED));
+    field.tumblers.push(tumblerOf(MOVED));
 
     holdField(field);
 

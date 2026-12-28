@@ -335,7 +335,7 @@ describe("FieldDrawing", () => {
   it("poses each sleeper of the flock by what it does, at its own place", () => {
     const field = builtField({
       sleepers: [
-        { x: 4, y: 9, kind: "deep", stirring: true },
+        { x: 4, y: 9, kind: "deep", stirring: true, sparks: 1 },
         { x: 5, y: 9, kind: "light", rocking: 5 },
       ],
     });

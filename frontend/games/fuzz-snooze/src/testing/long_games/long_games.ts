@@ -7,6 +7,7 @@ import { type Field, layOut } from "../../rules/field/field";
 import { SPEEDS } from "../../rules/speed";
 import { stepsIn } from "../../rules/stepper";
 import type { Tuning } from "../../rules/tuning";
+import { eventsSince } from "../events_since";
 import { playOn } from "../players/play";
 import { PLAYERS, type PlayerName } from "../players/players";
 import { CHECKS, type CheckName, type Seen, seenOf } from "./checks";
@@ -49,7 +50,7 @@ export class GameWatch {
   readonly stepped = (): void => {
     const { field, seen: before } = this;
     const after = seenOf(field, before);
-    const step = { field, events: this.eventsSince(), before, after };
+    const step = { field, events: this.happened(), before, after };
     this.seen = after;
     for (const check of CHECK_NAMES) {
       const breach = CHECKS[check].breach(step);
@@ -60,11 +61,8 @@ export class GameWatch {
   };
 
   /** Returns what has happened since the last step. */
-  private eventsSince(): readonly FieldEvent[] {
-    const events: FieldEvent[] = [];
-    this.field.events.forEachSince(this.heard, (event) => {
-      events.push({ ...event });
-    });
+  private happened(): readonly FieldEvent[] {
+    const events = eventsSince(this.field.events, this.heard);
     this.heard = this.field.events.latest;
     return events;
   }
