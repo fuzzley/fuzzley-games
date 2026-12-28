@@ -1,6 +1,7 @@
 import { itemAt } from "@fz/core/records";
 import { type CssRect, type Viewport, roomInside } from "@fz/phaser/layout";
 import { viewport } from "@fz/phaser/testing/pure";
+import { STAGES, STAGE_NAMES, stage } from "../../testing/stages";
 import {
   type BesideParts,
   type StackedParts,
@@ -10,51 +11,10 @@ import {
   layoutOf,
 } from "./layout";
 
-/** Returns a canvas in the room a stage has, so far in from each of its edges, in CSS pixels. */
-function stage(
-  width: number,
-  height: number,
-  margin: number,
-  ratio = 1,
-): Viewport {
-  const insets = { top: margin, right: margin, bottom: margin, left: margin };
-  return viewport(width, height, ratio, insets);
-}
-
-/**
- * The stages the page's shapes leave the board, at a ratio: a window less
- * the bar along its top, 73 CSS pixels tall, or, on a phone, along its foot,
- * 60 tall, or down its end, 64 wide.
- */
-const STAGES = {
-  roomy: (ratio: number) => stage(1280, 727, 24, ratio),
-  phone: (ratio: number) => stage(390, 784, 12, ratio),
-  small: (ratio: number) => stage(375, 493, 12, ratio),
-  smallest: (ratio: number) => stage(320, 420, 12, ratio),
-  onItsSide: (ratio: number) => stage(780, 390, 12, ratio),
-  smallOnItsSide: (ratio: number) => stage(504, 320, 12, ratio),
-} as const;
-
-/** Names a stage the page's shapes leave the board. */
-type StageName = keyof typeof STAGES;
-
-/** Every stage's name. */
-const STAGE_NAMES = Object.keys(STAGES) as StageName[];
-
 /** Every stage at a whole pixel ratio and at two a zoom or a phone gives. */
 const STAGES_AT_RATIOS = STAGE_NAMES.flatMap((name) =>
   [1, 1.25, 2.625].map((ratio) => ({ name, ratio })),
 );
-
-/** The least a width of the sky may be on each stage, in CSS pixels. */
-const FLOORS: Readonly<Record<StageName, number>> = {
-  roomy: 40,
-  phone: 38,
-  small: 24,
-  smallest: 20,
-  onItsSide: 22,
-  smallOnItsSide: 17,
-};
 
 /** Where a rectangle's edges lie, in device pixels. */
 interface Edges {
@@ -118,9 +78,11 @@ describe("layoutOf", () => {
   it.each(STAGES_AT_RATIOS)(
     "draws a width at no less than its floor on a $name stage at a ratio of $ratio, but for the part of a device pixel it can't",
     ({ name, ratio }) => {
-      const { cell } = layoutOf(STAGES[name](ratio));
+      const { cell } = layoutOf(STAGES[name].canvasAt(ratio));
 
-      expect(cell).toBeGreaterThanOrEqual(Math.floor(FLOORS[name] * ratio));
+      expect(cell).toBeGreaterThanOrEqual(
+        Math.floor(STAGES[name].floor * ratio),
+      );
     },
   );
 
@@ -133,7 +95,7 @@ describe("layoutOf", () => {
   describe.each(STAGES_AT_RATIOS)(
     "on a $name stage at a ratio of $ratio",
     ({ name, ratio }) => {
-      const canvas = STAGES[name](ratio);
+      const canvas = STAGES[name].canvasAt(ratio);
       const rects = rectsOf(canvas).map((rect) => edgesOf(rect, ratio));
 
       it("lays the sky and each part in whole device pixels", () => {
@@ -172,7 +134,7 @@ describe("layoutOf", () => {
 
   describe("on an upright phone", () => {
     it("lays the readouts, the sky, the line and a strip 108 CSS pixels tall in one column, as wide as the room", () => {
-      const canvas = STAGES.phone(1);
+      const canvas = STAGES.phone.canvasAt(1);
 
       // The room is 366 by 760 from 12 in. A width of 40 leaves 196 of it
       // beside the sky and its edges, just what the parts take at their
@@ -232,7 +194,7 @@ describe("layoutOf", () => {
   describe("on a wide window", () => {
     it("stands a panel on either side of the sky, as tall as it with its edge", () => {
       // The sky is 432 by 672 from 424 in, its edges 2 more on each side.
-      expect(rectsOf(STAGES.roomy(1))).toEqual([
+      expect(rectsOf(STAGES.roomy.canvasAt(1))).toEqual([
         { x: 90, y: 25, width: 320, height: 676 },
         { x: 424, y: 27, width: 432, height: 672 },
         { x: 870, y: 25, width: 320, height: 676 },
@@ -263,7 +225,7 @@ describe("layoutOf", () => {
 
   describe("on a phone on its side", () => {
     it("takes all the room beside the sky where it spares no panel", () => {
-      const canvas = STAGES.smallOnItsSide(1);
+      const canvas = STAGES.smallOnItsSide.canvasAt(1);
 
       const { left, right } = besideOf(canvas);
 
@@ -289,7 +251,7 @@ describe("layoutOf", () => {
 
 describe("cssLayoutOf", () => {
   it("says where the sky and the shell's parts lie, and how large a width is, in CSS pixels", () => {
-    const layout = layoutOf(STAGES.phone(2));
+    const layout = layoutOf(STAGES.phone.canvasAt(2));
 
     expect(cssLayoutOf(layout)).toEqual({
       ...layout.parts,
