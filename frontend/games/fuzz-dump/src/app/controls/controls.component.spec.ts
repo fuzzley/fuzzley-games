@@ -27,7 +27,7 @@ const IN_PLAY: Pick<ShownGame, "clump"> = {
 
 /**
  * The game service, showing whatever game a spec gives it, and keeping each
- * command it is handed, as the rules' stand-in takes none yet.
+ * command it is handed.
  */
 @Injectable()
 class SeenGame extends GameService {

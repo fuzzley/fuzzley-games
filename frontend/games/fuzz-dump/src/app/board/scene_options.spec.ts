@@ -8,8 +8,8 @@ import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { SettingsService } from "../settings/settings.service";
 import { BoardComponent } from "./board.component";
 
-// The scene stands in for the one to come and reads no option a spec can
-// see it act on, so the real scene is made from options this file notes.
+// Nothing the board shows says what it handed its scene, so the real scene is
+// made from options this file notes.
 
 /** The options the board last made its scene with. */
 const handed = vi.hoisted(() => ({
