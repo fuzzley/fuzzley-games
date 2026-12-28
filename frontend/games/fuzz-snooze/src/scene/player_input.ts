@@ -4,6 +4,7 @@
 import { isShortcut } from "@fz/core/keys";
 import { RUN_KEYS, type RunCommand } from "@fz/core/run";
 import {
+  followFingers,
   onKeyDown,
   onKeyUp,
   onPlayerAway,
@@ -56,8 +57,7 @@ export function hearFingers(
   { touch, fit }: FingerPorts,
 ): void {
   const { input } = scene;
-  // The game outlives the scene, so a scene shown after another adds none.
-  input.addPointer(Math.max(0, MOST_FINGERS - input.manager.pointersTotal));
+  followFingers(scene, MOST_FINGERS);
   input.on(Input.Events.POINTER_DOWN, (pointer: Input.Pointer) => {
     fit();
     fingers.press(pointer, touch());

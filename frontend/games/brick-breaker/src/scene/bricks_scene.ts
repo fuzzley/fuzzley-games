@@ -6,6 +6,7 @@ import type { Viewport } from "@fz/phaser/layout";
 import {
   BakedAtlas,
   canvasChanged,
+  followFingers,
   onFirstFrame,
   onKeyDown,
   onKeyUp,
@@ -527,10 +528,7 @@ export class BricksScene extends Scene {
    */
   private listen(): void {
     this.input.keyboard?.addCapture(CAPTURED_KEYS);
-    // The game outlives the scene, so a scene built after another adds none.
-    this.input.addPointer(
-      Math.max(0, MOST_FINGERS - this.input.manager.pointersTotal),
-    );
+    followFingers(this, MOST_FINGERS);
     onKeyDown(this, (event) => {
       this.press(event);
     });

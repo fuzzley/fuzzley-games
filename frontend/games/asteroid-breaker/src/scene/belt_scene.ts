@@ -5,6 +5,7 @@ import type { Insets } from "@fz/phaser/insets";
 import type { Viewport } from "@fz/phaser/layout";
 import {
   canvasChanged,
+  followFingers,
   onFirstFrame,
   onKeyDown,
   onKeyUp,
@@ -246,10 +247,7 @@ export class BeltScene extends Scene {
     };
     this.runtime = runtime;
     this.startField(runtime, frame.field);
-    // The game outlives the scene, so a scene built after another adds none.
-    this.input.addPointer(
-      Math.max(0, MOST_FINGERS - this.input.manager.pointersTotal),
-    );
+    followFingers(this, MOST_FINGERS);
     this.layOut(runtime);
     this.listen(runtime);
     onFirstFrame(this, () => {

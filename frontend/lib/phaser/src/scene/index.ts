@@ -7,6 +7,7 @@ export {
 export { DrawnPool } from "./drawn_pool";
 export { FuzzballSprite, type FuzzballSpritePose } from "./fuzzball_sprite";
 export { type KeyListener, onKeyDown, onKeyUp } from "./keys";
+export { followFingers } from "./pointers";
 export { uniqueSceneKey } from "./scene_key";
 export {
   onContextRestored,

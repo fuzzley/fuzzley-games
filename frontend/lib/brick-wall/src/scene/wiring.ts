@@ -9,6 +9,7 @@ import type { Insets } from "@fz/phaser/insets";
 import type { Viewport } from "@fz/phaser/layout";
 import {
   canvasChanged,
+  followFingers,
   onKeyDown,
   onPlayerAway,
   picturesWhenAsked,
@@ -141,9 +142,7 @@ export function listenFieldInput(
   onKey: (event: KeyboardEvent) => void,
   capturedKeys: string = CAPTURED_KEYS,
 ): void {
-  // The game outlives the scene, so a scene built after another adds none.
-  const missing = MOST_FINGERS - scene.input.manager.pointersTotal;
-  if (missing > 0) scene.input.addPointer(missing);
+  followFingers(scene, MOST_FINGERS);
   scene.input.keyboard?.addCapture(capturedKeys);
   onKeyDown(scene, onKey);
   scene.input.on(Input.Events.POINTER_DOWN, (pointer: Input.Pointer) => {

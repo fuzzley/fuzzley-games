@@ -53,6 +53,9 @@ Scene helpers below come from `@fz/phaser/scene`, `HostedScene` and
   until both are let go, and `axis()` takes the way pressed last while both
   ways are held. The scene hands it each key pressed and let go, and reads it
   every frame. Its `letGo()` is safe to repeat.
+- **Follow every finger a game is played by with `followFingers()`,** from
+  `@fz/phaser/scene`. Phaser follows one, and hears nothing of a second put
+  down beside it, until the game has a pointer for each.
 - **Let go as the player looks away.** A scene that holds a key or a finger
   while it is down lets go of it through `onPlayerAway()`, since the release
   may never reach it. One look-away may call the listener more than once, so
