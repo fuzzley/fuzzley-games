@@ -24,13 +24,12 @@ function fuzzballsOf(field: Field, alpha: number): readonly FuzzballDraw[] {
 }
 
 describe("FieldDrawing", () => {
-  it("draws you and every sleeper of the flock, each at a depth of its own", () => {
+  it("draws you and every sleeper of the flock", () => {
     const field = layOut(1, "normal", PINNED_TUNING);
 
     const drawn = fuzzballsOf(field, 0);
 
     expect(drawn).toHaveLength(1 + (field.flock?.sleepers.length ?? 0));
-    expect(new Set(drawn.map(({ depth }) => depth)).size).toBe(drawn.length);
   });
 
   it("draws each frame over the last, not on top of it", () => {

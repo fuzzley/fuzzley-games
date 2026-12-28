@@ -31,14 +31,6 @@ export interface FuzzballDraw {
   turn: number;
   /** How opaque it is, from 0 to 1. */
   alpha: number;
-  /**
-   * Where it is drawn among the other fuzzballs, a greater depth over a
-   * lesser: a whole number, different for any two that may overlap, or the
-   * eyes of the lower show through the upper: such as the sleepers of
-   * neighboring rows as they sway, two tumblers that cross, a tumbler or a
-   * woken sleeper and any it passes, and you and a napper.
-   */
-  depth: number;
   /** The frame its body shows. */
   body: BodyFrame;
   /** The frame its eyes show. */
@@ -61,8 +53,6 @@ export interface SpriteDraw {
   scaleX: number;
   /** How far it is stretched down. */
   scaleY: number;
-  /** How far it is turned about its middle, in radians clockwise. */
-  turn: number;
   /** How opaque it is, from 0 to 1. */
   alpha: number;
 }
@@ -75,7 +65,7 @@ export interface BoltCorner {
 
 /** Describes a bolt of static as a frame draws it: one line through its corners, in the palette's static. */
 export interface BoltDraw {
-  /** Its corners, from where static sets out to where it strikes: none as its record is handed out, and two at the least once written. */
+  /** Its corners, from where static sets out to where it strikes, two at the least, which its writer clears of an older frame's first. */
   readonly corners: Drawn<BoltCorner>;
   /** How wide its line is, in device pixels. */
   width: number;
@@ -89,7 +79,7 @@ export interface BoltDraw {
  * nothing.
  */
 export interface Frame {
-  /** Every fuzzball: those of the flock, falling, on the rug and floating off, and you. */
+  /** Every fuzzball, each over those before it, eyes and all: those on the rug, you, the flock, those falling and those floating off. */
   readonly fuzzballs: Drawn<FuzzballDraw>;
   /** The yawns, and the puffs of one. */
   readonly yawns: Drawn<SpriteDraw>;
@@ -111,9 +101,7 @@ export function createFrame(): Frame {
     sparks: new Drawn(() => blankSprite("spark")),
     tufts: new Drawn(() => blankSprite("tuft-light")),
     rings: new Drawn(() => blankSprite("ring")),
-    bolts: new Drawn(blankBolt, ({ corners }) => {
-      corners.clear();
-    }),
+    bolts: new Drawn(blankBolt),
     shift: { x: 0, y: 0 },
   };
 }
@@ -139,7 +127,6 @@ function blankFuzzball(): FuzzballDraw {
     scaleY: 1,
     turn: 0,
     alpha: 1,
-    depth: 0,
     body: "you-0",
     eyes: "eyes-rest",
     lookX: 0,
@@ -149,7 +136,7 @@ function blankFuzzball(): FuzzballDraw {
 
 /** Returns a record of a sprite that shows a frame, before its writer sets it. */
 function blankSprite(frame: SpriteFrame): SpriteDraw {
-  return { frame, x: 0, y: 0, scaleX: 1, scaleY: 1, turn: 0, alpha: 1 };
+  return { frame, x: 0, y: 0, scaleX: 1, scaleY: 1, alpha: 1 };
 }
 
 /** Returns a record of a bolt, before its writer sets it. */

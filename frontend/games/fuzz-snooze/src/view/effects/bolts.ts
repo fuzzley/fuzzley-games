@@ -165,6 +165,7 @@ function addZigzag(
   );
   const shape = Math.floor(sinceMs / feel.boltFlickerMs);
   const first = hashShareOf(serial, WAYS[way], 0, 0) < 0.5 ? 0 : 1;
+  draw.corners.clear();
   addCorner(draw.corners, layout, x, y);
   for (let i = 1; i < lengths; i++) {
     const wild = hashShareOf(serial, WAYS[way], shape, i);

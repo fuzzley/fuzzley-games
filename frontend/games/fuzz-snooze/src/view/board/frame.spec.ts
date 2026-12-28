@@ -18,14 +18,14 @@ const NOTHING = {
   shift: { x: 0, y: 0 },
 };
 
-/** Adds one of everything to a frame, a bolt of one corner among it, and shakes its sky. */
+/** Adds one of everything to a frame, and shakes its sky. */
 function fill(frame: Frame): void {
   frame.fuzzballs.add();
   frame.yawns.add();
   frame.sparks.add();
   frame.tufts.add();
   frame.rings.add();
-  frame.bolts.add().corners.add();
+  frame.bolts.add();
   Object.assign(frame.shift, { x: 2, y: -1 });
 }
 
@@ -43,14 +43,5 @@ describe("clearFrame", () => {
     clearFrame(frame);
 
     expect(drawnOf(frame)).toEqual(NOTHING);
-  });
-
-  it("leaves a bolt none of the last one's corners", () => {
-    const frame = createFrame();
-    fill(frame);
-
-    clearFrame(frame);
-
-    expect(frame.bolts.add().corners.count).toBe(0);
   });
 });

@@ -26,16 +26,6 @@ describe("Drawn", () => {
     expect(drawn.add()).toBe(first);
   });
 
-  it("empties a record's own list as it is handed out again", () => {
-    const lists = new Drawn(numbers, (list) => {
-      list.clear();
-    });
-    lists.add().add();
-    lists.clear();
-
-    expect(lists.add().count).toBe(0);
-  });
-
   it("holds nothing of the last frame's once cleared", () => {
     const drawn = numbers();
     drawn.add();

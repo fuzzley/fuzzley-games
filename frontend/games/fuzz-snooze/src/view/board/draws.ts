@@ -21,7 +21,6 @@ export function addFuzzball(
   pose: Readonly<Pose>,
 ): void {
   const { cell } = layout;
-  const depth = fuzzballs.count;
   const draw = fuzzballs.add();
   draw.x = acrossOf(layout, pose.x);
   draw.y = downOf(layout, pose.y);
@@ -29,14 +28,13 @@ export function addFuzzball(
   draw.scaleY = pose.tall;
   draw.turn = pose.turnDegrees * RADIANS;
   draw.alpha = pose.alpha;
-  draw.depth = depth;
   draw.body = bodyFrameOf(fuzzball, pose.lift);
   draw.eyes = FACES[pose.face];
   draw.lookX = pose.lookAside * cell;
   draw.lookY = -pose.lookUp * cell;
 }
 
-/** Adds a sprite to a list a frame draws, its middle at a place on the sky, and returns it, upright, whole and at its frame's own size, for its writer to change. */
+/** Adds a sprite to a list a frame draws, its middle at a place on the sky, and returns it, whole and at its frame's own size, for its writer to change. */
 export function addSprite(
   sprites: Drawn<SpriteDraw>,
   layout: CellFit,
@@ -50,7 +48,6 @@ export function addSprite(
   draw.y = downOf(layout, y);
   draw.scaleX = 1;
   draw.scaleY = 1;
-  draw.turn = 0;
   draw.alpha = 1;
   return draw;
 }

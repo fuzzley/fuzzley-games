@@ -11,15 +11,8 @@ export class Drawn<T> {
   private readonly records: T[] = [];
   private held = 0;
 
-  /**
-   * Starts with nothing to draw, given what makes a record, whose values its
-   * writer sets, and what empties a record that holds a list of its own, as
-   * it is handed out again.
-   */
-  constructor(
-    private readonly blank: () => T,
-    private readonly empty: (record: T) => void = () => undefined,
-  ) {}
+  /** Starts with nothing to draw, given what makes a record, whose values its writer sets. */
+  constructor(private readonly blank: () => T) {}
 
   /** How many things this frame draws. */
   get count(): number {
@@ -31,10 +24,9 @@ export class Drawn<T> {
     this.held = 0;
   }
 
-  /** Returns the record of one more thing to draw, for its writer to set every field of, as it still holds an older frame's. */
+  /** Returns the record of one more thing to draw, for its writer to set every field of, and clear any list of its own, as it still holds an older frame's. */
   add(): T {
     const record = (this.records[this.held] ??= this.blank());
-    this.empty(record);
     this.held += 1;
     return record;
   }

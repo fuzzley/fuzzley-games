@@ -2,7 +2,7 @@ import { viewport } from "@fz/phaser/testing/pure";
 import type { FieldEvent } from "../../rules/field/events";
 import type { Place } from "../../rules/field/moving";
 import { AS_STEPPED, allOf, eventOf, placeOf } from "../../testing/built_field";
-import { type BoltDraw, createFrame } from "../board/frame";
+import { type BoltDraw, clearFrame, createFrame } from "../board/frame";
 import { layoutOf } from "../board/layout";
 import { type Feel, PINNED_FEEL, feelFor } from "../feel";
 import { Bolts } from "./bolts";
@@ -110,6 +110,19 @@ describe("Bolts", () => {
     }
     expect(offs).toHaveLength(4);
     expectInTurn(offs);
+  });
+
+  it("draws a bolt in its own corners alone where an older frame's was", () => {
+    const bolts = new Bolts();
+    bolts.arc(ARC, 900);
+    const frame = createFrame();
+    const moment = { ...AS_STEPPED, playMs: 900 };
+    bolts.addTo(frame.bolts, LAYOUT, moment);
+    clearFrame(frame);
+
+    bolts.addTo(frame.bolts, LAYOUT, moment);
+
+    expect(frame.bolts.at(0).corners.count).toBe(11);
   });
 
   it("draws a bolt 0.09 widths wide, and fades it out in 160 ms", () => {

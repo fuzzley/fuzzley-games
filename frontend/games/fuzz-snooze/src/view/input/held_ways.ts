@@ -1,7 +1,7 @@
 import { HeldKeys } from "@fz/core/keys";
 
 /** What a key or a button asks for while it is held: a slide either way, or sparks. */
-export const HELD_WAYS = [
+const HELD_WAYS = [
   "left",
   "right",
   "sparks",

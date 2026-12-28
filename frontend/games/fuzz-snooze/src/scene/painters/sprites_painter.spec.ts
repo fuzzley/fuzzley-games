@@ -19,7 +19,7 @@ function spritesOf(
 }
 
 describe("SpritesPainter", () => {
-  it("shows a sprite in its frame, where it is, stretched, turned and faded as the frame has it", async () => {
+  it("shows a sprite in its frame, where it is, stretched and faded as the frame has it", async () => {
     const painter = await barePainter();
 
     painter.draw(
@@ -29,7 +29,6 @@ describe("SpritesPainter", () => {
         y: 40,
         scaleX: 0.5,
         scaleY: 0.75,
-        turn: 1,
         alpha: 0.25,
       }),
       1,
@@ -40,14 +39,12 @@ describe("SpritesPainter", () => {
       frame: image?.frame.name,
       at: [image?.x, image?.y],
       scale: [image?.scaleX, image?.scaleY],
-      turn: image?.rotation,
       alpha: image?.alpha,
       shown: image?.visible,
     }).toEqual({
       frame: "tuft-deep",
       at: [30, 40],
       scale: [0.5, 0.75],
-      turn: 1,
       alpha: 0.25,
       shown: true,
     });

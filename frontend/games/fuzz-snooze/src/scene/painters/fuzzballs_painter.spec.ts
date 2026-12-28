@@ -9,14 +9,12 @@ async function barePainter(): Promise<FuzzballsPainter> {
   return new FuzzballsPainter(scene, layer);
 }
 
-/** Returns a frame's fuzzballs, each at rest where nothing else is said of it, over those before it. */
+/** Returns a frame's fuzzballs, each at rest where nothing else is said of it. */
 function fuzzballsOf(
   ...fuzzballs: readonly Partial<FuzzballDraw>[]
 ): Drawn<FuzzballDraw> {
   const { fuzzballs: drawn } = createFrame();
-  fuzzballs.forEach((fuzzball, depth) => {
-    Object.assign(drawn.add(), { depth }, fuzzball);
-  });
+  for (const fuzzball of fuzzballs) Object.assign(drawn.add(), fuzzball);
   return drawn;
 }
 
@@ -72,12 +70,12 @@ describe("FuzzballsPainter", () => {
     }).toEqual({ scale: [3, 2], eyes: [36, 38] });
   });
 
-  it("lays each fuzzball over those of a lesser depth, eyes and all", async () => {
+  it("lays each fuzzball over those before it, eyes and all", async () => {
     const painter = await barePainter();
 
-    painter.draw(fuzzballsOf({ depth: 1 }, { depth: 0 }), 1);
+    painter.draw(fuzzballsOf({}, {}), 1);
 
-    const [upper, lower] = painter.fuzzballs;
+    const [lower, upper] = painter.fuzzballs;
     const backToFront = [lower?.body, lower?.eyes, upper?.body, upper?.eyes];
     expect(backToFront.map((part) => part?.depth)).toEqual([0, 1, 2, 3]);
   });

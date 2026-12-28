@@ -1,4 +1,3 @@
-import type { EventLogView } from "@fz/core/event_log";
 import { clearWave } from "../flock/clearing";
 import { bringFlock } from "../flock/coming";
 import type { Flock, Sleeper } from "../flock/flock";
@@ -29,7 +28,7 @@ import {
   asksForSomething,
 } from "../you/steer";
 import type { Spark, You } from "../you/you";
-import { type FieldEvent, FieldEventLog } from "./events";
+import { FieldEventLog } from "./events";
 import { settle } from "./moving";
 import { SKY_WIDTH } from "./sky";
 
@@ -117,7 +116,7 @@ export interface FlockView extends Readonly<Omit<Flock, "sleepers">> {
   readonly sleepers: readonly Readonly<Sleeper>[];
 }
 
-/** Describes the field as the view, the scene and the shell see it, which none of them changes: the rules' {@link Field} is one. */
+/** Describes the field as the view, the scene and the shell see it, which none of them changes: the rules' {@link Field} is one. Its events aren't here, as each hears those from the play, once. */
 export interface FieldView extends Readonly<
   Omit<
     Field,
@@ -141,7 +140,6 @@ export interface FieldView extends Readonly<
   readonly tumblers: readonly Readonly<Tumbler>[];
   readonly rug: readonly Readonly<Napper>[];
   readonly tally: Readonly<Tally>;
-  readonly events: EventLogView<FieldEvent>;
 }
 
 /**

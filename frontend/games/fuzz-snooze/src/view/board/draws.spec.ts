@@ -1,4 +1,5 @@
 import { viewport } from "@fz/phaser/testing/pure";
+import { allOf } from "../../testing/built_field";
 import { createPose } from "../life/pose";
 import { addFuzzball, addSprite } from "./draws";
 import { createFrame } from "./frame";
@@ -51,24 +52,27 @@ describe("addFuzzball", () => {
     });
   });
 
-  it("puts each over those added before it", () => {
+  it("puts each after those added before it, which it is drawn over", () => {
     const { fuzzballs } = createFrame();
 
-    for (let i = 0; i < 3; i++) {
-      addFuzzball(fuzzballs, LAYOUT, "light", createPose());
+    for (const fuzzball of ["deep", "you", "light"] as const) {
+      addFuzzball(fuzzballs, LAYOUT, fuzzball, createPose());
     }
 
-    expect([0, 1, 2].map((at) => fuzzballs.at(at).depth)).toEqual([0, 1, 2]);
+    expect(allOf(fuzzballs).map(({ body }) => body)).toEqual([
+      "deep-rest",
+      "you-0",
+      "light-rest",
+    ]);
   });
 });
 
 describe("addSprite", () => {
-  it("adds a frame upright, whole and at its own size, over whatever its record held", () => {
+  it("adds a frame whole and at its own size, over whatever its record held", () => {
     const { rings } = createFrame();
     Object.assign(addSprite(rings, LAYOUT, "ring", 0, 0), {
       scaleX: 2,
       scaleY: 3,
-      turn: 1,
       alpha: 0.2,
     });
     rings.clear();
@@ -81,7 +85,6 @@ describe("addSprite", () => {
       y: LAYOUT.y,
       scaleX: 1,
       scaleY: 1,
-      turn: 0,
       alpha: 1,
     });
   });

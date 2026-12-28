@@ -6,7 +6,7 @@ import type { FieldView } from "../field/field";
  * jolt asked for start empty, and the numbers it plays by are worked out from
  * its speed.
  */
-export type SavedField = Omit<FieldView, "events" | "tuning">;
+export type SavedField = Omit<FieldView, "tuning">;
 
 /** Returns what is kept of a field, in play or over, copied, so play doesn't change it. */
 export function savedFieldOf(field: FieldView): SavedField {

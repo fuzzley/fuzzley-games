@@ -31,13 +31,12 @@ export class SpritesPainter {
     const { pool } = this;
     pool.begin();
     for (let at = 0; at < sprites.count; at++) {
-      const { frame, x, y, scaleX, scaleY, turn, alpha } = sprites.at(at);
+      const { frame, x, y, scaleX, scaleY, alpha } = sprites.at(at);
       const image = pool.next();
       showFrame(image, frame);
       image
         .setPosition(x, y)
         .setScale(scaleX * zoom, scaleY * zoom)
-        .setRotation(turn)
         .setAlpha(alpha)
         .setVisible(true);
     }

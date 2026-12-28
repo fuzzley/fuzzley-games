@@ -45,13 +45,15 @@ export class FuzzballsPainter {
     return this.pool.all;
   }
 
-  /** Draws a frame's fuzzballs, each so many times the size it was baked at, and hides those the last frame drew that this one doesn't. */
+  /** Draws a frame's fuzzballs, each over those before it and so many times the size it was baked at, and hides those the last frame drew that this one doesn't. */
   draw(fuzzballs: Drawn<FuzzballDraw>, zoom: number): void {
     const { pool, pose } = this;
     pool.begin();
     for (let at = 0; at < fuzzballs.count; at++) {
-      const fuzzball: Readonly<FuzzballSpritePose> = fuzzballs.at(at);
+      const fuzzball: Readonly<Omit<FuzzballSpritePose, "depth">> =
+        fuzzballs.at(at);
       Object.assign(pose, fuzzball);
+      pose.depth = at;
       pose.scaleX = fuzzball.scaleX * zoom;
       pose.scaleY = fuzzball.scaleY * zoom;
       // The sprite stretches the look with the body, but the look is
