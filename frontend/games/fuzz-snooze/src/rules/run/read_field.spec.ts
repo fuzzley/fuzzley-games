@@ -1,4 +1,4 @@
-import { RECORDED_GAMES } from "../../testing/replay";
+import { RECORDED_GAMES, fieldWhere, fieldsOf } from "../../testing/replay";
 import { type Field, layOut, steerField } from "../field/field";
 import { PINNED_TUNING, type Tuning } from "../tuning";
 import { STILL } from "../you/steer";
@@ -7,8 +7,6 @@ import { readField } from "./read_field";
 import { savedFieldOf } from "./saved_field";
 import {
   busyField,
-  fieldWhere,
-  fieldsOf,
   partAt,
   throughJson,
   withParts,

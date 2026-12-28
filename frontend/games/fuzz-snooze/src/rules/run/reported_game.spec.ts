@@ -1,15 +1,11 @@
+import { fieldWhere } from "../../testing/replay";
 import { type Field, layOut } from "../field/field";
 import { PINNED_TUNING } from "../tuning";
 import { readReportedGame, reportedGameOf } from "./reported_game";
 import type { Stage } from "./run";
 import { savedFieldOf } from "./saved_field";
 import type { KeptGame } from "./saved_game";
-import {
-  busyField,
-  fieldWhere,
-  throughJson,
-  withParts,
-} from "./testing/kept_fields";
+import { busyField, throughJson, withParts } from "./testing/kept_fields";
 
 /** A game under way as a bug report carries it. */
 const REPORTED = reported("playing", busyField());

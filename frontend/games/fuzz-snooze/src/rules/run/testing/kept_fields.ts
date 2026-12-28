@@ -1,38 +1,5 @@
-import {
-  RECORDED_GAMES,
-  type RecordedGame,
-  steersOf,
-} from "../../../testing/replay";
-import { type Field, layOut, steerField, stepField } from "../../field/field";
-import { PINNED_TUNING, type Tuning } from "../../tuning";
-
-/** Plays a recorded game's presses on the numbers given for Normal, and yields its field after each frame, one object for the whole of it. */
-export function* fieldsOf(
-  { seed, speed, marks }: RecordedGame,
-  normal: Tuning,
-): Generator<Field> {
-  const field = layOut(seed, speed, normal);
-  for (const steer of marks.flatMap(({ presses }) => steersOf(presses))) {
-    steerField(field, steer);
-    stepField(field);
-    yield field;
-  }
-}
-
-/**
- * Returns a recorded game's field at the first step at which it is as asked,
- * looked for in each game in turn.
- *
- * @throws {Error} Where none ever is.
- */
-export function fieldWhere(isAsAsked: (field: Field) => boolean): Field {
-  for (const game of RECORDED_GAMES) {
-    for (const field of fieldsOf(game, PINNED_TUNING)) {
-      if (isAsAsked(field)) return field;
-    }
-  }
-  throw new Error("No recorded game's field is ever as asked.");
-}
+import { fieldWhere } from "../../../testing/replay";
+import type { Field } from "../../field/field";
 
 /** Returns a field in play with at least one of everything on it: a sleeper in the flock, a spark, a yawn, a tumbler in the air and a napper on the rug. */
 export function busyField(): Field {

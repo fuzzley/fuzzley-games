@@ -3,6 +3,7 @@ import { STILL, asksForSomething } from "../rules/you/steer";
 import {
   RECORDED_GAMES,
   digestOf,
+  fieldWhere,
   recordedGame,
   steersOf,
   wordOf,
@@ -68,6 +69,30 @@ describe("recordedGame", () => {
   it("refuses a bot that played none", () => {
     expect(() => recordedGame("Nobody", "slow")).toThrow(
       "No game of Nobody's is recorded at slow.",
+    );
+  });
+});
+
+describe("fieldWhere", () => {
+  it("finds the first step a field is as asked at, in the first game it is", () => {
+    const field = fieldWhere(({ wave }) => wave === 2);
+
+    const [first] = RECORDED_GAMES;
+    expect([field.seed, field.steps]).toEqual([
+      first?.seed,
+      first?.marks.find(({ wave }) => wave === 2)?.step,
+    ]);
+  });
+
+  it("looks in the games it is told of alone", () => {
+    const game = recordedGame("Steady", "slow");
+
+    expect(fieldWhere(({ over }) => over, [game]).seed).toBe(game.seed);
+  });
+
+  it("refuses what no game ever comes to", () => {
+    expect(() => fieldWhere(({ wave }) => wave === 1000)).toThrow(
+      "No recorded game's field is ever as asked.",
     );
   });
 });

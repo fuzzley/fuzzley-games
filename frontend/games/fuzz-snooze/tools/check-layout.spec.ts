@@ -12,13 +12,17 @@ import {
   inspectButtonSizes,
 } from "@fz/dev/layout";
 import { SKY_HEIGHT, SKY_WIDTH } from "../src/rules/field/sky";
+import { SCREENSHOT_API } from "../src/testing/screenshot_api";
 import { STAGES } from "../src/testing/stages";
 import { TOUCH_WAYS } from "../src/view/input/touch";
 import {
   BOARD,
   LAYOUT_SCRIPT,
+  LONG_GAME,
   BARE_BOARD,
+  type Most,
   PASSES,
+  type Pass,
   type Press,
   SETTINGS,
   type Stand,
@@ -26,11 +30,16 @@ import {
   bringTo,
   checkEach,
   checkOf,
+  holdsAll,
+  inspectMost,
   inspectPage,
   inspectParts,
   inspectStand,
+  liesInside,
+  mostOf,
   storedFor,
 } from "./check-layout.mjs";
+import { storedBest } from "./stored_game.mjs";
 
 const FAKE_DEVTOOLS = new DevToolsConnection({
   send: () => undefined,
@@ -43,6 +52,9 @@ const URL = "http://localhost:4173/";
 
 /** A page as a pass brings it to stand: sliding by Drag, under no card, the line saying nothing. */
 const STAND: Stand = { way: "drag", card: null, line: null };
+
+/** The most a page shows whose readouts show no figure, and whose line never says anything. */
+const NOTHING: Most = { figures: [], lines: [] };
 
 /** The sky on an upright phone, 40 CSS px a width. */
 const UPRIGHT: BoardBox = {
@@ -149,6 +161,7 @@ afterEach(() => {
   document.body.innerHTML = "";
   localStorage.clear();
   Reflect.deleteProperty(window, "stand");
+  Reflect.deleteProperty(window, "most");
 });
 
 it("inspects the sky at the rules' size", () => {
@@ -380,6 +393,19 @@ describe("inspectStand()", () => {
     ]);
   });
 
+  it("finds a card whose title runs out over its top", () => {
+    laySaying({ title: "Paused" });
+    measure(document.querySelector(".card"), new DOMRect(50, 200, 200, 100));
+    measure(
+      document.querySelector(".card-title"),
+      new DOMRect(60, 190, 180, 40),
+    );
+
+    expect(inspectStand({ ...STAND, card: "Paused" })).toEqual([
+      "The card over the sky cuts off what it holds.",
+    ]);
+  });
+
   it("finds the line saying nothing where it is to say something", () => {
     laySaying({});
 
@@ -397,6 +423,81 @@ describe("inspectStand()", () => {
   });
 });
 
+describe("inspectMost()", () => {
+  /** Lays out readouts and a line that have room for so many characters each, showing a figure for each value, and words, none where null. */
+  function layShowing(values: readonly string[], line: string | null): void {
+    document.body.innerHTML = `
+      <app-readouts><dl>${values.map((value) => `<dt></dt><dd>${value}</dd>`).join("")}</dl></app-readouts>
+      <app-line>${line === null ? "" : `<p>${line}</p>`}</app-line>`;
+    for (const part of document.querySelectorAll("app-readouts, app-line")) {
+      Object.defineProperties(part, {
+        scrollWidth: { get: () => 10 * part.textContent.trim().length },
+        clientWidth: { value: 150 },
+      });
+    }
+  }
+
+  it("finds nothing wrong where the parts have room for the most they show", () => {
+    layShowing(["0", "1"], "Press ← or →");
+
+    const most = { figures: ["999,990", "99"], lines: ["Wave 1: A nap"] };
+    expect(inspectMost(most)).toEqual([]);
+  });
+
+  it("finds readouts with no room for a long game's figures", () => {
+    layShowing(["0", "1", "0"], null);
+
+    const figures = ["1,999,990", "99", "1,999,990"];
+    expect(inspectMost({ figures, lines: [] })).toEqual([
+      "app-readouts has no room for 1,999,990 and 99 and 1,999,990.",
+    ]);
+  });
+
+  it("finds a figure the readouts don't show", () => {
+    layShowing(["0", "1"], null);
+
+    expect(inspectMost({ figures: ["9", "9", "9"], lines: [] })).toEqual([
+      "The readouts show 2 figures, not 3.",
+    ]);
+  });
+
+  it("finds the first words the line has no room for", () => {
+    layShowing([], "Press ← or →");
+
+    const lines = [
+      "Wave 1: A nap",
+      "Wave 2: A longer nap",
+      "Wave 3: The longest",
+    ];
+    expect(inspectMost({ figures: [], lines })).toEqual([
+      'app-line has no room for "Wave 2: A longer nap".',
+    ]);
+  });
+
+  it("asks nothing of a line that says nothing", () => {
+    layShowing([], null);
+
+    const lines = ["Wave 1: A nap far too long for the line"];
+    expect(inspectMost({ figures: [], lines })).toEqual([]);
+  });
+
+  it("leaves the page showing what it showed, in the text it goes on writing to", () => {
+    layShowing(["12", "3"], "Jolt ready");
+    const elements = [...document.querySelectorAll("dd, p")];
+    const texts = elements.map(({ firstChild }) => firstChild);
+
+    inspectMost({ figures: ["999,990", "99"], lines: ["Wave 1: A nap"] });
+
+    expect({
+      says: elements.map(({ textContent }) => textContent),
+      isOwn: elements.map(({ firstChild }, at) => firstChild === texts[at]),
+    }).toEqual({
+      says: ["12", "3", "Jolt ready"],
+      isOwn: [true, true, true],
+    });
+  });
+});
+
 describe("inspectPage()", () => {
   /** Lays an upright phone's page out, Jolt so tall, sliding by Drag. */
   function layStanding(joltTall: number): void {
@@ -411,6 +512,7 @@ describe("inspectPage()", () => {
     if (button) button.textContent = "Jolt";
     measure(button, new DOMRect(259, 664, 119, joltTall));
     Reflect.set(window, "stand", STAND);
+    Reflect.set(window, "most", NOTHING);
   }
 
   it("finds nothing wrong with a page laid out as the window asks", () => {
@@ -431,9 +533,11 @@ describe("inspectPage()", () => {
     layStanding(43);
     measure(document.querySelector("app-strip"), new DOMRect(12, 600, 239, 9));
     Reflect.set(window, "stand", { ...STAND, card: "Paused" });
+    Reflect.set(window, "most", { ...NOTHING, figures: ["999,990"] });
 
     expect(inspectPage(UPRIGHT)).toEqual([
       'The card over the sky says nothing, not "Paused".',
+      "The readouts show 0 figures, not 1.",
       "The Jolt button is 119 by 43 CSS px, under 44 across or down.",
       "app-strip doesn't lie under the sky.",
       "app-strip holds more than it has room for.",
@@ -459,8 +563,8 @@ describe("inspectPage()", () => {
 });
 
 describe("bringTo()", () => {
-  /** How the pass has the page stand. */
-  const stand: Stand = { ...STAND, way: "tap" };
+  /** What the pass holds the page to. */
+  const held = { stand: STAND, most: NOTHING };
 
   /** What the page heard, in order: a button's press by its words, and each key with how it went. */
   let heard: string[];
@@ -492,9 +596,9 @@ describe("bringTo()", () => {
     }
   }
 
-  /** Brings the page to stand, by presses, its settings kept. */
+  /** Brings the page to stand, by presses, an entry in its storage. */
   function bring(presses: readonly Press[]): void {
-    bringTo(storedFor(stand.way), stand, presses, PHASER_CANVAS_READY);
+    bringTo({ "an-entry": "kept" }, held, presses, PHASER_CANVAS_READY);
   }
 
   beforeEach(() => {
@@ -511,13 +615,14 @@ describe("bringTo()", () => {
     vi.useRealTimers();
   });
 
-  it("keeps what storage is to hold, and says how the page is to stand, before a frame is drawn", () => {
+  it("keeps what storage is to hold, and says what the page is held to, before a frame is drawn", () => {
     bring([]);
 
     expect({
-      settings: localStorage.getItem(SETTINGS.key),
+      entry: localStorage.getItem("an-entry"),
       stand: Reflect.get(window, "stand") as unknown,
-    }).toEqual({ settings: '{"version":1,"way":"tap"}', stand });
+      most: Reflect.get(window, "most") as unknown,
+    }).toEqual({ entry: "kept", ...held });
   });
 
   it("presses nothing until the sky has drawn", async () => {
@@ -550,42 +655,83 @@ describe("bringTo()", () => {
   });
 });
 
+/** A pass of the check that slides by Drag and has no best score. */
+const PASS: Pass = {
+  name: "Drag",
+  best: false,
+  presses: ["Play"],
+  ready: "app-line p",
+  stand: STAND,
+};
+
 describe("storedFor()", () => {
-  it("keeps nothing for Drag, which a new player slides by", () => {
-    expect(storedFor("drag")).toEqual({});
+  it("keeps nothing for a new player, who slides by Drag", () => {
+    expect(storedFor(SCREENSHOT_API, PASS)).toEqual({});
   });
 
   it("keeps another way where the game keeps its settings, under their version", () => {
-    expect(storedFor("buttons")).toEqual({
-      "fuzz-snooze-settings": '{"version":1,"way":"buttons"}',
+    const pass: Pass = { ...PASS, stand: { ...STAND, way: "buttons" } };
+
+    expect(storedFor(SCREENSHOT_API, pass)).toEqual({
+      [SETTINGS.key]: '{"version":1,"way":"buttons"}',
     });
+  });
+
+  it("keeps a long game's score as the best, where the pass has one", () => {
+    expect(storedFor(SCREENSHOT_API, { ...PASS, best: true })).toEqual(
+      storedBest(SCREENSHOT_API, LONG_GAME.score),
+    );
   });
 });
 
+describe("mostOf()", () => {
+  it.each([
+    { best: false, figures: ["999,990", "99"] },
+    { best: true, figures: ["999,990", "99", "999,990"] },
+  ])(
+    "has a long game's figures and every wave's line shown, a best score: $best",
+    ({ best, figures }) => {
+      expect(mostOf(SCREENSHOT_API, { ...PASS, best })).toEqual({
+        figures,
+        lines: SCREENSHOT_API.waveLines,
+      });
+    },
+  );
+});
+
 describe("checkOf()", () => {
-  const [opening, waiting] = PASSES;
-
   it("checks a pass's page once it stands as the pass has it", () => {
-    if (!opening) throw new Error("There is no pass.");
+    const pass: Pass = { ...PASS, stand: { ...STAND, card: "Paused" } };
 
-    expect(checkOf(URL, opening)).toEqual({
+    expect(checkOf(URL, SCREENSHOT_API, pass)).toEqual({
       url: URL,
-      ready: opening.ready,
+      ready: pass.ready,
       board: BOARD,
       inspect: inspectPage,
-      helpers: [askedOf, inspectStand, inspectParts, inspectButtonSizes],
+      helpers: [
+        askedOf,
+        liesInside,
+        holdsAll,
+        inspectStand,
+        inspectMost,
+        inspectParts,
+        inspectButtonSizes,
+      ],
       before: {
         run: bringTo,
-        args: [{}, opening.stand, opening.presses, PHASER_CANVAS_READY],
+        args: [
+          storedFor(SCREENSHOT_API, pass),
+          { stand: pass.stand, most: mostOf(SCREENSHOT_API, pass) },
+          pass.presses,
+          PHASER_CANVAS_READY,
+        ],
         helpers: [dispatchPhaserKey],
       },
     });
   });
 
   it("holds the ring to the sky where no card shows", () => {
-    if (!waiting) throw new Error("There is one pass.");
-
-    expect(checkOf(URL, waiting).board).toBe(BARE_BOARD);
+    expect(checkOf(URL, SCREENSHOT_API, PASS).board).toBe(BARE_BOARD);
   });
 });
 
@@ -593,17 +739,20 @@ describe("checkEach()", () => {
   it("checks every pass, and names each shape for the pass it found a problem in", async () => {
     const checked: unknown[] = [];
 
-    const problems = await checkEach(FAKE_DEVTOOLS, URL, (_, check) => {
-      checked.push(check);
-      const found: LayoutProblem = {
-        shape: "roomy",
-        problem: String(checked.length),
-      };
-      return Promise.resolve([found]);
+    const problems = await checkEach(FAKE_DEVTOOLS, URL, {
+      load: () => Promise.resolve(SCREENSHOT_API),
+      runCheck: (_, check) => {
+        checked.push(check);
+        const found: LayoutProblem = {
+          shape: "roomy",
+          problem: String(checked.length),
+        };
+        return Promise.resolve([found]);
+      },
     });
 
     expect({ checked, problems }).toEqual({
-      checked: PASSES.map((pass) => checkOf(URL, pass)),
+      checked: PASSES.map((pass) => checkOf(URL, SCREENSHOT_API, pass)),
       problems: PASSES.map(({ name }, at) => ({
         shape: `roomy, ${name}`,
         problem: String(at + 1),

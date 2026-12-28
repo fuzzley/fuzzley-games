@@ -1,8 +1,9 @@
 import { keysOf, pick } from "@fz/core/records";
 import { playSteps } from "../../testing/field_picture";
+import { fieldWhere } from "../../testing/replay";
 import type { Field } from "../field/field";
 import { type SavedField, savedFieldOf } from "./saved_field";
-import { busyField, fieldWhere } from "./testing/kept_fields";
+import { busyField } from "./testing/kept_fields";
 
 /**
  * Whether each part of a field is kept. The compiler holds it to every part

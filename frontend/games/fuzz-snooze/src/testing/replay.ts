@@ -8,7 +8,12 @@
 
 import { createHash } from "node:crypto";
 import type { FieldEvent } from "../rules/field/events";
-import { layOut, steerField, stepField } from "../rules/field/field";
+import {
+  type Field,
+  layOut,
+  steerField,
+  stepField,
+} from "../rules/field/field";
 import casualNormal from "../rules/golden/casual-normal.json";
 import casualSlow from "../rules/golden/casual-slow.json";
 import newNormal from "../rules/golden/new-normal.json";
@@ -16,7 +21,7 @@ import newSlow from "../rules/golden/new-slow.json";
 import steadyNormal from "../rules/golden/steady-normal.json";
 import steadySlow from "../rules/golden/steady-slow.json";
 import { type Speed, isSpeed } from "../rules/speed";
-import { PINNED_TUNING } from "../rules/tuning";
+import { PINNED_TUNING, type Tuning } from "../rules/tuning";
 import { STILL, type Steer } from "../rules/you/steer";
 import { letterOf } from "./field_picture";
 
@@ -77,6 +82,37 @@ export function recordedGame(player: string, speed: Speed): RecordedGame {
 /** Returns the steering of each step of a recorded game, those it waited through before its first among them. */
 export function steersIn({ marks }: RecordedGame): readonly Steer[] {
   return marks.flatMap(({ presses }) => steersOf(presses));
+}
+
+/** Plays a recorded game's presses on the numbers given for Normal, and yields its field after each frame, one object for the whole of it. */
+export function* fieldsOf(
+  game: RecordedGame,
+  normal: Tuning,
+): Generator<Field> {
+  const field = layOut(game.seed, game.speed, normal);
+  for (const steer of steersIn(game)) {
+    steerField(field, steer);
+    stepField(field);
+    yield field;
+  }
+}
+
+/**
+ * Returns a recorded game's field at the first step at which it is as asked,
+ * looked for in each game in turn, every one unless told which.
+ *
+ * @throws {Error} Where none ever is.
+ */
+export function fieldWhere(
+  isAsAsked: (field: Field) => boolean,
+  games: readonly RecordedGame[] = RECORDED_GAMES,
+): Field {
+  for (const game of games) {
+    for (const field of fieldsOf(game, PINNED_TUNING)) {
+      if (isAsAsked(field)) return field;
+    }
+  }
+  throw new Error("No recorded game's field is ever as asked.");
 }
 
 /** Plays a recorded game's presses on the rules, and returns a mark for each of its own, as its file writes one. */
