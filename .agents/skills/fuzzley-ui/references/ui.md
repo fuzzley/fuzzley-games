@@ -6,7 +6,7 @@ what it does.
 
 ## Angular pieces
 
-- **A modal:** `<fz-dialog>` from `@fz/ui/dialog`, whose host owns `open` and lowers it when `closed` asks; `backdrop="clear"` leaves the page in sight; `DialogService.anyOpen` says whether any in the page is open; `fzDialogFocus` (`DialogFocusDirective`) moves initial focus on open to a heading or control without `autofocus`; it never scrolls, so a tall card scrolls itself
+- **A modal:** `<fz-dialog>` from `@fz/ui/dialog`, whose host owns `open` and lowers it when `closed` asks, or keeps it and the dialog stays open; `backdrop="clear"` leaves the page in sight; `DialogService.anyOpen` says whether any in the page is open; `fzDialogFocus` (`DialogFocusDirective`) moves initial focus on open to a heading or control without `autofocus`; it never scrolls, so a tall card scrolls itself
 - **A yes-or-no question:** `ConfirmService.ask()` from `@fz/ui/confirm`, with one `<fz-confirm-dialog />` in the app's root template
 - **Telling a screen reader what changed:** `AnnouncerService.say()` from `@fz/ui/announcer`, with one `<fz-announcer />` in the app's root template and one in each modal dialog that speaks while open
 - **Choosing a palette:** `<fz-theme-menu>` in a header, `<fz-theme-picker>` in a settings panel, both from `@fz/ui/theme`; `ThemeService` for the rest

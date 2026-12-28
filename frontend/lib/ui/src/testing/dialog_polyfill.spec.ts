@@ -1,10 +1,27 @@
-/** Opens a dialog holding the markup given, and returns what took the focus. */
-function focusOnOpening(markup: string): Element | null {
+import { userEvent } from "@testing-library/user-event";
+
+/** Opens a dialog holding the markup given, and returns it. */
+function opened(markup = ""): HTMLDialogElement {
   const dialog = document.createElement("dialog");
   dialog.innerHTML = markup;
   document.body.append(dialog);
   dialog.showModal();
+  return dialog;
+}
+
+/** Opens a dialog holding the markup given, and returns what took the focus. */
+function focusOnOpening(markup: string): Element | null {
+  opened(markup);
   return document.activeElement;
+}
+
+/** Opens a dialog whose page refuses each Escape it may. */
+function refusingEscape(): HTMLDialogElement {
+  const dialog = opened("<button>First</button>");
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+  });
+  return dialog;
 }
 
 describe("installDialogPolyfill", () => {
@@ -42,5 +59,39 @@ describe("installDialogPolyfill", () => {
     );
 
     expect(focused?.textContent).toBe("First");
+  });
+
+  it("closes at a second Escape in a row, whatever the page asks", async () => {
+    const user = userEvent.setup();
+    const dialog = refusingEscape();
+    await user.keyboard("a{Escape}");
+    expect(dialog.open).toBe(true);
+
+    await user.keyboard("{Escape}");
+
+    expect(dialog.open).toBe(false);
+  });
+
+  it("lets the page refuse Escape again once the player has done something else", async () => {
+    const user = userEvent.setup();
+    const dialog = refusingEscape();
+    await user.keyboard("a{Escape}");
+    await user.click(dialog);
+
+    await user.keyboard("{Escape}");
+
+    expect(dialog.open).toBe(true);
+  });
+
+  it("raises nothing at Escape on a dialog only its page may close", async () => {
+    const dialog = opened();
+    dialog.setAttribute("closedby", "none");
+    const cancels = vi.fn();
+    dialog.addEventListener("cancel", cancels);
+
+    await userEvent.setup().keyboard("{Escape}");
+
+    expect(dialog.open).toBe(true);
+    expect(cancels).not.toHaveBeenCalled();
   });
 });

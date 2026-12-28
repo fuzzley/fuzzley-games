@@ -24,7 +24,7 @@ import {
       [dismissible]="dismissible()"
       [closesOnBackdrop]="closesOnBackdrop()"
       [backdrop]="backdrop()"
-      (closed)="closeRequests.set(closeRequests() + 1); open.set(false)"
+      (closed)="closeRequests.set(closeRequests() + 1); open.set(staysOpen())"
     >
       <div data-testid="panel">
         <p id="the-description">Everything you have done will be lost.</p>
@@ -43,6 +43,9 @@ class DialogHostComponent {
   readonly closesOnBackdrop = signal(true);
   readonly backdrop = signal<DialogBackdrop>("glass");
 
+  /** Whether it keeps the dialog open when asked to close it, as a list does that goes back a page instead. */
+  readonly staysOpen = signal(false);
+
   /** How many times the dialog has asked to be closed. */
   readonly closeRequests = signal(0);
 }
@@ -55,6 +58,7 @@ type HostSettings = Partial<{
   dismissible: boolean;
   closesOnBackdrop: boolean;
   backdrop: DialogBackdrop;
+  staysOpen: boolean;
 }>;
 
 describe("DialogComponent", () => {
@@ -77,6 +81,7 @@ describe("DialogComponent", () => {
     host.dismissible.set(settings.dismissible ?? true);
     host.closesOnBackdrop.set(settings.closesOnBackdrop ?? true);
     host.backdrop.set(settings.backdrop ?? "glass");
+    host.staysOpen.set(settings.staysOpen ?? false);
     user = userEvent.setup();
   }
 
@@ -235,14 +240,75 @@ describe("DialogComponent", () => {
       expect(host.closeRequests()).toBe(0);
     });
 
-    it("refuses Escape when it is not dismissible", async () => {
+    it("refuses every Escape in a row when it is not dismissible", async () => {
       // A game's victory card: closing it would leave a finished board with
       // no way on from it.
       await openDialog({ dismissible: false });
+      const closes = vi.fn();
+      dialog().addEventListener("close", closes);
+
+      await user.keyboard("{Escape}{Escape}{Escape}");
+
+      expect(dialog().open).toBe(true);
+      expect(closes).not.toHaveBeenCalled();
+    });
+
+    it("refuses Escape in a browser that asks it all the same, and asks its host nothing", async () => {
+      // One that knows no `closedby`, as Safari before 27.3.
+      await openDialog({ dismissible: false });
+      const escape = new Event("cancel", { cancelable: true });
+
+      dialog().dispatchEvent(escape);
+
+      expect(escape.defaultPrevented).toBe(true);
+      expect(host.closeRequests()).toBe(0);
+    });
+
+    it("opens again when an older browser closes it though it is not dismissible", async () => {
+      // One that knows no `closedby`, and lets no page refuse a second Escape.
+      await openDialog({ dismissible: false });
+
+      dialog().dispatchEvent(new Event("cancel", { cancelable: false }));
+      dialog().close();
+
+      await vi.waitFor(() => {
+        expect(dialog().open).toBe(true);
+      });
+      expect(host.closeRequests()).toBe(0);
+    });
+
+    it("opens again when the browser closes it and its host keeps it open", async () => {
+      // A second Escape in a row, which no page may refuse. The browser says
+      // it closed the dialog in a task of its own, too late to wait for:
+      // whatever the host shows for the Escape is on the page by then.
+      await openDialog({ staysOpen: true });
+      dialog().addEventListener(
+        "close",
+        (event) => {
+          event.stopImmediatePropagation();
+        },
+        { capture: true },
+      );
+
+      await user.keyboard("{Escape}{Escape}");
+
+      expect(host.closeRequests()).toBe(2);
+      expect(dialog().open).toBe(true);
+      expect(
+        screen.getByRole("button", { name: "Inner control" }),
+      ).toHaveFocus();
+    });
+
+    it("stays shut when the browser closes it as its host does", async () => {
+      await openDialog({ staysOpen: true });
+      const opens = vi.spyOn(dialog(), "showModal");
+      await user.keyboard("{Escape}");
+      host.staysOpen.set(false);
 
       await user.keyboard("{Escape}");
 
-      expect(dialog().open).toBe(true);
+      expect(dialog().open).toBe(false);
+      expect(opens).not.toHaveBeenCalled();
     });
 
     it("refuses a backdrop click when it is not dismissible", async () => {

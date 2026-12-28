@@ -677,5 +677,21 @@ describe("GameBrowserComponent", () => {
         queryRequired(fixture, ".browser").classList.contains("showing-detail"),
       ).toBe(false);
     });
+
+    it("opens again where the browser closes it at the Escape that goes back to the list", async () => {
+      await click(row("FreeCell"));
+      const dialog = queryRequired(fixture, "dialog", HTMLDialogElement);
+
+      // What a browser does at an Escape it lets no page refuse, as the one
+      // here is straight after another on the game's rules.
+      dialog.dispatchEvent(new Event("cancel", { cancelable: false }));
+      dialog.close();
+      await fixture.whenStable();
+
+      expect(isDialogOpen(fixture)).toBe(true);
+      expect(document.activeElement).toBe(
+        queryRequired(fixture, ".browser-title"),
+      );
+    });
   });
 });

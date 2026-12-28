@@ -11,6 +11,7 @@
   [attr.role]="dialogRole()"
   [attr.aria-label]="label() || null"
   [attr.aria-describedby]="describedBy() || null"
+  [attr.closedby]="closedBy()"
   (cancel)="onCancel($event)"
   (click)="onClick($event)"
 >

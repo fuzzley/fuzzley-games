@@ -2,13 +2,18 @@
  * Implements the parts of `<dialog>` the apps rely on, which jsdom parses
  * without implementing.
  *
- * Opening moves focus in, Escape raises `cancel`, and closing raises `close`
- * and restores focus. The top layer, `::backdrop` and inertness mean nothing
+ * Opening moves focus in, Escape raises `cancel` unless `closedby` is `none`,
+ * and closing raises `close` and restores focus. As in a browser, a page may
+ * refuse Escape once, and not again until the player does something else. The
+ * top layer, `::backdrop` and inertness mean nothing
  * without layout, so they are left out.
  */
 
 /** Elements that can take the focus, which a browser chooses among on opening a dialog. */
 const FOCUSABLE = "button, a[href], input, select, textarea, [tabindex]";
+
+/** What a player does that lets a page refuse Escape again, but for a keydown of Escape's own. */
+const PLAYER_ACTS = ["mousedown", "pointerup", "keydown"] as const;
 
 /** The element focused before each dialog opened, restored on close. */
 const previouslyFocused = new WeakMap<HTMLDialogElement, HTMLElement>();
@@ -73,6 +78,18 @@ export function installDialogPolyfill(
     this.dispatchEvent(new target.Event("close"));
   };
 
+  // Whether the player has done anything since a page last refused an Escape.
+  let mayRefuse = false;
+  for (const act of PLAYER_ACTS) {
+    target.addEventListener(
+      act,
+      (event) => {
+        if (!("key" in event && event.key === "Escape")) mayRefuse = true;
+      },
+      { capture: true },
+    );
+  }
+
   // Escape on an open modal raises `cancel`, and closes it unless the handler
   // calls preventDefault. The browser does this itself; in jsdom the keydown
   // has to be routed by hand.
@@ -83,13 +100,15 @@ export function installDialogPolyfill(
       ...target.document.querySelectorAll<HTMLDialogElement>("dialog[open]"),
     ];
     const topmost = openDialogs.at(-1);
-    if (!topmost) return;
+    if (!topmost || topmost.getAttribute("closedby") === "none") return;
 
     event.preventDefault();
-    const cancelled = !topmost.dispatchEvent(
-      new target.Event("cancel", { cancelable: true }),
+    const refused = !topmost.dispatchEvent(
+      new target.Event("cancel", { cancelable: mayRefuse }),
     );
-    if (!cancelled) {
+    if (refused) {
+      mayRefuse = false;
+    } else {
       topmost.close();
     }
   });

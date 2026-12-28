@@ -6,10 +6,12 @@ import {
   Injector,
   type OnInit,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
   output,
+  signal,
   viewChild,
 } from "@angular/core";
 import {
@@ -32,9 +34,10 @@ export type DialogBackdrop = "glass" | "clear";
  * trap, Escape, focus restore and inert background.
  *
  * The host owns the open state: the dialog never closes itself, only asks to
- * through `closed`, so the host lowers `open` in return. While `open` holds,
- * the dialog counts in `DialogService.anyOpen`. A descendant marked with
- * `fzDialogFocus` receives initial focus when the dialog opens.
+ * through `closed`, so the host lowers `open` in return, or keeps it, and the
+ * dialog with it. While `open` holds, the dialog counts in
+ * `DialogService.anyOpen`. A descendant marked with `fzDialogFocus` receives
+ * initial focus when the dialog opens.
  */
 @Component({
   selector: "fz-dialog",
@@ -63,7 +66,7 @@ export class DialogComponent implements OnInit {
   /** `alertdialog` for a prompt that interrupts to ask, else `dialog`. */
   readonly dialogRole = input<DialogRole>("dialog");
 
-  /** Whether Escape and a backdrop click dismiss the dialog. */
+  /** Whether Escape, a phone's back gesture and a backdrop click dismiss the dialog. */
   readonly dismissible = input(true);
 
   /**
@@ -79,8 +82,21 @@ export class DialogComponent implements OnInit {
   /** Emitted when the dialog asks to close, on Escape or a backdrop click. */
   readonly closed = output();
 
+  /**
+   * What may close the dialog but its host: nothing, where it isn't
+   * dismissible. Refusing Escape as it comes isn't enough, as a browser lets a
+   * page refuse it once, then closes the dialog at the next unless the player
+   * does something else between.
+   */
+  protected readonly closedBy = computed(() =>
+    this.dismissible() ? null : "none",
+  );
+
   private readonly dialogRef =
     viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
+
+  /** Counts the Escapes no page may refuse, at each of which the browser closes the dialog. */
+  private readonly closedByBrowser = signal(0);
 
   private readonly openStates = inject(DIALOG_OPEN_STATES);
   private readonly focusTargets = inject(DIALOG_FOCUS_TARGETS);
@@ -92,6 +108,9 @@ export class DialogComponent implements OnInit {
     effect(() => {
       const dialog = this.dialogRef().nativeElement;
       const shouldBeOpen = this.open();
+      // Read so a dialog the browser closes opens again where its host keeps
+      // it open.
+      this.closedByBrowser();
 
       // `showModal()` throws if the dialog is already open, and `close()` on a
       // closed dialog fires a spurious `close` event, so both are guarded.
@@ -134,12 +153,18 @@ export class DialogComponent implements OnInit {
 
   /**
    * Handles Escape, which the browser reports as `cancel`, by asking the host
-   * to close a dismissible dialog.
+   * to close a dismissible dialog. One that isn't gets it only from a browser
+   * that knows no `closedby`.
    */
   protected onCancel(event: Event): void {
     event.preventDefault();
     if (this.dismissible()) {
       this.closed.emit();
+    }
+    // The browser closes the dialog next. Its `close` would come too late to
+    // open it again by, after what the host shows for the Escape.
+    if (!event.cancelable) {
+      this.closedByBrowser.update((times) => times + 1);
     }
   }
 
