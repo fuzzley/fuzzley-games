@@ -59,10 +59,11 @@ export abstract class RunLifecycle {
 
   /**
    * Whether the card over an ended run has been put away, leaving the board
-   * to look at, which a game gives from its card: from then, a key starts
-   * another run.
+   * to look at: from then, a key starts another run. A game whose card the
+   * player can put away gives it, and one whose card only a new run takes
+   * off the board leaves it never so.
    */
-  abstract readonly resultClosed: Signal<boolean>;
+  readonly resultClosed: Signal<boolean> = signal(false).asReadonly();
 
   /**
    * How many runs have begun since the page loaded, each new game or run

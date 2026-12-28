@@ -277,7 +277,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
   readonly inProgress = computed(() => isInProgress(this.run()));
 
   /** Whether the card over an ended run has been put away, leaving the board to look at. */
-  readonly resultClosed = computed(() => this.runState().resultClosed);
+  override readonly resultClosed = computed(() => this.runState().resultClosed);
 
   /** Whether the card over an ended run is showing. */
   readonly resultOpen = computed(

@@ -135,9 +135,6 @@ export class GameService extends RunLifecycle {
     () => this.inPlayState().level.number < this.levels.length,
   );
 
-  /** Whether the card over an ended level has been put away: never, as each card's buttons go on from it. */
-  readonly resultClosed = signal(false).asReadonly();
-
   /** Active scene board state, input routing, timeline playback, and beat keeping. */
   private readonly session = new BoardSession({
     inPlay: () => this.inPlayState(),

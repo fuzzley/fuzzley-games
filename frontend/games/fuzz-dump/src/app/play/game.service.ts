@@ -218,9 +218,6 @@ export class GameService extends RunLifecycle {
   /** Whether a game is under way, which a new game would lose. */
   readonly inProgress = computed(() => isUnderWay(this.outcomeState()));
 
-  /** Whether the card over an ended game has been put away, which it never is: only a new game takes it off the board. */
-  readonly resultClosed = signal(false).asReadonly();
-
   /** Whether the ended game's card shows: once the pile has nodded off. */
   readonly resultOpen = this.resultOpenState.asReadonly();
 

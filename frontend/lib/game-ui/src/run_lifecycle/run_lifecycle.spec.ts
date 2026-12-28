@@ -22,9 +22,6 @@ class SpecRun extends RunLifecycle {
   /** Where the run stands, as the spec puts it or the run moves it. */
   readonly stage = signal<RunStage>("ready");
 
-  /** Whether the card over an ended run is put away, as the spec puts it. */
-  readonly cardAway = signal(false);
-
   readonly outcome = this.stage.asReadonly();
   readonly ended = computed(
     () => this.stage() === "over" || this.stage() === "won",
@@ -32,7 +29,6 @@ class SpecRun extends RunLifecycle {
   readonly inProgress = computed(() =>
     ["playing", "paused", "cleared"].includes(this.stage()),
   );
-  readonly resultClosed = this.cardAway.asReadonly();
 
   pause(): void {
     if (this.stage() === "playing") this.stage.set("paused");
@@ -63,7 +59,6 @@ class SpecRun extends RunLifecycle {
   /** Puts a new run on the board, waiting for its first move. */
   begin(): void {
     this.stage.set("ready");
-    this.cardAway.set(false);
     this.began();
   }
 }
@@ -78,6 +73,12 @@ class StagedRun extends SpecRun {
     this.stageNumber.update((stage) => stage + 1);
     this.stage.set("ready");
   }
+}
+
+/** Plays a run as `SpecRun` does, the card over an ended one put away. */
+@Injectable({ providedIn: "root" })
+class PutAwayRun extends SpecRun {
+  override readonly resultClosed = signal(true).asReadonly();
 }
 
 /** New game's question, as the confirmation shows it. */
@@ -98,8 +99,8 @@ function runAt(stage: RunStage): SpecRun {
 
 /** Returns a run that has ended, its card put away. */
 function endedAndPutAway(): SpecRun {
-  const run = runAt("over");
-  run.cardAway.set(true);
+  const run = TestBed.inject(PutAwayRun);
+  run.stage.set("over");
   return run;
 }
 
@@ -188,8 +189,8 @@ describe("RunLifecycle", () => {
     );
 
     it("pauses at toggle a run that hasn't ended, whatever its card says", async () => {
-      const run = runAt("playing");
-      run.cardAway.set(true);
+      const run = TestBed.inject(PutAwayRun);
+      run.stage.set("playing");
 
       run.command("toggle");
       await flush();

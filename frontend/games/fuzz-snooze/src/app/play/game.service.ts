@@ -126,9 +126,6 @@ export class GameService extends RunLifecycle {
   /** Whether the ended game's card shows, from a moment after the end until a new game takes it off the board. */
   readonly resultOpen = this.resultOpenState.asReadonly();
 
-  /** Whether the card over an ended game has been put away, which it never is: only a new game takes it off the board. */
-  readonly resultClosed = signal(false).asReadonly();
-
   /** How the last game ended, or null before any has; kept as the next begins, since its card still shows it on its way off the board. */
   readonly lastEnd = this.lastEndState.asReadonly();
 

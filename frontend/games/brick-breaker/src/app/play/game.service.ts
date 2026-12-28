@@ -202,7 +202,7 @@ export class GameService extends RunLifecycle {
    * Whether the card over an ended run has been put away, leaving the board
    * to look at, from which another run starts at a key.
    */
-  readonly resultClosed = this.resultClosedState.asReadonly();
+  override readonly resultClosed = this.resultClosedState.asReadonly();
 
   /**
    * Moves the field on by the time a frame took, as often as the time holds
