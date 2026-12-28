@@ -2,7 +2,7 @@ import { nextDraw } from "@fz/core/random";
 import { isKeyOf } from "@fz/core/records";
 import type { Field } from "../field/field";
 import { settle, standingAt } from "../field/moving";
-import { sinkSpeedAt, waitShareAt } from "../field/waves";
+import { sinkSpeedAt, tumbleWaitAt } from "../field/waves";
 import { type FlockPlan, LETTERS, flockOfWave } from "../flocks/flocks";
 import { KINDS, type SleeperKind } from "../flocks/kinds";
 import { stepsIn } from "../stepper";
@@ -26,8 +26,7 @@ function flockFrom(field: Field, plan: FlockPlan): Flock {
     sleepersOf(field, letters, plan.rows.length - 1 - fromTop),
   );
   const sparks = sleepers.reduce((sum, sleeper) => sum + sleeper.sparks, 0);
-  const tumbleMs =
-    tuning.tumbleEveryMs * waitShareAt(wave, tuning.tumbleFromWave, tuning);
+  const tumbleMs = tumbleWaitAt(wave, tuning) * tuning.firstTumbleShare;
   return {
     name: plan.name,
     sway: plan.sway,
@@ -39,7 +38,7 @@ function flockFrom(field: Field, plan: FlockPlan): Flock {
     coming: true,
     low: false,
     sinkSpeed: sinkSpeedAt(wave, sparks, tuning),
-    tumbleIn: stepsIn((tumbleMs * tuning.firstTumbleShare) / tuning.pace),
+    tumbleIn: stepsIn(tumbleMs / tuning.pace),
     lastIn: 0,
     sleepers,
   };

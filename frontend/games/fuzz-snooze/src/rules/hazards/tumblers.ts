@@ -5,7 +5,7 @@ import type { Field } from "../field/field";
 import type { Moving } from "../field/moving";
 import { NEAREST_WALL, RUG_MIDDLE, SKY_WIDTH } from "../field/sky";
 import { takeOut } from "../field/take_out";
-import { tumbleSpeedAt, waitShareAt } from "../field/waves";
+import { tumbleSpeedAt, tumbleWaitAt } from "../field/waves";
 import type { Flock, Sleeper } from "../flock/flock";
 import type { SleeperKind } from "../flocks/kinds";
 import { stepsIn } from "../stepper";
@@ -43,9 +43,7 @@ export function takeTumblersTurn(field: Field, flock: Flock): void {
   flock.tumbleIn -= 1;
   const tumblers = flock.sleepers.filter(({ kind }) => kind === "tumbler");
   if (flock.tumbleIn > 0 || tumblers.length === 0) return;
-  const { tumbleEveryMs, tumbleFromWave, pace } = tuning;
-  const share = waitShareAt(wave, tumbleFromWave, tuning);
-  flock.tumbleIn = stepsIn((tumbleEveryMs * share) / pace);
+  flock.tumbleIn = stepsIn(tumbleWaitAt(wave, tuning) / tuning.pace);
   const still = tumblers.filter(
     ({ rocking, staticIn }) => rocking < 0 && staticIn < 0,
   );

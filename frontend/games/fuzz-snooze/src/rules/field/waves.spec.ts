@@ -5,6 +5,7 @@ import {
   mostYawnsAt,
   sinkSpeedAt,
   tumbleSpeedAt,
+  tumbleWaitAt,
   waitShareAt,
   yawnSpeedAt,
 } from "./waves";
@@ -68,6 +69,20 @@ describe("waitShareAt", () => {
     );
 
     expect(shares).toEqual(closeTo([0.96, 1]));
+  });
+});
+
+describe("tumbleWaitAt", () => {
+  it("has a tumbler rock every 6 seconds up to wave 4, and 4% sooner each wave after, down to 3.3", () => {
+    const waits = [1, 4, 5, 19].map((wave) =>
+      tumbleWaitAt(wave, PINNED_TUNING),
+    );
+
+    expect(waits).toEqual(closeTo([6000, 6000, 5760, 3300]));
+  });
+
+  it("leaves the pace to whoever counts the wait", () => {
+    expect(tumbleWaitAt(5, SLOW)).toBe(tumbleWaitAt(5, PINNED_TUNING));
   });
 });
 

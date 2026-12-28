@@ -34,6 +34,12 @@ export function waitShareAt(
   return Math.max(hurryLeast, powerOf(hurryShrink, wavesSince));
 }
 
+/** Returns how long goes by in a wave between two tumblers starting to rock, in milliseconds: the same at any pace, which it is still to be divided by. */
+export function tumbleWaitAt(wave: number, tuning: Tuning): number {
+  const { tumbleEveryMs, tumbleFromWave } = tuning;
+  return tumbleEveryMs * waitShareAt(wave, tumbleFromWave, tuning);
+}
+
 /** Returns the most yawns a wave has in the air at once, the promised ones counted. */
 export function mostYawnsAt(wave: number, tuning: Tuning): number {
   const { yawnsUp, yawnsUpEveryWaves, yawnsUpMost } = tuning;
