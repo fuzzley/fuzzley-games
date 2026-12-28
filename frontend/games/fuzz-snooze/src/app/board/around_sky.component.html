@@ -27,7 +27,7 @@
 }
 
 <ng-template #readouts>
-  <app-readouts [score]="shown().score" [wave]="shown().wave" />
+  <app-readouts [score]="shown().score" [wave]="shown().wave" [best]="best()" />
 </ng-template>
 
 <ng-template #line>

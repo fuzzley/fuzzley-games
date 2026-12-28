@@ -12,7 +12,6 @@ const SRC = join(import.meta.dirname, "..");
 /** Each stand-in left, as its file and its name. */
 const STAND_INS_LEFT: readonly string[] = [
   "app/board/board.component.ts BoardComponent",
-  "app/play/game.service.ts GameService",
 ];
 
 /** What marks a stand-in, and the name of what its doc comment is on, where that is exported: no mark is passed over for having none. */

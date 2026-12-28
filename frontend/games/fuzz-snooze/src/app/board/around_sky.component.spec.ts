@@ -42,6 +42,7 @@ async function renderAround(
     inputs: {
       layout,
       shown: { ...UNDER_WAY, ...shown },
+      best: 21_350,
       way,
       inPlay: true,
       runs: 0,
@@ -58,16 +59,20 @@ describe("AroundSkyComponent", () => {
   it.each([
     ["over an upright sky", UPRIGHT, UPRIGHT.readouts],
     ["at the left of a wide one", WIDE, WIDE.left],
-  ])("shows the score and the wave %s", async (_where, layout, rect) => {
-    await renderAround(layout);
+  ])(
+    "shows the score, the wave and the best %s",
+    async (_where, layout, rect) => {
+      await renderAround(layout);
 
-    const readouts = partOf("app-readouts");
-    expect(readouts && figures(readouts)).toEqual([
-      ["Score", "16,200"],
-      ["Wave", "12"],
-    ]);
-    expect(readouts).toHaveStyle(cssRectStyle(rect));
-  });
+      const readouts = partOf("app-readouts");
+      expect(readouts && figures(readouts)).toEqual([
+        ["Score", "16,200"],
+        ["Wave", "12"],
+        ["Best", "21,350"],
+      ]);
+      expect(readouts).toHaveStyle(cssRectStyle(rect));
+    },
+  );
 
   it.each([
     ["under an upright sky", UPRIGHT, UPRIGHT.line],

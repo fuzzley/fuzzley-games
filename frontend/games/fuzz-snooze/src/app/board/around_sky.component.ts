@@ -58,6 +58,9 @@ export class AroundSkyComponent {
   /** The game as it is shown. */
   readonly shown = input.required<ShownField>();
 
+  /** The best score kept at the speed played at, this game's among them once it has ended, or null while there is none. */
+  readonly best = input.required<number | null>();
+
   /** The way the player slides by touch. */
   readonly way = input.required<TouchWay>();
 

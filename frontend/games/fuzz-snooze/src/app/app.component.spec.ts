@@ -16,6 +16,7 @@ import { AppComponent } from "./app.component";
 import { provideFuzzSnoozeBugReports } from "./bug_report/fuzz_snooze_bug_reports";
 import { GameService } from "./play/game.service";
 import { SettingsService } from "./settings/settings.service";
+import { RecordsService } from "./stats/records.service";
 
 /**
  * Renders the game on a fake canvas, waits for its scene to be drawn, and
@@ -158,6 +159,15 @@ describe("AppComponent", () => {
       expect(screen.getByRole("application")).not.toContainElement(
         screen.getByText("Score"),
       );
+    });
+
+    it("shows the best score at the speed the game is played at", async () => {
+      await renderApp();
+
+      TestBed.inject(RecordsService).recordEnd("normal", 1240);
+      TestBed.tick();
+
+      expect(figures()).toContainEqual(["Best", "1,240"]);
     });
 
     it("says what starts the game only once Play puts its card away", async () => {

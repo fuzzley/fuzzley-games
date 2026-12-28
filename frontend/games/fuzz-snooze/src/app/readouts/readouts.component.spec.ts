@@ -15,8 +15,18 @@ describe("ReadoutsComponent", () => {
     ]);
   });
 
+  it("raises the best with the score once past it", async () => {
+    await render(ReadoutsComponent, {
+      inputs: { score: 21_400, wave: 12, best: 21_350 },
+    });
+
+    expect(figures()).toContainEqual(["Best", "21,400"]);
+  });
+
   it("leaves the best out while there is none", async () => {
-    await render(ReadoutsComponent, { inputs: { score: 0, wave: 1 } });
+    await render(ReadoutsComponent, {
+      inputs: { score: 0, wave: 1, best: null },
+    });
 
     expect(figures()).toEqual([
       ["Score", "0"],

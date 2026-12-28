@@ -4,6 +4,7 @@ import { reloadOnStaleChunks } from "@fz/ui/stale_chunks";
 import { THEME_COLOR_ROLE } from "@fz/ui/theme";
 import { AppComponent } from "./app/app.component";
 import { provideFuzzSnoozeBugReports } from "./app/bug_report/fuzz_snooze_bug_reports";
+import { provideFuzzSnoozeHistory } from "./app/stats/history";
 import "./app/styles/global.scss";
 
 reloadOnStaleChunks();
@@ -16,6 +17,8 @@ bootstrapApplication(AppComponent, {
     { provide: THEME_COLOR_ROLE, useValue: "page" },
     // The settings drawer offers Report a bug, filed with the settings.
     provideFuzzSnoozeBugReports(),
+    // The settings drawer offers Clear history, which forgets the records.
+    provideFuzzSnoozeHistory(),
   ],
 }).catch((err: unknown) => {
   console.error(err);

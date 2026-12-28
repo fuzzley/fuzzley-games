@@ -10,8 +10,10 @@ import { describeEvents, describePause } from "../../rules/run/describe";
 import {
   type RunMarks,
   catchUp,
+  countsForRecords,
   createRun,
   isInProgress,
+  markTuned,
   pause,
   resume,
 } from "../../rules/run/run";
@@ -22,6 +24,7 @@ import type { FieldFrame } from "../../view/board/frame";
 import { SnoozePlay } from "../../view/snooze_play";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { SettingsService } from "../settings/settings.service";
+import { RecordsService } from "../stats/records.service";
 
 /** The marks of a game the player started, on the numbers it was designed with. */
 const UNMARKED: RunMarks = { tuned: false, reported: false };
@@ -37,17 +40,18 @@ const UNMARKED: RunMarks = { tuned: false, reported: false };
  * behind the card it starts from.
  *
  * Each game is played from its start to its end at the speed the settings had
- * as it began.
- *
- * Stand-in: neither the game nor its score is kept.
+ * as it began, and its score goes into that speed's records as it ends,
+ * unless it was tuned or a bug report brought it.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
   private readonly numbers = new RunNumbers(inject(GAME_RANDOM));
   private readonly held = inject(SHARED_HELD_WAYS);
   private readonly settings = inject(SettingsService);
+  private readonly records = inject(RecordsService);
 
-  private play = this.newPlay();
+  /** The play of the game on the board, a signal that changes as a game begins, never as its field moves on. */
+  private readonly play = signal(this.newPlay());
   private readonly run = signal(createRun(UNMARKED));
 
   /** The events a screen reader is still to be told of, in order: a frame's, and before the game starts those of every frame so far. */
@@ -65,6 +69,16 @@ export class GameService extends RunLifecycle {
 
   /** Whether a game is under way, which a new one would lose. */
   readonly inProgress = computed(() => isInProgress(this.run()));
+
+  /**
+   * The best score kept at the speed the game is played at, this game's among
+   * them once it has ended, or null while there is none.
+   */
+  readonly best = computed(() => {
+    const { speed } = this.play().field;
+    const { best } = this.records.records()[speed];
+    return best > 0 ? best : null;
+  });
 
   /** Whether the card over an ended game is put away: at once, as there is none. */
   readonly resultClosed = this.ended;
@@ -84,19 +98,20 @@ export class GameService extends RunLifecycle {
   ): void {
     const run = this.run();
     if (!this.drawn() || run.stage === "paused") return;
-    const { field } = this.play;
+    const { field } = this.play();
     const before = this.untold.length;
-    this.play.advance(deltaMs, steer, this.takeEvent);
+    this.play().advance(deltaMs, steer, this.takeEvent);
     for (let at = before; at < this.untold.length; at++) {
       hear(itemAt(this.untold, at));
     }
     this.run.set(catchUp(run, field));
+    if (this.ended() && !hasEnded(run.stage)) this.recordEnd();
     if (this.outcome() !== "ready") this.tell();
   }
 
   /** Returns the field to draw, as it now stands: one object for the whole of a game. */
   frame(): FieldFrame {
-    return this.play.frame();
+    return this.play().frame();
   }
 
   /**
@@ -110,7 +125,7 @@ export class GameService extends RunLifecycle {
     const paused = pause(playing);
     if (paused === playing) return;
     this.run.set(paused);
-    this.announcer.say(describePause(this.play.field));
+    this.announcer.say(describePause(this.play().field));
   }
 
   /**
@@ -121,7 +136,7 @@ export class GameService extends RunLifecycle {
   resume(): void {
     if (!this.drawn()) return;
     const paused = this.run();
-    const resumed = resume(paused, this.play.field);
+    const resumed = resume(paused, this.play().field);
     if (resumed === paused) return;
     this.held.letGo();
     this.run.set(resumed);
@@ -152,15 +167,29 @@ export class GameService extends RunLifecycle {
   /** Puts a new game on the board, at the speed set, waiting for the first key or touch. */
   private begin(): void {
     this.held.letGo();
-    this.play = this.newPlay();
+    this.play.set(this.newPlay());
     this.untold.length = 0;
     this.run.set(createRun(UNMARKED));
     this.began();
   }
 
+  /**
+   * Marks the game as played on numbers the debug menu tuned, for good, so its
+   * score stays out of the records.
+   */
+  markTuned(): void {
+    this.run.update(markTuned);
+  }
+
+  /** Keeps the game's score in the records as it ends, where it counts for them. */
+  private recordEnd(): void {
+    const { speed, score } = this.play().field;
+    if (countsForRecords(this.run())) this.records.recordEnd(speed, score);
+  }
+
   /** Has a screen reader told of all it is still to be told of, at once. */
   private tell(): void {
-    const words = describeEvents(this.untold, this.play.field);
+    const words = describeEvents(this.untold, this.play().field);
     if (words !== null) this.announcer.say(words);
     this.untold.length = 0;
   }

@@ -21,15 +21,23 @@ export class ReadoutsComponent {
   readonly score = input.required<number>();
   readonly wave = input.required<number>();
 
-  /** The best score so far, or null while there is none to show. */
-  readonly best = input<number | null>(null);
+  /**
+   * The best score kept, or null while there is none to show.
+   *
+   * The game's own takes it over once past it, a tuned or a reported game's
+   * too, though the records never keep that.
+   */
+  readonly best = input.required<number | null>();
 
   protected readonly readouts = computed<readonly Readout[]>(() => {
     const best = this.best();
+    const score = this.score();
     return [
-      { label: "Score", value: formatPoints(this.score()) },
+      { label: "Score", value: formatPoints(score) },
       { label: "Wave", value: String(this.wave()) },
-      ...(best === null ? [] : [{ label: "Best", value: formatPoints(best) }]),
+      ...(best === null
+        ? []
+        : [{ label: "Best", value: formatPoints(Math.max(best, score)) }]),
     ];
   });
 }

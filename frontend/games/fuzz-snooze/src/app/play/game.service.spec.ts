@@ -1,11 +1,13 @@
 import { TestBed } from "@angular/core/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import type { Speed } from "../../rules/speed";
 import { STEP_MS } from "../../rules/stepper";
 import { STILL, type Steer } from "../../rules/you/steer";
 import { playToLanding } from "../../testing/start_play";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { SettingsService } from "../settings/settings.service";
+import { RecordsService, type SpeedRecords } from "../stats/records.service";
 import { GameService } from "./game.service";
 
 /** The steering of a player who asks for something, which starts a game. */
@@ -314,6 +316,56 @@ describe("GameService", () => {
         steps: stepsOf(game),
         kept: TestBed.inject(SettingsService).settings().speed,
       }).toEqual({ started: false, steps: 1, kept: "normal" });
+    });
+  });
+
+  describe("the records", () => {
+    /** Returns the records kept at a speed. */
+    function recordsAt(speed: Speed): SpeedRecords {
+      return TestBed.inject(RecordsService).records()[speed];
+    }
+
+    it("take a game's score at the speed it was played at", () => {
+      TestBed.inject(SettingsService).update({ speed: "slow" });
+      const game = playingGame();
+      TestBed.inject(SettingsService).update({ speed: "normal" });
+
+      playToLanding(game, SPARKING);
+
+      const { score } = game.frame().field;
+      expect(score).toBeGreaterThan(0);
+      expect({ slow: recordsAt("slow"), normal: recordsAt("normal") }).toEqual({
+        slow: { best: score, played: 1 },
+        normal: { best: 0, played: 0 },
+      });
+    });
+
+    it("take it once, however long the board shows the end", () => {
+      const game = playingGame();
+      playToLanding(game);
+
+      tickFor(game, STEP_MS);
+
+      expect(recordsAt("normal").played).toBe(1);
+    });
+
+    it("take nothing of a game that was tuned", () => {
+      const game = playingGame();
+      game.markTuned();
+
+      playToLanding(game);
+
+      expect(recordsAt("normal").played).toBe(0);
+    });
+
+    it("give the best at the speed the game is played at, or none", async () => {
+      TestBed.inject(RecordsService).recordEnd("slow", 1240);
+      const game = drawnGame();
+      const atNormal = game.best();
+
+      await game.changeSpeed("slow");
+
+      expect([atNormal, game.best()]).toEqual([null, 1240]);
     });
   });
 });
