@@ -470,4 +470,72 @@ describe("GameService", () => {
       expect(game.lastEnd()).toMatchObject({ newBest: false });
     });
   });
+
+  describe("the shell's sounds", () => {
+    it("are a start as the player's first move starts the game", () => {
+      const game = drawnGame();
+      tickFor(game, STEP_MS);
+      const whileWaiting = game.takeSounds();
+
+      tickFor(game, STEP_MS, PRESSING);
+
+      expect({ whileWaiting, started: game.takeSounds() }).toEqual({
+        whileWaiting: [],
+        started: ["start"],
+      });
+    });
+
+    it("are a pause, then a resume", () => {
+      const game = playingGame();
+      game.takeSounds();
+
+      game.pause();
+      game.resume();
+
+      expect(game.takeSounds()).toEqual(["pause", "resume"]);
+    });
+
+    it("are a new best's a while after the end", () => {
+      const game = playingGame();
+      playToLanding(game, SPARKING);
+      game.takeSounds();
+      tickFor(game, PINNED_FEEL.endBestMs - 1);
+      const before = game.takeSounds();
+
+      tickFor(game, 1);
+
+      expect({ before, after: game.takeSounds() }).toEqual({
+        before: [],
+        after: ["best"],
+      });
+    });
+
+    it("are none of a new best's once another game begins", async () => {
+      const game = playingGame();
+      playToLanding(game, SPARKING);
+      await game.newGame();
+      game.takeSounds();
+
+      tickFor(game, PINNED_FEEL.endBestMs);
+
+      expect(game.takeSounds()).toEqual([]);
+    });
+
+    it("are nothing of an end that beat no best", () => {
+      const game = playingGame();
+      playToLanding(game);
+      game.takeSounds();
+
+      tickFor(game, PINNED_FEEL.endBestMs);
+
+      expect(game.takeSounds()).toEqual([]);
+    });
+
+    it("are each taken once", () => {
+      const game = playingGame();
+      game.takeSounds();
+
+      expect(game.takeSounds()).toEqual([]);
+    });
+  });
 });

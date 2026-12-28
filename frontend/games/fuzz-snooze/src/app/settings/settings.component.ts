@@ -8,7 +8,7 @@ import type { Speed } from "../../rules/speed";
 import type { DragSpeed, TouchWay } from "../../view/input/touch";
 import { GameService } from "../play/game.service";
 import { DRAG_SPEED_CHOICES, SPEED_CHOICES, TOUCH_CHOICES } from "./choices";
-import { SettingsService } from "./settings.service";
+import { type Settings, SettingsService } from "./settings.service";
 
 /**
  * Shows the settings in a drawer: the sound, the speed, how you slide and
@@ -51,31 +51,38 @@ export class SettingsComponent {
 
   /** Turns the sound on or off, as its checkbox says. */
   protected setSound(sound: boolean): void {
-    this.store.update({ sound });
+    this.change({ sound });
   }
 
   /** Starts a game at another speed, asking first if one is under way. */
   protected chooseSpeed(speed: Speed): void {
+    this.game.cue("button");
     if (speed !== this.settings().speed) void this.game.changeSpeed(speed);
   }
 
   /** Sets the way to slide by touch. */
   protected chooseWay(way: TouchWay): void {
-    this.store.update({ way });
+    this.change({ way });
   }
 
   /** Has sparks fly on their own or not, as its checkbox says. */
   protected setAlwaysSpark(alwaysSpark: boolean): void {
-    this.store.update({ alwaysSpark });
+    this.change({ alwaysSpark });
   }
 
   /** Sets how far a drag slides you. */
   protected chooseDragSpeed(dragSpeed: DragSpeed): void {
-    this.store.update({ dragSpeed });
+    this.change({ dragSpeed });
   }
 
   /** Turns Less motion on or off, as its setting says. */
   protected setLessMotion(lessMotion: boolean): void {
-    this.store.update({ lessMotion });
+    this.change({ lessMotion });
+  }
+
+  /** Changes some of the settings, with a button's sound. */
+  private change(change: Partial<Settings>): void {
+    this.store.update(change);
+    this.game.cue("button");
   }
 }

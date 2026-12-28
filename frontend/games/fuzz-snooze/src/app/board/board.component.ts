@@ -28,9 +28,6 @@ import { SettingsService } from "../settings/settings.service";
 import { type BoardCard, BoardCardComponent } from "./board_card.component";
 import { showAlike, shownField } from "./shown_field";
 
-/** The shell's own sounds, of which none is asked for yet. */
-const NO_SOUNDS: readonly never[] = [];
-
 /**
  * Shows the board: the canvas the scene draws the game on, which hears the
  * keys and the fingers while the board has the focus, a drawing of the empty
@@ -46,8 +43,8 @@ const NO_SOUNDS: readonly never[] = [];
  * and described by its keys, so a screen reader hands it the arrow keys
  * rather than reading with them; the canvas in it is hidden.
  *
- * Stand-in: the scene is handed the pinned feel, no sound of the shell's, and
- * nowhere to put its pictures, and hears no key and no finger yet.
+ * Stand-in: the scene is handed the pinned feel, and nowhere to put its
+ * pictures.
  */
 @Component({
   selector: "app-board",
@@ -158,7 +155,7 @@ export class BoardComponent {
     feel: () => PINNED_FEEL,
     motion: () => !this.settings.lessMotion(),
     sound: () => this.settings.settings().sound,
-    shellSounds: () => NO_SOUNDS,
+    shellSounds: () => this.game.takeSounds(),
     touch: () => this.settings.settings(),
     held: this.held,
     command: (command) => {
@@ -206,6 +203,7 @@ export class BoardComponent {
    * down behind the card counts for nothing.
    */
   protected play(): void {
+    this.game.cue("button");
     this.playPressed.set(true);
     this.held.letGo();
     this.host.nativeElement.focus();
@@ -219,6 +217,7 @@ export class BoardComponent {
 
   /** Starts a new game, from Paused's card, asking first. */
   protected newGame(): void {
+    this.game.cue("button");
     void this.game.newGame();
   }
 }

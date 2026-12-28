@@ -221,6 +221,26 @@ describe("BoardComponent", () => {
     });
   });
 
+  it("sounds as a button does at Play", async () => {
+    await renderBoard();
+
+    await userEvent.click(screen.getByRole("button", { name: "Play" }));
+
+    expect(TestBed.inject(GameService).takeSounds()).toEqual(["button"]);
+  });
+
+  it.each([
+    ["the game going on", "Resume", "resume"],
+    ["a button", "New game", "button"],
+  ])("sounds as %s does at %s on Paused's card", async (_what, name, sound) => {
+    const { game } = await renderPaused();
+    game.takeSounds();
+
+    await userEvent.click(screen.getByRole("button", { name }));
+
+    expect(game.takeSounds()).toEqual([sound]);
+  });
+
   it("shows the canvas's card when the board couldn't be drawn, as the app's error handler is told why", async () => {
     const errors = collectErrors();
     const { fake, detectChanges } = await renderBoard({ readyAtOnce: false });
@@ -283,6 +303,16 @@ describe("BoardComponent", () => {
         width: `${width}px`,
         height: `${height}px`,
       });
+    });
+
+    it("hands the scene the sounds the game asks for", async () => {
+      const { run } = await runBoardScene();
+      const game = TestBed.inject(GameService);
+      game.cue("button");
+
+      run.advance(16);
+
+      expect(game.takeSounds()).toEqual([]);
     });
 
     it("hands the scene the page's colors", async () => {

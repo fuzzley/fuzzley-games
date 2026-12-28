@@ -30,9 +30,6 @@ const SPARK_EVERY_S = 0.55;
 /** How many passes of the static each sleeper of a jolted group is from the first, which wakes as you jolt. */
 const PASSES: readonly number[] = [0, 1, 1, 2, 2, 3, 4];
 
-/** How long after a game's end its new best is heard, in seconds, over the last of its lullaby. */
-const BEST_AFTER_S = 1.5;
-
 /** Returns how long a time of the rules lasts in play, in whole steps, in seconds. */
 function played(ms: number): number {
   return (stepsIn(ms) * STEP_MS) / 1000;
@@ -118,7 +115,7 @@ export const SCENES: readonly LabScene<SoundName>[] = [
     [
       { at: 0.1, happens: "low" },
       { at: 2, happens: "over" },
-      { at: 2 + BEST_AFTER_S, asked: "best" },
+      { at: 2 + PINNED_FEEL.endBestMs / 1000, asked: "best" },
     ],
   ),
 ];

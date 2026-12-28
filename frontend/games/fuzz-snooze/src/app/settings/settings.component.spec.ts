@@ -203,6 +203,22 @@ describe("SettingsComponent", () => {
     });
   });
 
+  it.each([
+    [
+      "a checkbox",
+      () => screen.getByRole("checkbox", { name: "Always spark" }),
+    ],
+    ["another choice", () => screen.getByRole("radio", { name: "Tap" })],
+    ["another speed", () => choiceOf("Speed", /^Slow/)],
+    ["the speed in use", () => choiceOf("Speed", /^Normal/)],
+  ])("sounds as a button does at a press on %s", async (_what, control) => {
+    const { user } = await renderSettings();
+
+    await user.click(control());
+
+    expect(TestBed.inject(GameService).takeSounds()).toEqual(["button"]);
+  });
+
   it("offers the palettes", async () => {
     await renderSettings();
 

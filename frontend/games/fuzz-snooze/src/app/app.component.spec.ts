@@ -161,6 +161,18 @@ describe("AppComponent", () => {
         focused: screen.getByRole("application"),
       });
     });
+
+    it("sounds as a button does at Try again", async () => {
+      const user = userEvent.setup();
+      const game = await renderEnded();
+      game.takeSounds();
+
+      await user.click(
+        await screen.findByRole("button", { name: "Try again" }),
+      );
+
+      expect(game.takeSounds()).toEqual(["button"]);
+    });
   });
 
   it("names the game", async () => {

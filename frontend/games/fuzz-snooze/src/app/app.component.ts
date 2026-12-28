@@ -56,4 +56,10 @@ export class AppComponent {
     followLessMotion(this.store.lessMotion);
     refocusWhenUncovered(this.board, this.game.runs);
   }
+
+  /** Starts another game, as the ended one's card asks, its button's sound played. */
+  protected tryAgain(): void {
+    this.game.cue("button");
+    void this.game.newGame();
+  }
 }

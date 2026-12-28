@@ -81,6 +81,7 @@ describe("PINNED_FEEL", () => {
       flockNamedMs: 2600,
       ladderHoldsMs: 1500,
       endCardMs: 1200,
+      endBestMs: 1500,
     });
   });
 });

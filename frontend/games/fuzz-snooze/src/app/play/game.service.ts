@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
+import { Countdown } from "@fz/core/clock";
 import { itemAt } from "@fz/core/records";
 import { hasEnded } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
@@ -22,10 +23,14 @@ import { PINNED_TUNING } from "../../rules/tuning";
 import type { Steer } from "../../rules/you/steer";
 import type { FieldFrame } from "../../view/board/frame";
 import { PINNED_FEEL } from "../../view/feel";
+import type { SoundName } from "../../view/sounds/sounds";
 import { SnoozePlay } from "../../view/snooze_play";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { SettingsService } from "../settings/settings.service";
 import { RecordsService } from "../stats/records.service";
+
+/** No sounds, which {@link GameService.takeSounds} hands back where none were asked for, rather than a new list each frame. */
+const NO_SOUNDS: readonly SoundName[] = [];
 
 /** The marks of a game the player started, on the numbers it was designed with. */
 const UNMARKED: RunMarks = { tuned: false, reported: false };
@@ -65,6 +70,10 @@ export class GameService extends RunLifecycle {
   private readonly play = signal(this.newPlay());
   private readonly run = signal(createRun(UNMARKED));
 
+  /** The shell's own sounds asked for since the scene last took them, in order. */
+  private readonly cued: SoundName[] = [];
+  /** The wait from the end of a game that set a new best to its sound. */
+  private readonly bestWait = new Countdown();
   /** The events a screen reader is still to be told of, in order: a frame's, and before the game starts those of every frame so far. */
   private readonly untold: Readonly<FieldEvent>[] = [];
   /** Takes in an event as a frame plays, one function for every frame. */
@@ -127,12 +136,23 @@ export class GameService extends RunLifecycle {
     this.run.set(catchUp(run, field));
     this.countEndWait(deltaMs);
     if (this.ended() && !hasEnded(run.stage)) this.end();
+    if (run.stage === "ready" && this.outcome() !== "ready") this.cue("start");
     if (this.outcome() !== "ready") this.tell();
   }
 
   /** Returns the field to draw, as it now stands: one object for the whole of a game. */
   frame(): FieldFrame {
     return this.play().frame();
+  }
+
+  /** Asks for one of the shell's own sounds, which the scene plays with its next frame. */
+  cue(sound: SoundName): void {
+    this.cued.push(sound);
+  }
+
+  /** Returns the shell's own sounds asked for since the last call, in order. */
+  takeSounds(): readonly SoundName[] {
+    return this.cued.length === 0 ? NO_SOUNDS : this.cued.splice(0);
   }
 
   /**
@@ -146,6 +166,7 @@ export class GameService extends RunLifecycle {
     const paused = pause(playing);
     if (paused === playing) return;
     this.run.set(paused);
+    this.cue("pause");
     this.announcer.say(describePause(this.play().field));
   }
 
@@ -161,6 +182,7 @@ export class GameService extends RunLifecycle {
     if (resumed === paused) return;
     this.held.letGo();
     this.run.set(resumed);
+    this.cue("resume");
   }
 
   /**
@@ -191,6 +213,7 @@ export class GameService extends RunLifecycle {
     this.play.set(this.newPlay());
     this.untold.length = 0;
     this.resultOpenState.set(false);
+    this.bestWait.stop();
     this.run.set(createRun(UNMARKED));
     this.began();
   }
@@ -210,13 +233,15 @@ export class GameService extends RunLifecycle {
       countsForRecords(this.run()) && this.records.recordEnd(speed, score);
     this.lastEndState.set({ wave, score, newBest });
     this.play().startCardWait();
+    if (newBest) this.bestWait.start();
   }
 
-  /** Counts a frame's time toward what waits on a game's end: its card. */
+  /** Counts a frame's time toward what waits on a game's end: its card, and a new best's sound. */
   private countEndWait(deltaMs: number): void {
     if (this.play().countCardWait(deltaMs, PINNED_FEEL.endCardMs)) {
       this.resultOpenState.set(true);
     }
+    if (this.bestWait.count(deltaMs, PINNED_FEEL.endBestMs)) this.cue("best");
   }
 
   /** Has a screen reader told of all it is still to be told of, at once. */

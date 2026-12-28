@@ -27,11 +27,7 @@
 <fz-announcer />
 
 @if (game.lastEnd(); as end) {
-  <app-result
-    [open]="game.resultOpen()"
-    [end]="end"
-    (tryAgain)="game.newGame()"
-  />
+  <app-result [open]="game.resultOpen()" [end]="end" (tryAgain)="tryAgain()" />
 }
 <app-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <fz-confirm-dialog />

@@ -170,6 +170,8 @@ export interface Feel {
   readonly ladderHoldsMs: number;
   /** How long after the end its card waits to open. */
   readonly endCardMs: number;
+  /** How long after the end a new best is heard, over the last of the end's lullaby. */
+  readonly endBestMs: number;
 }
 
 /** The numbers the design settled on. */
@@ -250,6 +252,7 @@ export const PINNED_FEEL: Feel = {
   flockNamedMs: 2600,
   ladderHoldsMs: 1500,
   endCardMs: 1200,
+  endBestMs: 1500,
 };
 
 /**
