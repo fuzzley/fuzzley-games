@@ -1,3 +1,13 @@
 // The toolkit every component stylesheet imports, as `@use "../styles" as *;`:
-// `@fz/game-ui/toolkit`, mixins alone, no CSS.
+// `@fz/game-ui/toolkit` and what several of the game's own parts share, mixins
+// alone, no CSS.
 @forward "@fz/game-ui/toolkit";
+
+/// Styles a card that stands beside the sky, the readouts' and the keys'
+/// alike, one on either side of it.
+@mixin side-card {
+  padding: var(--fz-space-5) var(--fz-space-6);
+  border: 1px solid var(--fz-edge-2);
+  border-radius: var(--fz-radius-xl);
+  background: var(--fz-panel);
+}

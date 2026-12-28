@@ -1,3 +1,5 @@
+@use "../styles" as *;
+
 // The figures fill the room they are given, a size container, and lay out by
 // its shape: a row over the sky, each name over its value, or beside it where
 // the row is low; and a card down a column beside the sky, each name over its
@@ -63,11 +65,9 @@ dd {
 
 @container readouts (height >= #{$column}) {
   .readouts {
+    @include side-card;
+
     flex-direction: column;
-    padding: var(--fz-space-5) var(--fz-space-6);
-    border: 1px solid var(--fz-edge-2);
-    border-radius: var(--fz-radius-xl);
-    background: var(--fz-panel);
   }
 
   dt {

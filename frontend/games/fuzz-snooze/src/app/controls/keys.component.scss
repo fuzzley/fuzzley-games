@@ -6,14 +6,12 @@
 
 // Each key's row in two columns, the keys' as wide as the widest of them.
 dl {
+  @include side-card;
+
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: var(--fz-space-3) var(--fz-space-4);
   margin: 0;
-  padding: var(--fz-space-5) var(--fz-space-6);
-  border: 1px solid var(--fz-edge-2);
-  border-radius: var(--fz-radius-xl);
-  background: var(--fz-panel);
 }
 
 .hint {
