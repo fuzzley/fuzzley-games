@@ -1,5 +1,12 @@
 # Fuzz Snooze: a design
 
+The game is built, and has been live on the site since 2026-12-27. It was marked
+"In development" until 12-28. It was built by
+[`implementation-plan.md`](implementation-plan.md). Where the two disagree, the
+plan is the newer, and its §2 says why at each point. Its "As built", at its
+top, says where the build departed from the plan. This design was written before
+the build, so below it speaks of the game as not yet built.
+
 A fixed shooter for Fuzzley Games in which nothing is shot. A flock of sleeping
 fuzzballs sinks toward your rug. You slide along the rug and send up sparks of
 static, and each spark wakes the first sleepyhead it meets, which floats off

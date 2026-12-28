@@ -18,7 +18,7 @@ build it:
   (§11).
 
 **Built** on 2026-12-27, and live on the site since that evening, marked "In
-development" until you say otherwise. [As built](#as-built-2026-12-27), below,
+development" until 12-28. [As built](#as-built-2026-12-27), below,
 says what each gate landed, where the build left this file, the budgets as
 measured, what it cost, and what is left for you.
 
@@ -53,7 +53,8 @@ relative to `frontend/games/fuzz-snooze/`.
 ## As built (2026-12-27)
 
 Built in the three phases of §5, by the `multi-agent-build` skill. The game has
-been live since G1, marked "In development". Every commit was reviewed as
+been live since G1. It was marked "In development" until 2026-12-28, when you
+took the mark off. Every commit was reviewed as
 `commit-review-process` says, and its message gives each finding, taken or left,
 with why. A message that names no review had no findings.
 
@@ -137,9 +138,9 @@ to 41%.
 1. **Listen to the 29 sounds.** Nobody has heard them. They were only measured.
 2. **Say which way to slide feels right on a phone:** Drag, Tap or Buttons. A
    new player gets Drag.
-3. **Say when "In development" comes off,** and when this folder moves to
-   `docs/archive/`. Search the name in a trademark register before the mark comes
-   off (§10).
+3. **Search the name in a trademark register.** The mark came off with no search
+   recorded, so it is still yours to make (§10). Say when this folder moves to
+   `docs/archive/`.
 4. **Say whether a game is too long,** above all on a phone, and whether Bookends,
    waves 18 and 30, is too hard. The design left the length to be decided after
    playing. Both are numbers, or rows of a flock.
