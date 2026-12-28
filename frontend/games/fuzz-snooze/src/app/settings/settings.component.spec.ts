@@ -20,6 +20,8 @@ import {
   FuzzSnoozeBugReports,
   provideFuzzSnoozeBugReports,
 } from "../bug_report/fuzz_snooze_bug_reports";
+import { layOut } from "../../rules/field/field";
+import { PINNED_TUNING } from "../../rules/tuning";
 import { startPlay } from "../../testing/start_play";
 import { DebugMenuComponent } from "../debug/debug_menu.component";
 import { LOAD_DEBUG_MENU } from "../debug/load_debug_menu";
@@ -158,6 +160,20 @@ describe("SettingsComponent", () => {
         asked: TestBed.inject(ConfirmService).prompt().title,
         runs: game.runs(),
       }).toEqual({ asked: "", runs: 0 });
+    });
+
+    it("starts a game at the speed checked where the one on the board was taken up at another, asking first", async () => {
+      const { user } = await renderSettings();
+      TestBed.inject(GameService).takeUp({
+        marks: { tuned: false, reported: false },
+        field: layOut(1, "slow", PINNED_TUNING),
+      });
+
+      await user.click(choiceOf("Speed", /^Normal/));
+
+      expect(TestBed.inject(ConfirmService).prompt().title).toBe(
+        "Start a new Normal game?",
+      );
     });
   });
 

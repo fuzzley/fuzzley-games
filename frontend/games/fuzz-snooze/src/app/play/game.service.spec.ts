@@ -2,6 +2,8 @@ import { TestBed } from "@angular/core/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import type { RunCommand } from "@fz/game-ui/run_lifecycle";
 import { ConfirmService } from "@fz/ui/confirm";
+import { type Field, layOut } from "../../rules/field/field";
+import type { KeptGame } from "../../rules/run/saved_game";
 import { type Speed, tuningAt } from "../../rules/speed";
 import { STEP_MS } from "../../rules/stepper";
 import { PINNED_TUNING } from "../../rules/tuning";
@@ -46,6 +48,14 @@ function playingGame(): GameService {
   const game = drawnGame();
   tickFor(game, STEP_MS, PRESSING);
   return game;
+}
+
+/** Returns a game at a speed as it is read back from where it was kept, its field a new one's with some of it changed. */
+function kept(speed: Speed, change: Partial<Field> = {}): KeptGame {
+  return {
+    marks: { tuned: false, reported: false },
+    field: { ...layOut(1, speed, PINNED_TUNING), ...change },
+  };
 }
 
 /** Returns the steps the game on the board has taken. */
@@ -322,6 +332,30 @@ describe("GameService", () => {
       });
     });
 
+    it("goes by the speed of the game on the board, not the settings', where they differ", async () => {
+      const game = drawnGame();
+      game.takeUp(kept("slow"));
+
+      const started = await game.changeSpeed("slow");
+
+      expect({
+        started,
+        asked: TestBed.inject(ConfirmService).isOpen(),
+        kept: TestBed.inject(SettingsService).settings().speed,
+      }).toEqual({ started: false, asked: false, kept: "slow" });
+    });
+
+    it("asks before it loses a game taken up at another speed than the settings', though they have the one chosen", () => {
+      const game = drawnGame();
+      game.takeUp(kept("slow"));
+
+      void game.changeSpeed("normal");
+
+      expect(TestBed.inject(ConfirmService).prompt()).toMatchObject({
+        title: "Start a new Normal game?",
+      });
+    });
+
     it("keeps the game and the speed when the player would rather", async () => {
       const game = playingGame();
       vi.spyOn(TestBed.inject(ConfirmService), "ask").mockResolvedValue(false);
@@ -333,6 +367,59 @@ describe("GameService", () => {
         steps: stepsOf(game),
         kept: TestBed.inject(SettingsService).settings().speed,
       }).toEqual({ started: false, steps: 1, kept: "normal" });
+    });
+  });
+
+  describe("taking up a game that was kept", () => {
+    it("puts it on the board, paused, and says so", () => {
+      const game = drawnGame();
+
+      game.takeUp(kept("slow", { steps: 90, wave: 4, score: 1240 }));
+
+      const { steps, speed } = game.frame().field;
+      expect({
+        outcome: game.outcome(),
+        steps,
+        speed,
+        runs: game.runs(),
+        announced: announced(),
+      }).toEqual({
+        outcome: "paused",
+        steps: 90,
+        speed: "slow",
+        runs: 1,
+        announced: "Paused on wave 4. Score 1,240. Press Enter to resume.",
+      });
+    });
+
+    it("puts one that was over there as over, under its card at once", () => {
+      const game = drawnGame();
+
+      game.takeUp(kept("normal", { over: true, wave: 12, score: 16_200 }));
+
+      expect({
+        outcome: game.outcome(),
+        card: game.resultOpen(),
+        end: game.lastEnd(),
+      }).toEqual({
+        outcome: "over",
+        card: true,
+        end: { wave: 12, score: 16_200, newBest: false },
+      });
+    });
+
+    it("asks before a report's takes the place of the game under way", async () => {
+      const game = playingGame();
+      const loading = game.load(kept("slow"));
+      const asked = TestBed.inject(ConfirmService).prompt().title;
+
+      TestBed.inject(ConfirmService).cancel();
+
+      expect({
+        asked,
+        loaded: await loading,
+        speed: game.frame().field.speed,
+      }).toEqual({ asked: "Load this game?", loaded: false, speed: "normal" });
     });
   });
 

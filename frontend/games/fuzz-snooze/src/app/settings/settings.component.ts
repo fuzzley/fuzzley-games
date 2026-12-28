@@ -23,8 +23,8 @@ import { type Settings, SettingsService } from "./settings.service";
  * Shows the settings in a drawer: the sound, the speed, how you slide and
  * spark, Less motion and the palette, each kept for the next visit.
  *
- * Another speed starts a new game, once the player agrees to lose one under
- * way. The rest are taken at once.
+ * A speed other than the game's starts a new game, once the player agrees to
+ * lose one under way. The rest are taken at once.
  *
  * Where `DEBUG_MENU` offers it, the debug menu (`<app-debug-menu>`) stands
  * below them, loaded once the drawer is first drawn (`onDemandDebugMenu()`),
@@ -83,10 +83,10 @@ export class SettingsComponent {
     this.change({ sound });
   }
 
-  /** Starts a game at another speed, asking first if one is under way. */
+  /** Sets the speed, starting a game at it where the one in play goes at another, asking first if it is under way. */
   protected chooseSpeed(speed: Speed): void {
     this.game.cue("button");
-    if (speed !== this.settings().speed) void this.game.changeSpeed(speed);
+    void this.game.changeSpeed(speed);
   }
 
   /** Sets the way to slide by touch. */

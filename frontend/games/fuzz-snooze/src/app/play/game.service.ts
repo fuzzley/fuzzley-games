@@ -3,11 +3,16 @@ import { Countdown } from "@fz/core/clock";
 import { itemAt } from "@fz/core/records";
 import { hasEnded } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
+import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import type { FieldEvent } from "../../rules/field/events";
 import { type FieldView, layOut } from "../../rules/field/field";
 import { describeEvents, describePause } from "../../rules/run/describe";
+import {
+  type ReportedGame,
+  reportedGameOf,
+} from "../../rules/run/reported_game";
 import {
   type Run,
   catchUp,
@@ -17,7 +22,9 @@ import {
   markTuned,
   pause,
   resume,
+  takeUpRun,
 } from "../../rules/run/run";
+import type { KeptGame } from "../../rules/run/saved_game";
 import { SPEED_INFO, type Speed, tuningAt } from "../../rules/speed";
 import type { Steer } from "../../rules/you/steer";
 import type { FieldFrame } from "../../view/board/frame";
@@ -50,11 +57,12 @@ export interface GameEnd {
  * first wave is told of as the player's first move starts the game, not
  * behind the card it starts from.
  *
- * Each game is played from its start to its end at the speed the settings had
- * as it began, on the numbers in use at each frame, as the debug menu tunes
- * them. Its score goes into that speed's records as it ends, unless any of it
- * was played on tuned numbers or a bug report brought it. Its card opens once
- * the end has had time to be seen.
+ * Each game is played from its start to its end at one speed, the settings' as
+ * it began, or its own where it is taken up from before, on the numbers in use
+ * at each frame, as the debug menu tunes them. Its score goes into that
+ * speed's records as it ends, unless any of it was played on tuned numbers or
+ * a bug report brought it. Its card opens once the end has had time to be
+ * seen.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
@@ -196,30 +204,72 @@ export class GameService extends RunLifecycle {
    */
   async newGame(): Promise<boolean> {
     if (!(await this.mayLoseRun())) return false;
-    this.begin();
+    this.begin(this.newPlay(), this.newRun());
     return true;
   }
 
   /**
-   * Starts a new game at another speed, which the settings keep, asking first
-   * if one is under way, and resolves to whether it did.
+   * Has the settings keep a speed, and starts a new game at it where the game
+   * on the board is played at another, asking first if that one is under way;
+   * resolves to whether it did.
+   *
+   * It goes by the game's own speed, not the settings', since a game taken up
+   * may have been kept at another.
    */
   async changeSpeed(speed: Speed): Promise<boolean> {
+    if (speed === this.play().field.speed) {
+      this.settings.update({ speed });
+      return false;
+    }
     const question = speedQuestion(SPEED_INFO[speed].name);
     if (!(await this.mayLoseRun(question))) return false;
     this.settings.update({ speed });
-    this.begin();
+    this.begin(this.newPlay(), this.newRun());
     return true;
   }
 
-  /** Puts a new game on the board, at the speed set, waiting for the first key or touch. */
-  private begin(): void {
+  /**
+   * Takes up a game that was kept: paused, and says so, or, where it was
+   * over, under its card at once, as nothing of its end is left to see.
+   *
+   * The field is moved on in place, so a caller hands over one it no longer
+   * keeps.
+   */
+  takeUp({ marks, field }: KeptGame): void {
+    const run = takeUpRun(marks, field);
+    this.begin(new SnoozePlay(field), run);
+    if (hasEnded(run.stage)) {
+      const { wave, score } = field;
+      this.lastEndState.set({ wave, score, newBest: false });
+      this.resultOpenState.set(true);
+    } else {
+      this.announcer.say(describePause(field));
+    }
+  }
+
+  /**
+   * Takes up a game a bug report carried, as {@link takeUp} does, asking
+   * first if one is under way, and resolves to whether it did.
+   */
+  async load(game: KeptGame): Promise<boolean> {
+    if (!(await this.mayLoseRun(LOAD_QUESTION))) return false;
+    this.takeUp(game);
+    return true;
+  }
+
+  /** Returns the game on the board as a bug report carries it, wherever it stands, copied. */
+  reported(): ReportedGame {
+    return reportedGameOf(this.run(), this.play().field);
+  }
+
+  /** Puts a game on the board, nothing of the one before it left: what was held, what was still to be told, its card or its sound. */
+  private begin(play: SnoozePlay, run: Run): void {
     this.held.letGo();
-    this.play.set(this.newPlay());
+    this.play.set(play);
     this.untold.length = 0;
     this.resultOpenState.set(false);
     this.bestWait.stop();
-    this.run.set(this.newRun());
+    this.run.set(run);
     this.began();
   }
 

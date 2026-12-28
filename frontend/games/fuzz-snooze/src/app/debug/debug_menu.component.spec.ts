@@ -118,7 +118,9 @@ describe("DebugMenuComponent", () => {
       await renderMenu();
 
       expect(
-        screen.getByText("Your settings change to the ones in the report."),
+        screen.getByText(
+          "If you load a report, you get its game and its settings. The game keeps no records.",
+        ),
       ).toBeInTheDocument();
     });
   });

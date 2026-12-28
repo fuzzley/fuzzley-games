@@ -9,14 +9,14 @@ import {
 } from "../../view/input/touch";
 
 /** What each way to slide by touch is called. */
-const TOUCH_NAMES: Readonly<Record<TouchWay, string>> = {
+export const TOUCH_NAMES: Readonly<Record<TouchWay, string>> = {
   drag: "Drag",
   buttons: "Buttons",
   tap: "Tap",
 };
 
 /** What each drag speed is called. */
-const DRAG_SPEED_NAMES: Readonly<Record<DragSpeed, string>> = {
+export const DRAG_SPEED_NAMES: Readonly<Record<DragSpeed, string>> = {
   normal: "Normal",
   slow: "Slow",
   fast: "Fast",

@@ -15,7 +15,8 @@ bootstrapApplication(AppComponent, {
   providers: [
     provideBrowserGlobalErrorListeners(),
     { provide: THEME_COLOR_ROLE, useValue: "page" },
-    // The settings drawer offers Report a bug, filed with the settings.
+    // The settings drawer offers Report a bug, filed with the settings and the
+    // game on the board.
     provideFuzzSnoozeBugReports(),
     // The settings drawer offers Clear history, which forgets the records.
     provideFuzzSnoozeHistory(),
