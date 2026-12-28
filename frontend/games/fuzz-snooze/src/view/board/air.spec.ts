@@ -1,12 +1,8 @@
-import { viewport } from "@fz/phaser/testing/pure";
 import { STEP_MS } from "../../rules/stepper";
 import { AS_STEPPED } from "../../testing/built_field";
+import { LAYOUT } from "../testing/layout_and_feel";
 import { addSpark, addYawn } from "./air";
 import { type SpriteDraw, createFrame } from "./frame";
-import { layoutOf } from "./layout";
-
-/** A sky of 20 device pixels a width. */
-const LAYOUT = layoutOf(viewport(440, 284, 1));
 
 /** Returns a yawn as it is drawn so many milliseconds after it set out. */
 function yawnAt(ms: number): Readonly<SpriteDraw> {

@@ -1,5 +1,6 @@
 import { builtField } from "../../testing/built_field";
 import { PINNED_FEEL } from "../feel";
+import { BREATHLESS } from "../testing/layout_and_feel";
 import { momentOf } from "./moment";
 
 describe("momentOf", () => {
@@ -72,7 +73,7 @@ describe("momentOf", () => {
 
     const next = momentOf(
       { field, alpha: 0.5, playMs: 16 },
-      { ...PINNED_FEEL, breath: 0 },
+      BREATHLESS,
       -Infinity,
       first,
     );
@@ -82,7 +83,7 @@ describe("momentOf", () => {
       playMs: 16,
       share: 0.5,
       settled: 0,
-      feel: { ...PINNED_FEEL, breath: 0 },
+      feel: BREATHLESS,
       tuning: field.tuning,
     });
   });

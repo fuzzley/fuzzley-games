@@ -5,10 +5,14 @@ import {
   atlasSize,
   extentOf,
 } from "@fz/phaser/shapes";
-import { FRAMES } from "./frame_names";
 import { atlasFrames, bakedScale } from "./frames";
 import { PICTURE_FRAMES } from "./pictures";
-import { SMALLEST_SCALE, SPEC_PALETTE, SPEC_SCALE } from "./testing/art_frames";
+import {
+  FRAMES,
+  SMALLEST_SCALE,
+  SPEC_PALETTE,
+  SPEC_SCALE,
+} from "./testing/art_frames";
 
 /** The widest and the tallest the atlas may be, in device pixels. */
 const MOST_ATLAS_SIDE = 2048;
@@ -54,6 +58,12 @@ describe("atlasFrames", () => {
         PICTURE_FRAMES.you,
       ].sort(),
     );
+  });
+
+  it("draws no two frames under one name", () => {
+    const names = atlasFrames(SPEC_PALETTE, SPEC_SCALE).map(({ name }) => name);
+
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it("draws something in every frame", () => {

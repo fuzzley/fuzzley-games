@@ -1,8 +1,17 @@
-// The palette and the scales the art's specs draw in, and how far a drawing
-// reaches.
+// What the art's specs share: the palette and the scales they draw in, every
+// frame they hold the art to, and how a drawing is measured.
 
 import { type ArtScale, type DrawCommand, extentOf } from "@fz/phaser/shapes";
 import { type ArtRoles, artPalette } from "../../colors/art_palette";
+import {
+  BODIES,
+  EYES,
+  type EyesFrame,
+  type FrameName,
+  MARKS,
+  TUFTS,
+} from "../frame_names";
+import { FUZZBALLS } from "../fuzzballs";
 
 /** The roles the art's specs draw in, each a color no other role takes, so a spec sees which one a drawing reads. */
 const SPEC_ROLES: ArtRoles = {
@@ -21,6 +30,18 @@ export const SPEC_SCALE: ArtScale = { unit: 100, pixelRatio: 2 };
 /** The smallest scale the art is held at: a width 18 device pixels across, at 1 to a CSS pixel. */
 export const SMALLEST_SCALE: ArtScale = { unit: 18, pixelRatio: 1 };
 
+/** Every frame of the atlas the scene draws with, once each; the pictures the shell shows are further frames of it, named in `pictures.ts`. */
+export const FRAMES: readonly FrameName[] = [
+  ...FUZZBALLS.flatMap((fuzzball) =>
+    BODIES[fuzzball].map(({ frame }) => frame),
+  ),
+  ...EYES.map((eyes): EyesFrame => `eyes-${eyes}`),
+  ...MARKS,
+  ...Object.values(TUFTS),
+  "speck",
+  "rug",
+];
+
 /** Describes how far a drawing reaches from the point it is drawn about, each way. */
 export interface Reach {
   readonly left: number;
@@ -38,6 +59,15 @@ export function reachOf(commands: readonly DrawCommand[]): Reach {
     up: -Math.min(...areas.map(({ y }) => y)),
     down: Math.max(...areas.map(({ y, height }) => y + height)),
   };
+}
+
+/** Returns the widths of a drawing's lines and rings. */
+export function lineWidthsOf(
+  commands: readonly DrawCommand[],
+): readonly number[] {
+  return commands.flatMap((command) =>
+    command.kind === "line" || command.kind === "ring" ? [command.width] : [],
+  );
 }
 
 /** Returns each color a drawing takes, once. */

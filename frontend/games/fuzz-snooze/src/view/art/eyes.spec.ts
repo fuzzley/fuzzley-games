@@ -9,6 +9,7 @@ import {
   SMALLEST_SCALE,
   SPEC_SCALE,
   colorsOf,
+  lineWidthsOf,
   reachOf,
 } from "./testing/art_frames";
 
@@ -25,13 +26,6 @@ function sideOf(
     const { left, right } = reachOf([command]);
     return side === "left" ? left > right : right > left;
   });
-}
-
-/** Returns how wide each of a drawing's lines is. */
-function lineWidthsOf(commands: readonly DrawCommand[]): readonly number[] {
-  return commands.flatMap((command) =>
-    command.kind === "line" ? [command.width] : [],
-  );
 }
 
 describe("eyesFrames", () => {

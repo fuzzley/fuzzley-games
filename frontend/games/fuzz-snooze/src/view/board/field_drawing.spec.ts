@@ -1,17 +1,10 @@
-import { viewport } from "@fz/phaser/testing/pure";
 import { type Field, layOut } from "../../rules/field/field";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { allOf, builtField, eventOf, placeOf } from "../../testing/built_field";
 import { PINNED_FEEL } from "../feel";
+import { BREATHLESS, LAYOUT } from "../testing/layout_and_feel";
 import { FieldDrawing } from "./field_drawing";
 import type { FuzzballDraw } from "./frame";
-import { layoutOf } from "./layout";
-
-/** A sky of 20 device pixels a width. */
-const LAYOUT = layoutOf(viewport(440, 284, 1));
-
-/** A feel in which no one breathes, so what else moves them stands alone. */
-const BREATHLESS = { ...PINNED_FEEL, breath: 0 };
 
 /** Returns the fuzzballs drawn of a field, a share of the way to its next step. */
 function fuzzballsOf(field: Field, alpha: number): readonly FuzzballDraw[] {
@@ -169,22 +162,6 @@ describe("FieldDrawing", () => {
         [1.33, 0.9],
       ]);
     });
-  });
-
-  it("leans a napper away from you as you push it", () => {
-    const field = builtField({ you: { x: 3 }, rug: [{ x: 4, pushed: 30 }] });
-
-    const [napper] = fuzzballsOf(field, 1);
-
-    expect(napper?.turn).toBeGreaterThan(0);
-  });
-
-  it("turns a tumbler as it falls", () => {
-    const field = builtField({ tumblers: [{ x: 4, y: 6, steps: 20 }] });
-
-    const [, tumbler] = fuzzballsOf(field, 1);
-
-    expect(tumbler?.turn).toBeGreaterThan(0);
   });
 
   it("draws every yawn and every spark in the air", () => {

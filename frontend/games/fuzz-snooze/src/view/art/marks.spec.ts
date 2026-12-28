@@ -7,6 +7,7 @@ import {
   SPEC_PALETTE,
   SPEC_SCALE,
   colorsOf,
+  lineWidthsOf,
   reachOf,
 } from "./testing/art_frames";
 
@@ -18,13 +19,6 @@ function aboutMiddle(mark: Mark): readonly DrawCommand[] {
   const { width, height, commands } = frameNamed(FRAMES_DRAWN, mark);
   return commands.map((command) =>
     shifted(command, { x: -width / 2, y: -height / 2 }),
-  );
-}
-
-/** Returns the widths of a drawing's lines and rings. */
-function lineWidthsOf(commands: readonly DrawCommand[]): readonly number[] {
-  return commands.flatMap((command) =>
-    command.kind === "line" || command.kind === "ring" ? [command.width] : [],
   );
 }
 

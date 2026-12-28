@@ -3,10 +3,15 @@ import { frameNamed } from "@fz/phaser/testing/pure";
 import { SLEEPER_KINDS } from "../../rules/flocks/kinds";
 import { bodyDrawing } from "./bodies";
 import { eyesDrawing } from "./eyes";
-import { type Eyes, FACES, FRAMES } from "./frame_names";
+import { type Eyes, FACES } from "./frame_names";
 import type { Fuzzball } from "./fuzzballs";
 import { PICTURE_FRAMES, pictureFrames } from "./pictures";
-import { SPEC_PALETTE, SPEC_SCALE, reachOf } from "./testing/art_frames";
+import {
+  FRAMES,
+  SPEC_PALETTE,
+  SPEC_SCALE,
+  reachOf,
+} from "./testing/art_frames";
 
 /** The pictures as the specs draw them. */
 const PICTURES = pictureFrames(SPEC_PALETTE, SPEC_SCALE);

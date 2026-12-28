@@ -4,7 +4,6 @@
 // the rest goes by the field's own steps.
 
 import { itemAt } from "@fz/core/records";
-import { viewport } from "@fz/phaser/testing/pure";
 import type { FieldEventLog } from "../../rules/field/events";
 import {
   type FieldParts,
@@ -13,16 +12,9 @@ import {
   eventOf,
   placeOf,
 } from "../../testing/built_field";
-import { type Feel, PINNED_FEEL } from "../feel";
+import { BREATHLESS, LAYOUT } from "../testing/layout_and_feel";
 import { FieldDrawing } from "./field_drawing";
 import type { Frame, FuzzballDraw } from "./frame";
-import { layoutOf } from "./layout";
-
-/** A sky of 20 device pixels a width. */
-const LAYOUT = layoutOf(viewport(440, 284, 1));
-
-/** A feel in which no one breathes, so a pose is told by what happens alone. */
-const BREATHLESS: Feel = { ...PINNED_FEEL, breath: 0 };
 
 /** What happened, and when, in milliseconds from the first moment. */
 type Happening = readonly [atMs: number, add: (events: FieldEventLog) => void];

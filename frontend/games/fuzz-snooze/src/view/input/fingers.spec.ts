@@ -1,32 +1,19 @@
 import { viewport } from "@fz/phaser/testing/pure";
 import { type FieldView, layOut } from "../../rules/field/field";
 import { PINNED_TUNING } from "../../rules/tuning";
-import { acrossOf, layoutOf } from "../board/layout";
+import { layoutOf } from "../board/layout";
 import { Fingers, type PointerView } from "./fingers";
 import { HeldWays } from "./held_ways";
 import { SlidePlace } from "./slide_place";
+import { SKY, finger } from "./testing/presses";
 import { DEFAULT_TOUCH, type TouchSettings } from "./touch";
 
-/** A sky of 20 device pixels a width. */
-const SKY = layoutOf(viewport(300, 284, 1));
-
-/** The same sky on a canvas of twice the pixels, a width of it 40. */
+/** {@link SKY} on a canvas of twice the pixels, a width of it 40. */
 const FINER_SKY = layoutOf(viewport(300, 284, 2));
 
 const DRAG: TouchSettings = { ...DEFAULT_TOUCH, way: "drag" };
 const TAP: TouchSettings = { ...DEFAULT_TOUCH, way: "tap" };
 const BUTTONS: TouchSettings = { ...DEFAULT_TOUCH, way: "buttons" };
-
-/** Returns a finger where a layout draws a place on the sky, in widths. */
-function finger(id: number, skyX: number, sky = SKY): PointerView {
-  return {
-    id,
-    x: acrossOf(sky, skyX),
-    wasTouch: true,
-    button: 0,
-    wasCanceled: false,
-  };
-}
 
 /** Returns the mouse where the layout draws a place on the sky, a button of it just pressed or let go. */
 function mouse(skyX: number, button = 0): PointerView {

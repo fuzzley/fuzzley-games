@@ -1,6 +1,6 @@
 import { PINNED_TUNING } from "../../rules/tuning";
 import { AS_STEPPED } from "../../testing/built_field";
-import { PINNED_FEEL } from "../feel";
+import { BREATHLESS } from "../testing/layout_and_feel";
 import type { Moment } from "./moment";
 import { type Pose, createPose } from "./pose";
 import { poseNapper } from "./rug_life";
@@ -16,7 +16,7 @@ function posed(
   const pose = createPose();
   poseNapper(pose, { id, kind: "light", x: 4, pushed }, yourX, {
     ...AS_STEPPED,
-    feel: { ...PINNED_FEEL, breath: 0 },
+    feel: BREATHLESS,
     ...moment,
   });
   return pose;

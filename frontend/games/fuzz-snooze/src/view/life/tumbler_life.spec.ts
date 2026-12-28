@@ -1,13 +1,11 @@
 import type { Tumbler } from "../../rules/hazards/tumblers";
 import { AS_STEPPED, sleeperOf, tumblerOf } from "../../testing/built_field";
 import { type Feel, PINNED_FEEL } from "../feel";
+import { BREATHLESS } from "../testing/layout_and_feel";
 import { poseSleeper } from "./flock_life";
 import type { Moment } from "./moment";
 import { type Pose, createPose } from "./pose";
 import { poseTumbler } from "./tumbler_life";
-
-/** A feel in which no one breathes, so a sleeper lies as wide and as tall as it does on average. */
-const BREATHLESS: Feel = { ...PINNED_FEEL, breath: 0 };
 
 /** Returns how a tumbler is posed, as of its last step but for what is named of the moment. */
 function posed(tumbler: Partial<Tumbler>, moment: Partial<Moment> = {}): Pose {

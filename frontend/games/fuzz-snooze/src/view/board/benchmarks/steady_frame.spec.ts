@@ -1,7 +1,6 @@
 import { type HeapProfiler, Session } from "node:inspector/promises";
 import { itemAt } from "@fz/core/records";
 import { SIM_TIMEOUT_MS } from "@fz/core/testing";
-import { viewport } from "@fz/phaser/testing/pure";
 import type { FieldEvent } from "../../../rules/field/events";
 import { SLEEPER_KINDS } from "../../../rules/flocks/kinds";
 import {
@@ -10,8 +9,8 @@ import {
   eventOf,
 } from "../../../testing/built_field";
 import { PINNED_FEEL } from "../../feel";
+import { LAYOUT } from "../../testing/layout_and_feel";
 import { FieldDrawing } from "../field_drawing";
-import { layoutOf } from "../layout";
 
 /** How many times each round does its work, enough for what that makes to be sampled evenly. */
 const TURNS = 2000;
@@ -167,13 +166,12 @@ describe("a steady frame", () => {
     "makes no record for each $what",
     async ({ parts, events = [], count }) => {
       const drawing = new FieldDrawing();
-      const layout = layoutOf(viewport(440, 284, 1));
       const fieldFrame = { field: builtField(parts), alpha: 0.5, playMs: 0 };
 
       const made = await bytesMadeBy(() => {
         fieldFrame.playMs += 1000 / 60;
         for (const event of events) drawing.hear(event, fieldFrame.playMs);
-        drawing.draw(fieldFrame, layout, PINNED_FEEL);
+        drawing.draw(fieldFrame, LAYOUT, PINNED_FEEL);
       });
 
       expect(made).toBeLessThan(RECORD_BYTES * count);

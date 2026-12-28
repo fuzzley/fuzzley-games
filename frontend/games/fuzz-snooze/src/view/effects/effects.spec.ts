@@ -1,15 +1,11 @@
-import { viewport } from "@fz/phaser/testing/pure";
 import type { FieldEvent } from "../../rules/field/events";
 import { STEP_MS } from "../../rules/stepper";
 import { AS_STEPPED, allOf, eventOf, placeOf } from "../../testing/built_field";
 import { type Frame, createFrame } from "../board/frame";
-import { layoutOf } from "../board/layout";
 import { type Feel, PINNED_FEEL, feelFor } from "../feel";
 import { createPose } from "../life/pose";
+import { LAYOUT } from "../testing/layout_and_feel";
 import { Effects } from "./effects";
-
-/** A sky of 20 device pixels a width. */
-const LAYOUT = layoutOf(viewport(440, 284, 1));
 
 /** When in the play each event is heard, in milliseconds. */
 const HEARD_MS = 5000;

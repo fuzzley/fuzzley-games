@@ -4,7 +4,7 @@ import { watchUploads } from "@fz/phaser/testing";
 import type { Scene } from "phaser";
 import { SLEEPER_KINDS } from "../rules/flocks/kinds";
 import { DARK, type Sky, startSky } from "../testing/fake_shell";
-import { FRAMES } from "../view/art/frame_names";
+import { atlasFrames } from "../view/art/frames";
 import { PICTURE_FRAMES } from "../view/art/pictures";
 import { layoutOf } from "../view/board/layout";
 import { ATLAS } from "./atlas";
@@ -35,11 +35,12 @@ function skyWidthOn({ scene, shell }: Sky, side: number): number {
 }
 
 describe("the scene's atlas", () => {
-  it("holds every frame the scene draws with", async () => {
-    const { scene } = await startSky();
+  it("holds every frame the art draws", async () => {
+    const { shell, scene } = await startSky();
+    const drawn = atlasFrames(shell.colors, { unit: 20, pixelRatio: 1 });
 
     const atlas = scene.textures.get(ATLAS);
-    expect(FRAMES.filter((frame) => !atlas.has(frame))).toEqual([]);
+    expect(drawn.filter(({ name }) => !atlas.has(name))).toEqual([]);
   });
 
   it("is baked at the width the sky is laid out at", async () => {

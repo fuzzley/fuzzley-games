@@ -1,19 +1,8 @@
 import type { ShortcutModifiers } from "@fz/core/keys";
 import { RUN_KEYS } from "@fz/core/run";
 import { HeldWays } from "./held_ways";
-import { type KeyPress, KeyReader } from "./keys";
-
-/** Returns a key pressed by its place on the keyboard, alone and for the first time unless given otherwise. */
-function key(code: string, otherwise: Partial<KeyPress> = {}): KeyPress {
-  return {
-    code,
-    repeat: false,
-    ctrlKey: false,
-    altKey: false,
-    metaKey: false,
-    ...otherwise,
-  };
-}
+import { KeyReader } from "./keys";
+import { key } from "./testing/presses";
 
 /** What a player who presses nothing asks for. */
 const NOTHING = { side: 0, sparks: false, jolt: false };

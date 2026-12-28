@@ -1,14 +1,10 @@
-import { viewport } from "@fz/phaser/testing/pure";
 import type { FieldEvent } from "../../rules/field/events";
 import type { Place } from "../../rules/field/moving";
 import { AS_STEPPED, allOf, eventOf, placeOf } from "../../testing/built_field";
 import { type BoltDraw, clearFrame, createFrame } from "../board/frame";
-import { layoutOf } from "../board/layout";
 import { type Feel, PINNED_FEEL, feelFor } from "../feel";
+import { LAYOUT } from "../testing/layout_and_feel";
 import { Bolts } from "./bolts";
-
-/** A sky of 20 device pixels a width. */
-const LAYOUT = layoutOf(viewport(440, 284, 1));
 
 /** Static on its way to a sleeper from the one 3 widths under it. */
 const ARC = eventOf((events) => {

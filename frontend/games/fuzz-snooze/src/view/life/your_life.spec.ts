@@ -6,6 +6,7 @@ import {
   builtField,
 } from "../../testing/built_field";
 import { type Feel, PINNED_FEEL, feelFor } from "../feel";
+import { BREATHLESS } from "../testing/layout_and_feel";
 import { momentOf } from "./moment";
 import { type Pose, createPose } from "./pose";
 import { YourLife } from "./your_life";
@@ -189,7 +190,7 @@ describe("YourLife", () => {
     new YourLife().pose(pose, field, {
       ...AS_STEPPED,
       settled: 0.5,
-      feel: { ...PINNED_FEEL, breath: 0 },
+      feel: BREATHLESS,
     });
 
     expect(pose.face).toBe("asleep");

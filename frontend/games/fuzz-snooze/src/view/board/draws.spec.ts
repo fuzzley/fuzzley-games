@@ -1,12 +1,8 @@
-import { viewport } from "@fz/phaser/testing/pure";
 import { allOf } from "../../testing/built_field";
 import { createPose } from "../life/pose";
+import { LAYOUT } from "../testing/layout_and_feel";
 import { addFuzzball, addSprite } from "./draws";
 import { createFrame } from "./frame";
-import { layoutOf } from "./layout";
-
-/** A sky of 20 device pixels a width. */
-const LAYOUT = layoutOf(viewport(440, 284, 1));
 
 describe("addFuzzball", () => {
   it("turns a pose into the canvas's pixels, its height measured down and its turn in radians", () => {

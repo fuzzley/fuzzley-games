@@ -9,9 +9,10 @@ import {
 import { frameNamed } from "@fz/phaser/testing/pure";
 import { bodyDrawing, bodyFrames } from "./bodies";
 import { FILL } from "./fill";
-import { BODIES, FRAMES } from "./frame_names";
+import { BODIES } from "./frame_names";
 import { FUZZBALLS, type Fuzzball, HOUSE_KINDS } from "./fuzzballs";
 import {
+  FRAMES,
   SPEC_PALETTE,
   SPEC_SCALE,
   colorsOf,

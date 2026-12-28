@@ -3,12 +3,10 @@ import { STEP_MS } from "../../rules/stepper";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { AS_STEPPED, sleeperOf } from "../../testing/built_field";
 import { PINNED_FEEL } from "../feel";
+import { BREATHLESS } from "../testing/layout_and_feel";
 import { poseSleeper } from "./flock_life";
 import type { Moment } from "./moment";
 import { type Pose, createPose } from "./pose";
-
-/** A feel whose sleepers don't breathe, so what else moves them stands alone. */
-const BREATHLESS = { ...PINNED_FEEL, breath: 0 };
 
 /** Returns how a sleeper is posed, a light one asleep but for what is named of it, as of its last step but for what is named of the moment. */
 function posed(

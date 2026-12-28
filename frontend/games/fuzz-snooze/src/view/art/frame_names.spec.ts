@@ -1,18 +1,10 @@
 import {
   BODIES,
   type BodyFrame,
-  FRAMES,
   FULL_LIFT,
   YOUR_FURS,
   bodyFrameOf,
 } from "./frame_names";
-
-describe("FRAMES", () => {
-  it("names each frame once: 23 bodies, 6 looks of the eyes, 4 marks, 5 tufts, the speck and the rug", () => {
-    expect(new Set(FRAMES).size).toBe(23 + 6 + 4 + 5 + 1 + 1);
-    expect(FRAMES).toHaveLength(40);
-  });
-});
 
 describe("BODIES", () => {
   it.each(YOUR_FURS)(
