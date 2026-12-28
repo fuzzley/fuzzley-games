@@ -2,6 +2,8 @@ import { TestBed } from "@angular/core/testing";
 import { AnnouncerService } from "@fz/ui/announcer";
 import type { RunCommand } from "@fz/game-ui/run_lifecycle";
 import { ConfirmService } from "@fz/ui/confirm";
+import { DialogComponent } from "@fz/ui/dialog";
+import { render } from "@testing-library/angular";
 import { type Field, layOut } from "../../rules/field/field";
 import type { KeptGame } from "../../rules/run/saved_game";
 import { type Speed, tuningAt } from "../../rules/speed";
@@ -569,6 +571,29 @@ describe("GameService", () => {
       tickFor(game, 1);
 
       expect({ before, after: game.resultOpen() }).toEqual({
+        before: false,
+        after: true,
+      });
+    });
+
+    it("stands still in its wait while a dialog is open, and waits out the rest once it closes", async () => {
+      const { rerender } = await render(DialogComponent, {
+        inputs: { open: false },
+      });
+      const game = playingGame();
+      playToLanding(game);
+      tickFor(game, PINNED_FEEL.endCardMs - 100);
+      await rerender({ inputs: { open: true } });
+      tickFor(game, 2 * PINNED_FEEL.endCardMs);
+      const behindDialog = game.resultOpen();
+      await rerender({ inputs: { open: false } });
+      tickFor(game, 99);
+      const before = game.resultOpen();
+
+      tickFor(game, 1);
+
+      expect({ behindDialog, before, after: game.resultOpen() }).toEqual({
+        behindDialog: false,
         before: false,
         after: true,
       });
