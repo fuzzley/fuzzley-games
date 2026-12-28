@@ -1,4 +1,3 @@
-import { viewport } from "@fz/phaser/testing/pure";
 import {
   type Field,
   holdField,
@@ -8,36 +7,15 @@ import {
 import { PINNED_TUNING } from "../../rules/tuning";
 import { STILL, type Steer } from "../../rules/you/steer";
 import { builtField } from "../../testing/built_field";
-import { acrossOf, layoutOf } from "../board/layout";
 import { PINNED_FEEL } from "../feel";
 import { SnoozePlay } from "../snooze_play";
-import type { PointerView } from "./fingers";
 import { HeldWays } from "./held_ways";
-import type { KeyPress } from "./keys";
 import { Steering } from "./steering";
+import { SKY, finger, key } from "./testing/presses";
 import { DEFAULT_TOUCH, type TouchSettings, type TouchWay } from "./touch";
-
-/** A sky of 20 device pixels a width. */
-const SKY = layoutOf(viewport(300, 284, 1));
 
 const TAP: TouchSettings = { ...DEFAULT_TOUCH, way: "tap" };
 const ALWAYS_SPARK: TouchSettings = { ...DEFAULT_TOUCH, alwaysSpark: true };
-
-/** Returns a key pressed by its place on the keyboard. */
-function key(code: string): KeyPress {
-  return { code, repeat: false, ctrlKey: false, altKey: false, metaKey: false };
-}
-
-/** Returns a finger at a place on the sky, in widths. */
-function finger(id: number, skyX: number): PointerView {
-  return {
-    id,
-    x: acrossOf(SKY, skyX),
-    wasTouch: true,
-    button: 0,
-    wasCanceled: false,
-  };
-}
 
 /** Holds a steering, the held ways the shell's buttons share with it, and the field it steers. */
 interface Seat {

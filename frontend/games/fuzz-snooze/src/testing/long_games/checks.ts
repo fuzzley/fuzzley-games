@@ -10,6 +10,7 @@ import {
   SKY_WIDTH,
 } from "../../rules/field/sky";
 import type { Flock, Sleeper } from "../../rules/flock/flock";
+import { tumbleTellSteps } from "../../rules/hazards/tumblers";
 import type { Yawn } from "../../rules/hazards/yawns";
 import { stepsIn } from "../../rules/stepper";
 import { playSteps } from "../field_picture";
@@ -131,8 +132,7 @@ export const CHECKS = {
   keptTells: {
     says: "end each stretch in a yawn and each rock in a roll, unless the sleeper leaves its flock first",
     breach: ({ field, events, before, after }) => {
-      const { tumbleTellMs, pace } = field.tuning;
-      const rockSteps = stepsIn(tumbleTellMs / pace);
+      const rockSteps = tumbleTellSteps(field.tuning);
       for (const [id, was] of before.sleepers) {
         const now = after.sleepers.get(id);
         if (now === undefined || now.staticIn >= 0) continue;
