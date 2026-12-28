@@ -7,6 +7,7 @@ import {
   installFakeViewport,
   shellSpecProviders,
 } from "@fz/game-ui/testing";
+import { ConfirmService } from "@fz/ui/confirm";
 import { renderOnceFirst } from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
@@ -14,6 +15,8 @@ import {
   FuzzSnoozeBugReports,
   provideFuzzSnoozeBugReports,
 } from "../bug_report/fuzz_snooze_bug_reports";
+import { startPlay } from "../../testing/start_play";
+import { GameService } from "../play/game.service";
 import { SettingsComponent } from "./settings.component";
 import { SettingsService } from "./settings.service";
 
@@ -33,6 +36,11 @@ async function renderSettings(): Promise<RenderedSettings> {
 /** Returns a setting's list of choices, by its name. */
 function choicesOf(name: string): HTMLElement {
   return screen.getByRole("radiogroup", { name });
+}
+
+/** Returns one of a setting's choices, by the setting's name and its own. */
+function choiceOf(setting: string, name: string | RegExp): HTMLElement {
+  return within(choicesOf(setting)).getByRole("radio", { name });
 }
 
 /** Returns the names of the choices a setting offers, in order. */
@@ -77,9 +85,43 @@ describe("SettingsComponent", () => {
     expect(
       screen.getByRole("checkbox", { name: "Always spark" }),
     ).toBeChecked();
-    expect(
-      within(choicesOf("Drag speed")).getByRole("radio", { name: "Slow" }),
-    ).toBeChecked();
+    expect(choiceOf("Drag speed", "Slow")).toBeChecked();
+  });
+
+  describe("Speed", () => {
+    it("offers the speeds, each with what it is like, saying what a change does", async () => {
+      await renderSettings();
+
+      expect(choiceOf("Speed", /^Normal/)).toHaveTextContent("The usual pace.");
+      expect(choiceOf("Speed", /^Slow/)).toHaveTextContent(
+        "The sleepyheads move at 3/4 speed.",
+      );
+      expect(choicesOf("Speed")).toHaveAccessibleDescription(
+        "Changing this starts a new game.",
+      );
+    });
+
+    it("starts a game at the speed chosen", async () => {
+      const { user } = await renderSettings();
+
+      await user.click(choiceOf("Speed", /^Slow/));
+
+      expect(TestBed.inject(GameService).frame().field.speed).toBe("slow");
+      expect(choiceOf("Speed", /^Slow/)).toBeChecked();
+    });
+
+    it("leaves the game alone at the speed in use", async () => {
+      const { user } = await renderSettings();
+      const game = TestBed.inject(GameService);
+      startPlay(game);
+
+      await user.click(choiceOf("Speed", /^Normal/));
+
+      expect({
+        asked: TestBed.inject(ConfirmService).prompt().title,
+        runs: game.runs(),
+      }).toEqual({ asked: "", runs: 0 });
+    });
   });
 
   describe("Touch controls", () => {
@@ -115,9 +157,7 @@ describe("SettingsComponent", () => {
     it("sets the speed chosen", async () => {
       const { user } = await renderSettings();
 
-      await user.click(
-        within(choicesOf("Drag speed")).getByRole("radio", { name: "Fast" }),
-      );
+      await user.click(choiceOf("Drag speed", "Fast"));
 
       expect(TestBed.inject(SettingsService).settings().dragSpeed).toBe("fast");
     });

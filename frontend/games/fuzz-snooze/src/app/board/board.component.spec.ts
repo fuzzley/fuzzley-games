@@ -183,10 +183,16 @@ describe("BoardComponent", () => {
     expect(held.side).toBe(0);
   });
 
-  it("doesn't bring that card back for a new game", async () => {
+  it.each([
+    ["a new game", (game: GameService) => game.newGame()],
+    [
+      "a game at another speed",
+      (game: GameService) => game.changeSpeed("slow"),
+    ],
+  ])("shows that card no more once %s is asked for", async (_what, ask) => {
     const { detectChanges } = await renderBoard();
 
-    await TestBed.inject(GameService).newGame();
+    await ask(TestBed.inject(GameService));
     detectChanges();
 
     expect(

@@ -1,17 +1,11 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
-import { FieldPlay, type PlayFrame } from "@fz/core/field_play";
 import { itemAt } from "@fz/core/records";
 import { hasEnded } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
-import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
+import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import type { FieldEvent } from "../../rules/field/events";
-import {
-  type Field,
-  layOut,
-  steerField,
-  stepField,
-} from "../../rules/field/field";
+import { layOut } from "../../rules/field/field";
 import { describeEvents, describePause } from "../../rules/run/describe";
 import {
   type RunMarks,
@@ -21,20 +15,13 @@ import {
   pause,
   resume,
 } from "../../rules/run/run";
-import { MOST_FRAME_MS, createFieldClock } from "../../rules/stepper";
+import { SPEED_INFO, type Speed } from "../../rules/speed";
 import { PINNED_TUNING } from "../../rules/tuning";
 import type { Steer } from "../../rules/you/steer";
 import type { FieldFrame } from "../../view/board/frame";
+import { SnoozePlay } from "../../view/snooze_play";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
-
-/** The frame the scene is handed, one object for a game, written again each frame. */
-interface PlayedFrame extends PlayFrame {
-  readonly field: Field;
-  playMs: number;
-}
-
-/** Moves a game's field on, as its board's frames go by. */
-type SnoozePlay = FieldPlay<Field, Steer, FieldEvent, PlayedFrame>;
+import { SettingsService } from "../settings/settings.service";
 
 /** The marks of a game the player started, on the numbers it was designed with. */
 const UNMARKED: RunMarks = { tuned: false, reported: false };
@@ -49,16 +36,18 @@ const UNMARKED: RunMarks = { tuned: false, reported: false };
  * first wave is told of as the player's first move starts the game, not
  * behind the card it starts from.
  *
- * Stand-in: every game is at Normal, and neither the game nor its score is
- * kept.
+ * Each game is played from its start to its end at the speed the settings had
+ * as it began.
+ *
+ * Stand-in: neither the game nor its score is kept.
  */
 @Injectable({ providedIn: "root" })
 export class GameService extends RunLifecycle {
   private readonly numbers = new RunNumbers(inject(GAME_RANDOM));
   private readonly held = inject(SHARED_HELD_WAYS);
+  private readonly settings = inject(SettingsService);
 
-  private shown = this.newFrame();
-  private play = playOf(this.shown);
+  private play = this.newPlay();
   private readonly run = signal(createRun(UNMARKED));
 
   /** The events a screen reader is still to be told of, in order: a frame's, and before the game starts those of every frame so far. */
@@ -95,8 +84,7 @@ export class GameService extends RunLifecycle {
   ): void {
     const run = this.run();
     if (!this.drawn() || run.stage === "paused") return;
-    const { field } = this.shown;
-    this.shown.playMs += Math.min(deltaMs, MOST_FRAME_MS);
+    const { field } = this.play;
     const before = this.untold.length;
     this.play.advance(deltaMs, steer, this.takeEvent);
     for (let at = before; at < this.untold.length; at++) {
@@ -108,7 +96,7 @@ export class GameService extends RunLifecycle {
 
   /** Returns the field to draw, as it now stands: one object for the whole of a game. */
   frame(): FieldFrame {
-    return this.shown;
+    return this.play.frame();
   }
 
   /**
@@ -122,7 +110,7 @@ export class GameService extends RunLifecycle {
     const paused = pause(playing);
     if (paused === playing) return;
     this.run.set(paused);
-    this.announcer.say(describePause(this.shown.field));
+    this.announcer.say(describePause(this.play.field));
   }
 
   /**
@@ -133,7 +121,7 @@ export class GameService extends RunLifecycle {
   resume(): void {
     if (!this.drawn()) return;
     const paused = this.run();
-    const resumed = resume(paused, this.shown.field);
+    const resumed = resume(paused, this.play.field);
     if (resumed === paused) return;
     this.held.letGo();
     this.run.set(resumed);
@@ -145,39 +133,42 @@ export class GameService extends RunLifecycle {
    */
   async newGame(): Promise<boolean> {
     if (!(await this.mayLoseRun())) return false;
+    this.begin();
+    return true;
+  }
+
+  /**
+   * Starts a new game at another speed, which the settings keep, asking first
+   * if one is under way, and resolves to whether it did.
+   */
+  async changeSpeed(speed: Speed): Promise<boolean> {
+    const question = speedQuestion(SPEED_INFO[speed].name);
+    if (!(await this.mayLoseRun(question))) return false;
+    this.settings.update({ speed });
+    this.begin();
+    return true;
+  }
+
+  /** Puts a new game on the board, at the speed set, waiting for the first key or touch. */
+  private begin(): void {
     this.held.letGo();
-    this.shown = this.newFrame();
-    this.play = playOf(this.shown);
+    this.play = this.newPlay();
     this.untold.length = 0;
     this.run.set(createRun(UNMARKED));
     this.began();
-    return true;
   }
 
   /** Has a screen reader told of all it is still to be told of, at once. */
   private tell(): void {
-    const words = describeEvents(this.untold, this.shown.field);
+    const words = describeEvents(this.untold, this.play.field);
     if (words !== null) this.announcer.say(words);
     this.untold.length = 0;
   }
 
-  /** Returns the frame of a new game, its field laid out from a seed of its own. */
-  private newFrame(): PlayedFrame {
+  /** Returns the play of a new game at the speed set, its field laid out from a seed of its own. */
+  private newPlay(): SnoozePlay {
     const { seed } = this.numbers.next();
-    return {
-      field: layOut(seed, "normal", PINNED_TUNING),
-      alpha: 0,
-      playMs: 0,
-    };
+    const { speed } = this.settings.settings();
+    return new SnoozePlay(layOut(seed, speed, PINNED_TUNING));
   }
-}
-
-/** Returns the play of a frame's field, by the rules and their clock. */
-function playOf(shown: PlayedFrame): SnoozePlay {
-  return new FieldPlay(
-    shown.field,
-    { steer: steerField, step: stepField },
-    createFieldClock(),
-    shown,
-  );
 }

@@ -1,5 +1,6 @@
 import { keysOf } from "@fz/core/records";
 import type { ChoiceOption } from "@fz/ui/radio_group";
+import { SPEEDS, SPEED_INFO, type Speed } from "../../rules/speed";
 import {
   DRAG_SPEEDS,
   type DragSpeed,
@@ -20,6 +21,11 @@ const DRAG_SPEED_NAMES: Readonly<Record<DragSpeed, string>> = {
   slow: "Slow",
   fast: "Fast",
 };
+
+/** The speeds, each with what it is like, as the settings offer them. */
+export const SPEED_CHOICES: readonly ChoiceOption<Speed>[] = SPEEDS.map(
+  (id) => ({ id, name: SPEED_INFO[id].name, detail: SPEED_INFO[id].says }),
+);
 
 /** The ways to slide by touch, as the settings offer them. */
 export const TOUCH_CHOICES: readonly ChoiceOption<TouchWay>[] = TOUCH_WAYS.map(

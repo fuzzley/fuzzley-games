@@ -11,6 +11,7 @@ import {
 /** Settings the player changed, every one of them. */
 const CHANGED: Settings = {
   sound: false,
+  speed: "slow",
   lessMotion: false,
   way: "tap",
   dragSpeed: "fast",
@@ -37,11 +38,12 @@ function settingsOf(stored: Record<string, unknown>): Settings {
 }
 
 describe("SettingsService", () => {
-  it("starts a new player with sound, motion as their device has it, sliding by drag, sparking as they ask", () => {
+  it("starts a new player with sound, at Normal, motion as their device has it, sliding by drag, sparking as they ask", () => {
     const settings = TestBed.inject(SettingsService).settings();
 
     expect(settings).toEqual({
       sound: true,
+      speed: "normal",
       lessMotion: null,
       way: "drag",
       dragSpeed: "normal",
@@ -80,6 +82,7 @@ describe("SettingsService", () => {
 
   it.each([
     ["sound", "off"],
+    ["speed", "slower"],
     ["lessMotion", "less"],
     ["way", "swipe"],
     ["dragSpeed", "fastest"],

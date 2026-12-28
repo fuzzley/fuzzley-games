@@ -5,6 +5,7 @@ import { STEP_MS } from "../../rules/stepper";
 import { STILL, type Steer } from "../../rules/you/steer";
 import { playToLanding } from "../../testing/start_play";
 import { SHARED_HELD_WAYS } from "../controls/held_ways";
+import { SettingsService } from "../settings/settings.service";
 import { GameService } from "./game.service";
 
 /** The steering of a player who asks for something, which starts a game. */
@@ -244,6 +245,75 @@ describe("GameService", () => {
       tickFor(game, STEP_MS, PRESSING);
 
       expect(announced()).toBe("Wave 1, Two pillows. 14 sleepyheads.");
+    });
+  });
+
+  it("plays each game at the speed set as it begins", async () => {
+    TestBed.inject(SettingsService).update({ speed: "slow" });
+    const game = drawnGame();
+    const first = game.frame().field.speed;
+    TestBed.inject(SettingsService).update({ speed: "normal" });
+
+    await game.newGame();
+
+    expect([first, game.frame().field.speed]).toEqual(["slow", "normal"]);
+  });
+
+  describe("changing the speed", () => {
+    it("starts a game at it, which the settings keep", async () => {
+      const game = drawnGame();
+
+      const started = await game.changeSpeed("slow");
+
+      expect({
+        started,
+        playedAt: game.frame().field.speed,
+        kept: TestBed.inject(SettingsService).settings().speed,
+        runs: game.runs(),
+      }).toEqual({ started: true, playedAt: "slow", kept: "slow", runs: 1 });
+    });
+
+    it("starts it in place of the game under way once the player agrees", async () => {
+      const game = playingGame();
+      vi.spyOn(TestBed.inject(ConfirmService), "ask").mockResolvedValue(true);
+
+      const started = await game.changeSpeed("slow");
+
+      expect({
+        started,
+        outcome: game.outcome(),
+        steps: stepsOf(game),
+        playedAt: game.frame().field.speed,
+      }).toEqual({
+        started: true,
+        outcome: "ready",
+        steps: 0,
+        playedAt: "slow",
+      });
+    });
+
+    it("asks before it throws away the game under way, naming the speed", () => {
+      const game = playingGame();
+
+      void game.changeSpeed("slow");
+
+      expect(TestBed.inject(ConfirmService).prompt()).toMatchObject({
+        title: "Start a new Slow game?",
+        confirmLabel: "New game",
+      });
+    });
+
+    it("keeps the game and the speed when the player would rather", async () => {
+      const game = playingGame();
+      vi.spyOn(TestBed.inject(ConfirmService), "ask").mockResolvedValue(false);
+
+      const started = await game.changeSpeed("slow");
+
+      expect({
+        started,
+        steps: stepsOf(game),
+        kept: TestBed.inject(SettingsService).settings().speed,
+      }).toEqual({ started: false, steps: 1, kept: "normal" });
     });
   });
 });

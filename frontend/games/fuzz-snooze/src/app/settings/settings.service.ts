@@ -4,6 +4,7 @@ import { isKeyOf, isOneOf } from "@fz/core/records";
 import { lessMotionOf } from "@fz/game-ui/motion";
 import { GameViewportService } from "@fz/game-ui/viewport";
 import { type StoredAt, type StoredFields, storedSignal } from "@fz/ui/storage";
+import { type Speed, isSpeed } from "../../rules/speed";
 import {
   DEFAULT_TOUCH,
   DRAG_SPEEDS,
@@ -18,6 +19,8 @@ export const SETTINGS: StoredAt = { key: "fuzz-snooze-settings", version: 1 };
 export interface Settings extends TouchSettings {
   /** Whether the game plays its sounds. */
   readonly sound: boolean;
+  /** The speed a new game is played at. */
+  readonly speed: Speed;
   /** Whether Less motion is on, or null until the player sets it, while it follows the device. */
   readonly lessMotion: boolean | null;
 }
@@ -25,6 +28,7 @@ export interface Settings extends TouchSettings {
 /** The settings a player starts with. */
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
+  speed: "normal",
   lessMotion: null,
   ...DEFAULT_TOUCH,
 };
@@ -58,9 +62,10 @@ export class SettingsService {
  */
 function settingsFrom(saved: StoredFields | null): Settings {
   if (!saved) return DEFAULT_SETTINGS;
-  const { sound, lessMotion, way, dragSpeed, alwaysSpark } = saved;
+  const { sound, speed, lessMotion, way, dragSpeed, alwaysSpark } = saved;
   return {
     sound: booleanOr(sound, DEFAULT_SETTINGS.sound),
+    speed: isSpeed(speed) ? speed : DEFAULT_SETTINGS.speed,
     lessMotion: typeof lessMotion === "boolean" ? lessMotion : null,
     way: isOneOf(way, TOUCH_WAYS) ? way : DEFAULT_SETTINGS.way,
     dragSpeed: isKeyOf(dragSpeed, DRAG_SPEEDS)
