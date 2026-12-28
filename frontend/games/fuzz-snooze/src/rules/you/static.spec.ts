@@ -2,7 +2,7 @@ import { fieldFrom, playSteps } from "../../testing/field_picture";
 import type { Field } from "../field/field";
 import { stepsIn } from "../stepper";
 import { PINNED_TUNING } from "../tuning";
-import { fullStatic, isStaticFull } from "./static";
+import { fullStatic, isStaticFull, staticShare } from "./static";
 
 /** Returns a field of you alone, with so much static, sliding into no wall for 40 steps either way. */
 function fieldWith(steps = 0): Field {
@@ -84,6 +84,17 @@ describe("isStaticFull", () => {
     [720, true],
   ])("says whether %d steps of sliding fill your static", (steps, full) => {
     expect(isStaticFull(fieldWith(steps))).toBe(full);
+  });
+});
+
+describe("staticShare", () => {
+  it.each([
+    ["none before you slide", 0, 0],
+    ["half", 360, 0.5],
+    ["all", 720, 1],
+    ["no more than all, however much a tuning has left you", 900, 1],
+  ])("says how full your static is: %s", (_, steps, share) => {
+    expect(staticShare(fieldWith(steps))).toBe(share);
   });
 });
 

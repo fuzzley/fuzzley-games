@@ -1,5 +1,6 @@
 import type { FieldView } from "../../rules/field/field";
 import { stepsIn } from "../../rules/stepper";
+import { staticShare } from "../../rules/you/static";
 import type { Feel } from "../../view/feel";
 
 /** Describes the game in play as what stands around the sky shows it. */
@@ -21,17 +22,15 @@ export function shownField(
   field: FieldView,
   { flockNamedMs }: Feel,
 ): ShownField {
-  const { score, wave, flock, you, tuning } = field;
+  const { score, wave, flock } = field;
   const isNew = flock !== null && flock.steps < stepsIn(flockNamedMs);
-  // A tuning set in play may leave more static than is now a full one.
-  const full = Math.min(1, you.static / stepsIn(tuning.staticMs));
   return {
     score,
     wave,
     newFlock: isNew ? flock.name : null,
     cleared: flock === null,
     waitsTo: waitsTo(field),
-    charge: Math.floor(100 * full),
+    charge: Math.floor(100 * staticShare(field)),
   };
 }
 

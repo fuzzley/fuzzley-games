@@ -1,8 +1,9 @@
 import { clamp, lerp } from "@fz/core/math";
 import type { FieldView } from "../../rules/field/field";
 import { RUG_MIDDLE } from "../../rules/field/sky";
-import { STEP_S, stepsIn } from "../../rules/stepper";
+import { STEP_S } from "../../rules/stepper";
 import type { Tuning } from "../../rules/tuning";
+import { staticShare } from "../../rules/you/static";
 import type { You } from "../../rules/you/you";
 import { type Face, FULL_LIFT } from "../art/frame_names";
 import type { Feel } from "../feel";
@@ -14,7 +15,7 @@ import { type Pose, standAt } from "./pose";
 const YOUR_ID = 0;
 
 /** Describes what the view reads of the field to pose you by. */
-export type YourField = Pick<FieldView, "you" | "over" | "waiting">;
+export type YourField = Pick<FieldView, "you" | "over" | "waiting" | "tuning">;
 
 /**
  * Poses you from frame to frame: leaning into a slide and into a push,
@@ -35,8 +36,9 @@ export class YourLife {
   private sag = 0;
 
   /** Poses you as a frame draws you at a moment. */
-  pose(pose: Pose, { you, over, waiting }: YourField, moment: Moment): void {
-    const { playMs, share, settled, feel, tuning } = moment;
+  pose(pose: Pose, field: YourField, moment: Moment): void {
+    const { you, over, waiting, tuning } = field;
+    const { playMs, share, settled, feel } = moment;
     const moves = !over && !waiting;
     const speed = moves ? (you.x - you.lastX) / STEP_S : 0;
     const pushing = moves ? you.pushing : 0;
@@ -54,7 +56,7 @@ export class YourLife {
     pose.tall = lerp(1, feel.sagTall, this.sag) + breath;
     pose.turnDegrees = this.lean;
     pose.face = faceOf(you, over);
-    pose.lift = drowsy || over ? 0 : liftOf(you, moment);
+    pose.lift = drowsy || over ? 0 : FULL_LIFT * staticShare(field);
     pose.lookAside = this.aside * feel.lookAside;
     pose.lookUp = lerp(feel.lookUp, -feel.lookDrowsy, this.sag);
   }
@@ -81,9 +83,4 @@ function faceOf({ drowsy, wide }: Readonly<You>, over: boolean): Face {
   if (over) return "asleep";
   if (drowsy > 0) return "peeking";
   return wide > 0 ? "wide" : "open";
-}
-
-/** Returns how far your fur stands, by how full your static is. */
-function liftOf(you: Readonly<You>, { tuning }: Moment): number {
-  return FULL_LIFT * Math.min(1, you.static / stepsIn(tuning.staticMs));
 }
