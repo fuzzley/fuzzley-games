@@ -81,8 +81,17 @@ describe("takeUpRun", () => {
     });
   });
 
-  it("is over where the game had ended", () => {
-    expect(takeUpRun(UNMARKED, fieldOver()).stage).toBe("over");
+  it("is over where the game had ended, with its marks, its field left as it was", () => {
+    const marks = { tuned: true, reported: false };
+    const field = { ...fieldMidSlide(), over: true };
+    const before = heldParts(field);
+
+    const run = takeUpRun(marks, field);
+
+    expect({ run, held: heldParts(field) }).toEqual({
+      run: { ...marks, stage: "over" },
+      held: before,
+    });
   });
 });
 
@@ -159,6 +168,25 @@ describe("catchUp", () => {
   );
 });
 
+describe("a run's marks", () => {
+  it.each([
+    { tuned: true, reported: false },
+    { tuned: false, reported: true },
+  ])("stay %o from its first move, through a pause, to its end", (marks) => {
+    const started = catchUp(createRun(marks), fieldInPlay());
+    const paused = pause(started);
+    const resumed = resume(paused, fieldInPlay());
+    const ended = catchUp(resumed, fieldOver());
+
+    expect([started, paused, resumed, ended]).toEqual([
+      { ...marks, stage: "playing" },
+      { ...marks, stage: "paused" },
+      { ...marks, stage: "playing" },
+      { ...marks, stage: "over" },
+    ]);
+  });
+});
+
 describe("markTuned", () => {
   it.each(["ready", "playing", "paused"] as const)(
     "marks a run that is %s as played on tuned numbers",
@@ -170,6 +198,12 @@ describe("markTuned", () => {
       });
     },
   );
+
+  it("leaves a run that a report brought marked so too", () => {
+    const run = markTuned({ ...runAt("playing"), reported: true });
+
+    expect(run).toEqual({ stage: "playing", tuned: true, reported: true });
+  });
 
   it.each<[of: string, run: Run]>([
     ["marked already", { ...runAt("playing"), tuned: true }],

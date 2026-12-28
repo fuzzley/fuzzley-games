@@ -1,5 +1,5 @@
 import { RECORDED_GAMES } from "../../testing/replay";
-import { type Field, layOut } from "../field/field";
+import { type Field, layOut, steerField } from "../field/field";
 import { PINNED_TUNING, type Tuning } from "../tuning";
 import { STILL } from "../you/steer";
 import { misfitIn } from "./misfit";
@@ -77,9 +77,9 @@ const REFUSED: readonly (readonly [
   values: readonly unknown[],
 ])[] = [
   ["seed", [1.5, "7"]],
-  ["draws", [-1]],
+  ["draws", [-1, 286.5]],
   ["speed", ["fast"]],
-  ["nextId", [0]],
+  ["nextId", [0, 221.5]],
   ["steps", [-1]],
   ["waiting", ["no"]],
   ["over", [0]],
@@ -104,7 +104,7 @@ const REFUSED: readonly (readonly [
   ["flock.steps", [-1]],
   ["flock.coming", [0]],
   ["flock.low", [0]],
-  ["flock.sinkSpeed", [0, null]],
+  ["flock.sinkSpeed", [0, "0.5"]],
   ["flock.tumbleIn", [0.5]],
   ["flock.lastIn", [0.5]],
   ["flock.sleepers", [{}]],
@@ -194,6 +194,7 @@ const MISFITS: readonly (readonly [
     "with the id of one beside it",
     { "flock.sleepers.1.id": 203, "flock.sleepers.1.kind": "deep" },
   ],
+  ["tumblers.0", "with an id from an earlier flock", { "tumblers.0.id": 199 }],
   [
     "tumblers.0",
     "with the id of one still in the flock",
@@ -351,6 +352,14 @@ describe("readField", () => {
     });
   });
 
+  it("gives each field it reads back a steering of its own", () => {
+    const [steered, other] = [read(NEW), read(NEW)];
+
+    steerField(steered, { ...STILL, way: 1 });
+
+    expect(other.steer.way).toBe(0);
+  });
+
   it("names a field that is none by the path it was given", () => {
     expect(() => readField(null, PINNED_TUNING, "game.field")).toThrow(
       "The game state's game.field doesn't fit this build.",
@@ -410,6 +419,7 @@ describe("readField", () => {
   });
 
   it.each<[of: string, changes: Record<string, unknown>]>([
+    ["whose seed is below 0", { seed: -7 }],
     ["with a draw for each sleeper that has come", { draws: 220 }],
     ["whose every spark met someone", { "tally.met": 233 }],
     ["whose yawner stretches", { "flock.sleepers.1.stretching": true }],
