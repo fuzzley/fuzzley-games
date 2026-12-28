@@ -1,3 +1,9 @@
+import {
+  type EnvironmentProviders,
+  type Provider,
+  inject,
+  provideAppInitializer,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import {
   installCompressionStreams,
@@ -7,17 +13,28 @@ import {
 } from "@fz/game-ui/testing";
 import { LESS_MOTION_ATTRIBUTE } from "@fz/game-ui/motion";
 import { provideFakePhaserCanvas, watchResizes } from "@fz/phaser/testing";
-import { AnnouncerService } from "@fz/ui/announcer";
-import { figures, renderOnceFirst } from "@fz/ui/testing";
+import { ARRIVAL_MS, AnnouncerService } from "@fz/ui/announcer";
+import {
+  MemoryStorage,
+  figures,
+  provideMemoryStorage,
+  renderOnceFirst,
+} from "@fz/ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { layOut } from "../rules/field/field";
 import { endWords } from "../rules/run/describe";
+import { takeUpRun } from "../rules/run/run";
+import { savedGameOf } from "../rules/run/saved_game";
+import { PINNED_TUNING } from "../rules/tuning";
 import { STILL } from "../rules/you/steer";
 import { playToLanding, startPlay } from "../testing/start_play";
 import { PINNED_FEEL } from "../view/feel";
 import { AppComponent } from "./app.component";
 import { provideFuzzSnoozeBugReports } from "./bug_report/fuzz_snooze_bug_reports";
 import { GameService } from "./play/game.service";
+import { SAVED_GAME } from "./play/saved_game";
+import { SavedGameService } from "./play/saved_game.service";
 import { SettingsService } from "./settings/settings.service";
 import { RecordsService } from "./stats/records.service";
 
@@ -25,12 +42,38 @@ import { RecordsService } from "./stats/records.service";
  * Renders the game on a fake canvas, waits for its scene to be drawn, and
  * returns the root element.
  */
-async function renderApp(): Promise<HTMLElement> {
+async function renderApp(
+  ...providers: (Provider | EnvironmentProviders)[]
+): Promise<HTMLElement> {
   const { fixture } = await render(AppComponent, {
-    providers: [provideFakePhaserCanvas(), provideFuzzSnoozeBugReports()],
+    providers: [
+      provideFakePhaserCanvas(),
+      provideFuzzSnoozeBugReports(),
+      ...providers,
+    ],
   });
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
+}
+
+/** Renders the game as `main.ts` starts it, in a browser that keeps one left on its first wave. */
+async function renderTakingUp(): Promise<void> {
+  const field = layOut(1, "normal", PINNED_TUNING);
+  const run = takeUpRun({ tuned: false, reported: false }, field);
+  const storage = new MemoryStorage();
+  storage.setItem(
+    SAVED_GAME.key,
+    JSON.stringify({
+      version: SAVED_GAME.version,
+      ...savedGameOf(run, field),
+    }),
+  );
+  await renderApp(
+    provideMemoryStorage(storage),
+    provideAppInitializer(() => {
+      inject(SavedGameService);
+    }),
+  );
 }
 
 /** Opens the settings from the bar's menu. */
@@ -40,7 +83,7 @@ async function openSettings(user: UserEvent): Promise<void> {
 }
 
 describe("AppComponent", () => {
-  renderOnceFirst(renderApp, shellSpecProviders());
+  renderOnceFirst(() => renderApp(), shellSpecProviders());
 
   it("puts the board in the page's main landmark", async () => {
     await renderApp();
@@ -302,6 +345,31 @@ describe("AppComponent", () => {
     expect(
       screen.queryByRole("dialog", { name: "Settings" }),
     ).not.toBeInTheDocument();
+  });
+
+  describe("a game taken up as the page loads", () => {
+    it("waits, paused, for the board's Resume", async () => {
+      await renderTakingUp();
+
+      expect(
+        within(screen.getByRole("main")).getByRole("button", {
+          name: "Resume",
+        }),
+      ).toBeVisible();
+    });
+
+    it("says where it stands, once the live region has been in the page a moment", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      onTestFinished(() => void vi.useRealTimers());
+      await renderTakingUp();
+
+      vi.advanceTimersByTime(ARRIVAL_MS);
+      TestBed.tick();
+
+      expect(document.querySelector("fz-announcer")).toHaveTextContent(
+        "Paused on wave 1. Score 0. Press Enter to resume.",
+      );
+    });
   });
 
   describe("a bug report", () => {

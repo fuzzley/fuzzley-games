@@ -24,7 +24,11 @@ import {
   resume,
   takeUpRun,
 } from "../../rules/run/run";
-import type { KeptGame } from "../../rules/run/saved_game";
+import {
+  type KeptGame,
+  type SavedGame,
+  savedGameOf,
+} from "../../rules/run/saved_game";
 import { SPEED_INFO, type Speed, tuningAt } from "../../rules/speed";
 import type { Steer } from "../../rules/you/steer";
 import type { FieldFrame } from "../../view/board/frame";
@@ -111,6 +115,11 @@ export class GameService extends RunLifecycle {
     return best > 0 ? best : null;
   });
 
+  private readonly waveState = signal(this.play().field.wave);
+
+  /** The wave in play, which changes as its flock comes, for the game to be saved at. */
+  readonly wave = this.waveState.asReadonly();
+
   private readonly resultOpenState = signal(false);
   private readonly lastEndState = signal<GameEnd | null>(null);
 
@@ -146,6 +155,7 @@ export class GameService extends RunLifecycle {
     for (let at = before; at < this.untold.length; at++) {
       hear(itemAt(this.untold, at));
     }
+    this.waveState.set(field.wave);
     this.run.set(catchUp(this.withTuning(run, field), field));
     this.countEndWait(deltaMs);
     if (this.ended() && !hasEnded(run.stage)) this.end();
@@ -262,10 +272,16 @@ export class GameService extends RunLifecycle {
     return reportedGameOf(this.run(), this.play().field);
   }
 
+  /** Returns the game under way as storage keeps it, copied, or null for one nothing would be lost of. */
+  saved(): SavedGame | null {
+    return savedGameOf(this.run(), this.play().field);
+  }
+
   /** Puts a game on the board, nothing of the one before it left: what was held, what was still to be told, its card or its sound. */
   private begin(play: SnoozePlay, run: Run): void {
     this.held.letGo();
     this.play.set(play);
+    this.waveState.set(play.field.wave);
     this.untold.length = 0;
     this.resultOpenState.set(false);
     this.bestWait.stop();

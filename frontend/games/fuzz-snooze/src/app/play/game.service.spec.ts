@@ -381,12 +381,14 @@ describe("GameService", () => {
         outcome: game.outcome(),
         steps,
         speed,
+        wave: game.wave(),
         runs: game.runs(),
         announced: announced(),
       }).toEqual({
         outcome: "paused",
         steps: 90,
         speed: "slow",
+        wave: 4,
         runs: 1,
         announced: "Paused on wave 4. Score 1,240. Press Enter to resume.",
       });
