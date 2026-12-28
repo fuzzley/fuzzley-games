@@ -247,6 +247,12 @@ export interface LayoutCheck<A extends unknown[] = []> {
    * nothing from the module it is written in.
    */
   readonly before?: (() => void) | BeforeLoad<A>;
+  /**
+   * Does what a player does once the page is ready, before it is inspected,
+   * and is waited for as a turn is: from outside the page, so a key is one
+   * the browser itself hears, as it hears Escape over a dialog.
+   */
+  readonly act?: (page: Page) => Promise<void>;
 }
 
 /** Says what is wrong with a game's layout at one shape. */
@@ -263,7 +269,8 @@ export interface LayoutProblem {
 const READY_TIMEOUT_MS = 10_000;
 
 /**
- * How long a game has to lay itself out again after a turn: half a second
+ * How long a game has to lay itself out again after a turn, or after what a
+ * check does on its page: half a second
  * at least, longer than a frame, since what follows the window may wait a
  * frame or two to move; 14 frames at least, however long they take, twice
  * as many as Liana's House of Loom took to follow a turn at its slowest, in
@@ -336,16 +343,7 @@ export async function checkTurns<A extends unknown[] = []>(
             ...turn.to,
             mobile: false,
           });
-          const { outcome, ms, frames } = await page.evaluateFor(
-            TURN_PATIENCE.capMs,
-            settleTurn,
-            TURN_PATIENCE,
-          );
-          if (outcome !== "ready") {
-            throw new Error(
-              `The page didn't settle after the turn in ${String(ms)} ms, drawing ${String(frames)} frames, where it settles in ${String(TURN_PATIENCE.frames)}, the last two ${String(TURN_PATIENCE.ms)} ms after it.${reported(errors)}`,
-            );
-          }
+          await settleAfter("the turn", page, errors);
           const wrong = await inspect(page, check);
           return [...errors, ...wrong].map((problem) => ({
             shape: turn.name,
@@ -514,8 +512,9 @@ Checks ${game}'s layout in headless Chrome, on the build yarn build made.
 }
 
 /**
- * Loads the game on a page and waits for it to draw, and returns the list of
- * errors the page reports, which goes on filling.
+ * Loads the game on a page, waits for it to draw, does there what the check
+ * has a player do, and returns the list of errors the page reports, which
+ * goes on filling.
  *
  * It throws, quoting those errors, where the page doesn't match the check's
  * selector in time, and at once where its board fails to draw.
@@ -553,7 +552,31 @@ async function load<A extends unknown[]>(
       `Nothing matched ${check.ready}, or the page stopped drawing once it did, in ${String(ms)} ms, the page drawing ${String(frames)} frames.${reported(errors)}`,
     );
   }
+  if (check.act) {
+    await check.act(page);
+    await settleAfter("what the check did there", page, errors);
+  }
   return errors;
+}
+
+/**
+ * Waits for a page to lay itself out again after what changed it, and
+ * throws, quoting the errors it reported, where it doesn't in time.
+ */
+async function settleAfter(
+  change: string,
+  page: Page,
+  errors: readonly string[],
+): Promise<void> {
+  const { outcome, ms, frames } = await page.evaluateFor(
+    TURN_PATIENCE.capMs,
+    settleTurn,
+    TURN_PATIENCE,
+  );
+  if (outcome === "ready") return;
+  throw new Error(
+    `The page didn't settle after ${change} in ${String(ms)} ms, drawing ${String(frames)} frames, where it settles in ${String(TURN_PATIENCE.frames)}, the last two ${String(TURN_PATIENCE.ms)} ms after it.${reported(errors)}`,
+  );
 }
 
 /** Returns what an error adds of what the page reported, or nothing where it reported nothing. */

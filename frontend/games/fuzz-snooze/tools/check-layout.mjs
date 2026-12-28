@@ -9,9 +9,10 @@
  * first move; and by Buttons, a game under way taken up again as after a
  * reload, under Paused. The last two have a best score to show. It is opened
  * at each shape twice more, for the dialogs a player reads over the page: the
- * card a game ends on, once a sleepyhead has landed, and How to play. Those
- * two are opened at one pixel to the CSS px, with no turn, and leave the sky,
- * and the places of what stands around it, to the others.
+ * card a game ends on, once a sleepyhead has landed, which must still be up
+ * after Escape, and How to play. Those two are opened at one pixel to the CSS
+ * px, with no turn, and leave the sky, and the places of what stands around
+ * it, to the others.
  *
  *   yarn build
  *   yarn check:layout
@@ -49,7 +50,7 @@ import {
 import { versionedJson } from "@fz/dev/script";
 import { loadScreenshotApi, storedBest, storedGame } from "./stored_game.mjs";
 
-/** @import { DevToolsConnection } from "@fz/dev/chrome" */
+/** @import { DevToolsConnection, Page } from "@fz/dev/chrome" */
 /**
  * @import {
  *   BoardBox,
@@ -150,8 +151,26 @@ export const BARE_BOARD = { ...BOARD, card: ".ring" };
  * @property {readonly Press[]} presses What brings the page to how it is to
  *   stand, in order.
  * @property {string} ready What the page matches once it stands so.
+ * @property {(page: Page) => Promise<void>} [act] What a player does there
+ *   that leaves it standing so.
  * @property {Stand} stand
  */
+
+/**
+ * Presses Escape, as a player may on the card of an ended game, which only
+ * its buttons close. The key is the browser's own, as a page's events close
+ * nothing, and one the page can't refuse, as no player has touched it: the
+ * browser itself closes any dialog the key may close.
+ *
+ * @param {Page} page
+ * @returns {Promise<void>}
+ */
+async function pressEscape(page) {
+  const key = { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 };
+  for (const type of ["rawKeyDown", "keyUp"]) {
+    await page.send("Input.dispatchKeyEvent", { type, ...key });
+  }
+}
 
 /**
  * The passes, which between them slide in each way by touch, and show each
@@ -196,6 +215,7 @@ export const PASSES = [
     game: "landing",
     presses: ["Resume", "Space"],
     ready: "fz-result-dialog dialog[open]",
+    act: pressEscape,
     stand: {
       way: "drag",
       card: null,
@@ -664,10 +684,11 @@ export function mostOf({ formatPoints, waveLines }, { best }) {
  * @returns {LayoutCheck<Parameters<typeof bringTo>>}
  */
 export function checkOf(url, api, pass) {
-  const { presses, ready, stand } = pass;
+  const { presses, ready, act, stand } = pass;
   return {
     url,
     ready,
+    ...(act ? { act } : {}),
     ...(stand.dialog === null
       ? { board: stand.card === null ? BARE_BOARD : BOARD }
       : {}),

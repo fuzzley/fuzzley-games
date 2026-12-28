@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { join } from "node:path";
-import { DevToolsConnection } from "@fz/dev/chrome";
+import { DevToolsConnection, Page } from "@fz/dev/chrome";
 import {
   type BoardBox,
   type LayoutProblem,
@@ -41,11 +41,14 @@ import {
 } from "./check-layout.mjs";
 import { storedBest, storedGame } from "./stored_game.mjs";
 
-const FAKE_DEVTOOLS = new DevToolsConnection({
+/** A socket to no browser, which answers nothing. */
+const SILENT = {
   send: () => undefined,
   close: () => undefined,
   addEventListener: () => undefined,
-});
+};
+
+const FAKE_DEVTOOLS = new DevToolsConnection(SILENT);
 
 /** Where the build is served, as the specs have it. */
 const URL = "http://localhost:4173/";
@@ -870,6 +873,26 @@ describe("checkOf()", () => {
 
     expect(checkOf(URL, SCREENSHOT_API, pass)).not.toHaveProperty("board");
   });
+
+  it("has a player do on the page what the pass does", () => {
+    const act = (): Promise<void> => Promise.resolve();
+
+    expect(checkOf(URL, SCREENSHOT_API, { ...PASS, act }).act).toBe(act);
+  });
+});
+
+it("presses Escape on the card of an ended game, which only its buttons close", async () => {
+  const devtools = new DevToolsConnection(SILENT);
+  const sent = vi.spyOn(devtools, "send").mockResolvedValue({});
+  const ended = PASSES.find(({ stand }) => stand.dialog?.title === "Game over");
+
+  await ended?.act?.(new Page(devtools, "page"));
+
+  const pressed = sent.mock.calls.map(([method, params]) => [method, params]);
+  expect(pressed).toMatchObject([
+    ["Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Escape" }],
+    ["Input.dispatchKeyEvent", { type: "keyUp", key: "Escape" }],
+  ]);
 });
 
 describe("checkEach()", () => {

@@ -321,6 +321,31 @@ describe("checkLayout", () => {
     ]);
   });
 
+  it("does what the check has a player do once the page has drawn, and inspects it once it has settled from that", async () => {
+    const browser = browserFinding([]);
+
+    await checkLayout(
+      new DevToolsConnection(browser),
+      {
+        ...CHECK,
+        act: async (page) => {
+          await page.send("Input.insertText", { text: "a" });
+        },
+      },
+      ROOMY,
+    );
+
+    const sent = browser.sent.map(
+      ({ method, params }) => `${method} ${String(params["expression"])}`,
+    );
+    const steps = [SETTLE, "Input.insertText", SETTLE_TURN, OWN];
+    const at = steps.map((words) =>
+      sent.findIndex((command) => command.includes(words)),
+    );
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at).not.toContain(-1);
+  });
+
   it("runs what comes before the page's own scripts, where a check has it", async () => {
     const browser = browserFinding([]);
 
