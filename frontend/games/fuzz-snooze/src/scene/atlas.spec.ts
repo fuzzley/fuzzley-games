@@ -110,15 +110,8 @@ describe("the shell's pictures", () => {
 
     const pictures = shell.pictures.map((picture) => picture());
 
-    const { sleepers, you } = PICTURE_FRAMES;
     expect(pictures).toEqual([
-      {
-        sleepers: recordOf(
-          SLEEPER_KINDS,
-          (kind) => `${ATLAS} ${sleepers[kind]}`,
-        ),
-        you: `${ATLAS} ${you}`,
-      },
+      recordOf(SLEEPER_KINDS, (kind) => `${ATLAS} ${PICTURE_FRAMES[kind]}`),
     ]);
   });
 

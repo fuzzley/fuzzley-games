@@ -1,4 +1,4 @@
-// Pictures of the fuzzballs as the scene hands them to the shell, for the
+// Pictures of the sleepers as the scene hands them to the shell, for the
 // shell's specs, each a `data:` URL that names its atlas frame, as no
 // canvas draws one in a spec.
 
@@ -12,9 +12,6 @@ function pictureOf(frame: string): string {
 }
 
 /** A picture of each frame `PICTURE_FRAMES` names. */
-export const PICTURES: Pictures = {
-  sleepers: recordOf(SLEEPER_KINDS, (kind) =>
-    pictureOf(PICTURE_FRAMES.sleepers[kind]),
-  ),
-  you: pictureOf(PICTURE_FRAMES.you),
-};
+export const PICTURES: Pictures = recordOf(SLEEPER_KINDS, (kind) =>
+  pictureOf(PICTURE_FRAMES[kind]),
+);

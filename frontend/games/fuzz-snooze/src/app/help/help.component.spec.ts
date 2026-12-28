@@ -140,7 +140,7 @@ describe("HelpComponent", () => {
       sleepyheads().map((entry) =>
         within(entry).getByRole("presentation").getAttribute("src"),
       ),
-    ).toEqual(SLEEPER_KINDS.map((kind) => PICTURES.sleepers[kind]));
+    ).toEqual(SLEEPER_KINDS.map((kind) => PICTURES[kind]));
   });
 
   it("sets out what each wake and a cleared wave score", async () => {

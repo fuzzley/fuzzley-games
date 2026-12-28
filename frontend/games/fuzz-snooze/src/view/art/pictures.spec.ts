@@ -1,10 +1,9 @@
 import { type DrawCommand, type Point, shifted } from "@fz/phaser/shapes";
 import { frameNamed } from "@fz/phaser/testing/pure";
-import { SLEEPER_KINDS } from "../../rules/flocks/kinds";
+import { SLEEPER_KINDS, type SleeperKind } from "../../rules/flocks/kinds";
 import { bodyDrawing } from "./bodies";
 import { eyesDrawing } from "./eyes";
 import { type Eyes, FACES } from "./frame_names";
-import type { Fuzzball } from "./fuzzballs";
 import { PICTURE_FRAMES, pictureFrames } from "./pictures";
 import {
   FRAMES,
@@ -16,17 +15,12 @@ import {
 /** The pictures as the specs draw them. */
 const PICTURES = pictureFrames(SPEC_PALETTE, SPEC_SCALE);
 
-/** Each picture's frame, whom it shows, and the eyes they wear. */
-const SHOWN: readonly (readonly [
-  frame: string,
-  fuzzball: Fuzzball,
-  eyes: Eyes,
-])[] = [
-  ...SLEEPER_KINDS.map(
-    (kind) => [PICTURE_FRAMES.sleepers[kind], kind, "blink"] as const,
-  ),
-  [PICTURE_FRAMES.you, "you", "rest"],
-];
+/** Each picture's frame, and the kind of sleeper it shows. */
+const SHOWN: readonly (readonly [frame: string, kind: SleeperKind])[] =
+  SLEEPER_KINDS.map((kind) => [PICTURE_FRAMES[kind], kind]);
+
+/** The eyes each of them wears. */
+const SHUT: Eyes = "blink";
 
 /** Returns where a body's middle is in a drawing that starts with its shapes: its disc's, the last of them. */
 function bodyMiddle(
@@ -39,13 +33,10 @@ function bodyMiddle(
 }
 
 describe("PICTURE_FRAMES", () => {
-  it("names a frame of its own for each kind of sleeper and for you, none of them the scene's", () => {
-    const pictures = [
-      ...Object.values(PICTURE_FRAMES.sleepers),
-      PICTURE_FRAMES.you,
-    ];
+  it("names a frame of its own for each kind of sleeper, none of them the scene's", () => {
+    const pictures = Object.values(PICTURE_FRAMES);
 
-    expect(new Set([...FRAMES, ...pictures]).size).toBe(FRAMES.length + 6);
+    expect(new Set([...FRAMES, ...pictures]).size).toBe(FRAMES.length + 5);
   });
 });
 
@@ -63,25 +54,22 @@ describe("pictureFrames", () => {
   });
 
   it.each(SHOWN)(
-    "draws %s whole: %s at rest, wearing the %s eyes on its body",
-    (frame, fuzzball, eyes) => {
+    "draws %s whole: the %s at rest, its eyes shut on its body",
+    (frame, kind) => {
       const { commands } = frameNamed(PICTURES, frame);
-      const body = bodyDrawing(fuzzball, 0, SPEC_PALETTE, SPEC_SCALE);
+      const body = bodyDrawing(kind, 0, SPEC_PALETTE, SPEC_SCALE);
       const middle = bodyMiddle(commands, body.length);
 
       expect(commands).toEqual(
-        [...body, ...eyesDrawing(eyes, SPEC_SCALE)].map((command) =>
+        [...body, ...eyesDrawing(SHUT, SPEC_SCALE)].map((command) =>
           shifted(command, middle),
         ),
       );
     },
   );
 
-  it("shows each sleeper in the eyes the scene gives one asleep, and you in those it gives you awake", () => {
-    expect(SHOWN.map(([, , eyes]) => `eyes-${eyes}`)).toEqual([
-      ...SLEEPER_KINDS.map(() => FACES.asleep),
-      FACES.open,
-    ]);
+  it("shows each in the eyes the scene gives a sleeper asleep", () => {
+    expect(`eyes-${SHUT}`).toBe(FACES.asleep);
   });
 
   it.each(SHOWN)("centers %s in its picture, to 3% of it", (frame) => {

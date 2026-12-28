@@ -172,7 +172,7 @@ export class BoardComponent {
 
   private readonly picturesState = signal<(() => Pictures) | null>(null);
 
-  /** What returns the fuzzballs' pictures as the scene last drew them, or null before it has. It encodes them as it is first called, so call it only as they are shown. */
+  /** What returns the sleepers' pictures as the scene last drew them, or null before it has. It encodes them as it is first called, so call it only as they are shown. */
   readonly pictures = this.picturesState.asReadonly();
 
   /** Takes each drawing's pictures: the first at once, and a later one once the scene's art has settled. */

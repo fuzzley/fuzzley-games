@@ -52,11 +52,7 @@ describe("atlasFrames", () => {
     const names = atlasFrames(SPEC_PALETTE, SPEC_SCALE).map(({ name }) => name);
 
     expect([...names].sort()).toEqual(
-      [
-        ...FRAMES,
-        ...Object.values(PICTURE_FRAMES.sleepers),
-        PICTURE_FRAMES.you,
-      ].sort(),
+      [...FRAMES, ...Object.values(PICTURE_FRAMES)].sort(),
     );
   });
 

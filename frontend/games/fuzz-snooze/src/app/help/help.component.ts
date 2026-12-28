@@ -64,7 +64,7 @@ export class HelpComponent {
   /** The way the player slides by touch. */
   readonly way = input.required<TouchWay>();
 
-  /** The pictures of the fuzzballs, or null before the scene has drawn them. */
+  /** The pictures of the sleepers, or null before the scene has drawn them. */
   readonly pictures = input<Pictures | null>(null);
 
   /** Emitted when the dialog asks to close. */

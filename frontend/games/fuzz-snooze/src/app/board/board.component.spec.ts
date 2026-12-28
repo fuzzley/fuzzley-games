@@ -363,10 +363,10 @@ describe("BoardComponent", () => {
       expect(game.takeSounds()).toEqual([]);
     });
 
-    it("hands on the pictures of the fuzzballs the scene draws", async () => {
+    it("hands on the pictures of the sleepers the scene draws", async () => {
       const { component } = await runBoardScene();
 
-      expect(component.pictures()?.().you).toMatch(/^data:image\/png/);
+      expect(component.pictures()?.().light).toMatch(/^data:image\/png/);
     });
 
     it("hands the scene the page's colors", async () => {

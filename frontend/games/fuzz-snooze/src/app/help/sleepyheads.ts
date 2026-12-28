@@ -45,7 +45,7 @@ export function sleepyheadEntries(
   return helpEntries(
     SLEEPER_KINDS,
     (kind) => SLEEPYHEADS[kind],
-    pictures?.sleepers,
+    pictures ?? undefined,
   );
 }
 
