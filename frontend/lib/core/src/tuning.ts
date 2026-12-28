@@ -20,7 +20,8 @@ export interface FeelFile<Id extends string = string> {
 
 /**
  * Describes a game's feel as its debug menu tunes it: its numbers as
- * designed, the files they are spread from, and how its sliders step.
+ * designed, the files they are spread from, and how its sliders are named,
+ * run and step.
  */
 export interface TunedFeel<Id extends string> {
   /** The feel's numbers as the design sets them, where each slider starts, none of them 0. */
@@ -29,8 +30,12 @@ export interface TunedFeel<Id extends string> {
   readonly folder: string;
   /** The files the feel is spread from, in its order. */
   readonly files: readonly FeelFile<Id>[];
+  /** The name each number's slider shows, in words. */
+  readonly names: Readonly<Record<Id, string>>;
   /** How many times the design's number a slider runs to, the range its step crosses. */
   readonly mostTimes: number;
+  /** Returns whether a number is a share of a whole, past all of which it means nothing, so its slider stops at 1. */
+  readonly isShare: (id: Id) => boolean;
   /** Returns whether a number counts whole things, so its slider steps a whole one at a time at the least. */
   readonly countsWhole: (id: Id) => boolean;
   /**
@@ -47,18 +52,22 @@ export interface TunedFeel<Id extends string> {
 }
 
 /**
- * Writes a game's feel in the words its debug menu shows: each number to
- * its slider's step, and the lines of the feel's files a tuning would
- * replace.
+ * Gives a game's debug menu the slider of each number of its feel, and
+ * writes the feel in the words the menu shows: each number to its slider's
+ * step, and the lines of the feel's files a tuning would replace.
  */
 export interface FeelWords<Id extends string> {
   /**
-   * Returns the step of a number's slider: the power of ten that crosses
-   * its range in a hundred steps or more, or a finer one the design's
-   * number needs to lie on a step, where the feel says, and a whole one at
-   * the least for a count.
+   * Returns the slider of a number. It runs from one step, never 0, since
+   * some numbers divide, to `mostTimes` the design's number, or to 1 for a
+   * share that would pass it. A number below 0, such as a turn to one side,
+   * runs from `mostTimes` it to as far above 0.
+   *
+   * It steps by the power of ten that crosses its range in a hundred steps
+   * or more, or a finer one the design's number needs to lie on a step,
+   * where the feel says, and a whole one at the least for a count.
    */
-  readonly stepOf: (id: Id) => number;
+  readonly sliderOf: (id: Id) => TuningSlider<Id>;
   /** Returns a number of the feel as the debug menu writes it, to its slider's step: "120", "0.07". */
   readonly writtenOf: (id: Id, value: number) => string;
   /**
@@ -75,11 +84,12 @@ export interface FeelWords<Id extends string> {
 /** How many steps a slider takes over its range at the least, but where the design's number needs finer ones, or a count's, which steps whole things. */
 const LEAST_STEPS = 100;
 
-/** Returns the words a game's debug menu shows its feel in. */
+/** Returns the sliders and the words a game's debug menu shows its feel in. */
 export function feelWords<Id extends string>(
   feel: TunedFeel<Id>,
 ): FeelWords<Id> {
-  const { design, folder, files, mostTimes, countsWhole, placeOf } = feel;
+  const { design, folder, files, names, mostTimes, isShare } = feel;
+  const { countsWhole, placeOf } = feel;
   const stepOf = (id: Id): number => {
     const value = Math.abs(design[id]);
     const crossing = Math.floor(Math.log10((mostTimes * value) / LEAST_STEPS));
@@ -87,6 +97,13 @@ export function feelWords<Id extends string>(
       placeOf === undefined ? crossing : Math.min(crossing, placeOf(value));
     const step = 10 ** place;
     return countsWhole(id) ? Math.max(1, step) : step;
+  };
+  const sliderOf = (id: Id): TuningSlider<Id> => {
+    const step = stepOf(id);
+    const far = roundedTo(mostTimes * design[id], step);
+    const [least, most] =
+      far < 0 ? [far, -far] : [step, isShare(id) ? Math.min(1, far) : far];
+    return { id, name: names[id], least, most, step };
   };
   const writtenOf = (id: Id, value: number): string =>
     String(roundedTo(value, stepOf(id)));
@@ -108,7 +125,7 @@ export function feelWords<Id extends string>(
       ? `// ${folder}: no number moved off the design's`
       : blocks.join("\n\n");
   };
-  return { stepOf, writtenOf, tuningLines };
+  return { sliderOf, writtenOf, tuningLines };
 }
 
 /**

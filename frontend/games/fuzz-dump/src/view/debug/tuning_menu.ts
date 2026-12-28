@@ -8,12 +8,7 @@
 // chunk loads it.
 
 import { isKeyOf, keysOf, pick, recordOf } from "@fz/core/records";
-import {
-  type TuningSlider,
-  feelWords,
-  lastPlaceOf,
-  roundedTo,
-} from "@fz/core/tuning";
+import { type TuningSlider, feelWords, lastPlaceOf } from "@fz/core/tuning";
 import { PINNED_TIMING, type Timing } from "../../rules/timing";
 import { TOUCH_FEEL } from "../input/touch";
 import { PINNED_LIFE_FEEL } from "../life/life_feel";
@@ -75,9 +70,6 @@ const SHARES: ReadonlySet<TunedId> = new Set([
   "worryLook",
 ]);
 
-/** How many times the design's number a slider runs to. */
-const MOST_TIMES = 3;
-
 /** The finest place a slider steps by for the design's number to lie on a step, a thousandth. */
 const FINEST_PLACE = -3;
 
@@ -134,18 +126,20 @@ const TABLE_POWERS = [
 ] as const satisfies readonly TunedId[];
 
 /**
- * The words the debug menu shows the numbers in, each to its slider's step:
- * the power of ten that crosses its range, or the finer one the design's
- * number needs to lie on a step, to a thousandth. Of its lines, only the
- * one saying no number moved is written, as two of the records hold tables
- * and records of numbers, which it writes no line for, so it is handed no
- * file.
+ * The debug menu's sliders over the numbers, and the words it shows them in,
+ * each to its slider's step: the power of ten that crosses its range, or the
+ * finer one the design's number needs to lie on a step, to a thousandth. Of
+ * its lines, only the one saying no number moved is written, as two of the
+ * records hold tables and records of numbers, which it writes no line for,
+ * so it is handed no file.
  */
 const WORDS = feelWords({
   design: TUNED_DESIGN,
   folder: "src/",
   files: [],
-  mostTimes: MOST_TIMES,
+  names: SLIDER_NAMES,
+  mostTimes: 3,
+  isShare: (id) => SHARES.has(id),
   countsWhole,
   placeOf: (value) => lastPlaceOf(value, FINEST_PLACE),
 });
@@ -193,16 +187,7 @@ export const TUNING_SLIDERS: readonly TuningSlider<TunedId>[] = [
   ...VIEW_FILES,
 ]
   .flatMap(({ ids }) => ids)
-  .map((id) => {
-    const step = WORDS.stepOf(id);
-    return {
-      id,
-      name: SLIDER_NAMES[id],
-      least: step,
-      most: mostOf(id, step),
-      step,
-    };
-  });
+  .map(WORDS.sliderOf);
 
 /** Returns a number in its unit, as the debug menu writes it beside its slider: "150 ms", "2.5 px", "1.5 squares", "0.88". */
 export function formatTuning(id: TunedId, value: number): string {
@@ -271,12 +256,6 @@ function writtenValue(value: unknown): string {
     ([key, item]) => `${key}: ${writtenValue(item)}`,
   );
   return `{ ${entries.join(", ")} }`;
-}
-
-/** Returns the top of a number's slider: three times the design's number, but all of a share at the most. */
-function mostOf(id: TunedId, step: number): number {
-  const most = roundedTo(MOST_TIMES * TUNED_DESIGN[id], step);
-  return SHARES.has(id) ? Math.min(1, most) : most;
 }
 
 /** Returns whether a number counts whole things. */

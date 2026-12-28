@@ -6,12 +6,7 @@
 // straight back in, file by file. Only the debug menu's chunk loads it.
 
 import { keysOf } from "@fz/core/records";
-import {
-  type FeelFile,
-  type TuningSlider,
-  feelWords,
-  roundedTo,
-} from "@fz/core/tuning";
+import { type FeelFile, type TuningSlider, feelWords } from "@fz/core/tuning";
 import { FEEL, type FeelTuning } from "../timeline/config/feel";
 import { AFTER_AND_AUDIO_FEEL } from "../timeline/config/feel/after_and_audio";
 import { DESIGN_MOTION_FEEL } from "../timeline/config/feel/design_motion";
@@ -83,9 +78,6 @@ const SHARES: ReadonlySet<keyof FeelTuning> = new Set([
   "gustLift",
 ]);
 
-/** How many times the design's number a slider runs to. */
-const MOST_TIMES = 3;
-
 /** The units of the feel's numbers, by the ending of their names, as the debug menu writes them. */
 const UNITS = [
   ["Ms", "ms"],
@@ -136,16 +128,18 @@ const FEEL_FILES: readonly FeelFile<keyof FeelTuning>[] = [
 ];
 
 /**
- * The words the debug menu shows the feel in, each number to its slider's
- * step: the power of ten that crosses its range, though a design's number
- * may then lie between two steps, as the refused swap's reach, a third,
- * does.
+ * The debug menu's sliders over the feel, and the words it shows it in, each
+ * number to its slider's step: the power of ten that crosses its range,
+ * though a design's number may then lie between two steps, as the refused
+ * swap's reach, a third, does.
  */
 const WORDS = feelWords({
   design: FEEL,
   folder: FEEL_FOLDER,
   files: FEEL_FILES,
-  mostTimes: MOST_TIMES,
+  names: SLIDER_NAMES,
+  mostTimes: 3,
+  isShare: (id) => SHARES.has(id),
   countsWhole,
 });
 
@@ -156,16 +150,7 @@ const WORDS = feelWords({
  * divide, to three times the design's number, or all of a share.
  */
 export const TUNING_SLIDERS: readonly TuningSlider<keyof FeelTuning>[] =
-  FEEL_FILES.flatMap(({ ids }) => ids).map((id) => {
-    const step = WORDS.stepOf(id);
-    return {
-      id,
-      name: SLIDER_NAMES[id],
-      least: step,
-      most: mostOf(id, step),
-      step,
-    };
-  });
+  FEEL_FILES.flatMap(({ ids }) => ids).map(WORDS.sliderOf);
 
 /** Returns a number of the feel in its unit, as the debug menu writes it beside its slider: "120 ms", "2.5 px", "0.4 squares", "1.14". */
 export function formatTuning(id: keyof FeelTuning, value: number): string {
@@ -176,12 +161,6 @@ export function formatTuning(id: keyof FeelTuning, value: number): string {
 
 /** Returns the lines of `FEEL`'s files a tuning would replace, under a comment naming each file, or a line saying no number has moved. */
 export const tuningLines: (tuned: FeelTuning) => string = WORDS.tuningLines;
-
-/** Returns the top of a number's slider: three times the design's number, but all of a share at the most. */
-function mostOf(id: keyof FeelTuning, step: number): number {
-  const most = roundedTo(MOST_TIMES * FEEL[id], step);
-  return SHARES.has(id) ? Math.min(1, most) : most;
-}
 
 /** Returns whether a number of the feel counts whole things. */
 function countsWhole(id: keyof FeelTuning): boolean {

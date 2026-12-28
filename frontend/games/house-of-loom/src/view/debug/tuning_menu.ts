@@ -11,7 +11,6 @@ import {
   type TuningSlider,
   feelWords,
   lastPlaceOf,
-  roundedTo,
 } from "@fz/core/tuning";
 import { FEEL, type FeelTuning } from "../moment/feel";
 import { DRESSING_FEEL } from "../moment/feel/dressing";
@@ -62,9 +61,6 @@ const SHARES: ReadonlySet<keyof FeelTuning> = new Set([
   "ringOpacity",
 ]);
 
-/** How many times the design's number a slider runs to. */
-const MOST_TIMES = 3;
-
 /** The finest power of ten a slider steps by, as finely as `FEEL` writes a number. */
 const FINEST_PLACE = -6;
 
@@ -101,15 +97,17 @@ const FEEL_FILES: readonly FeelFile<keyof FeelTuning>[] = [
 ];
 
 /**
- * The words the debug menu shows the feel in, each number to its slider's
- * step: the power of ten that crosses its range, or a finer one the
- * design's number needs to lie on a step.
+ * The debug menu's sliders over the feel, and the words it shows it in, each
+ * number to its slider's step: the power of ten that crosses its range, or a
+ * finer one the design's number needs to lie on a step.
  */
 const WORDS = feelWords({
   design: FEEL,
   folder: FEEL_FOLDER,
   files: FEEL_FILES,
-  mostTimes: MOST_TIMES,
+  names: SLIDER_NAMES,
+  mostTimes: 3,
+  isShare: (id) => SHARES.has(id),
   countsWhole: (id) => COUNTED.has(id),
   placeOf: (value) => lastPlaceOf(value, FINEST_PLACE),
 });
@@ -123,11 +121,7 @@ const WORDS = feelWords({
  * far the other way.
  */
 export const TUNING_SLIDERS: readonly TuningSlider<keyof FeelTuning>[] =
-  FEEL_FILES.flatMap(({ ids }) => ids).map((id) => {
-    const step = WORDS.stepOf(id);
-    const [least, most] = rangeOf(id, step);
-    return { id, name: SLIDER_NAMES[id], least, most, step };
-  });
+  FEEL_FILES.flatMap(({ ids }) => ids).map(WORDS.sliderOf);
 
 /** Returns a number of the feel as the debug menu writes it beside its slider: "120 ms" for a time, "0.07" for anything else. */
 export function formatTuning(id: keyof FeelTuning, value: number): string {
@@ -137,13 +131,3 @@ export function formatTuning(id: keyof FeelTuning, value: number): string {
 
 /** Returns the lines of `FEEL`'s files a tuning would replace, under a comment naming each file, or a line saying no number has moved. */
 export const tuningLines: (tuned: FeelTuning) => string = WORDS.tuningLines;
-
-/** Returns the ends of a number's slider: from a step to three times the design's number, or all of a share, or for a number below 0, from three times it to as far the other way. */
-function rangeOf(
-  id: keyof FeelTuning,
-  step: number,
-): readonly [least: number, most: number] {
-  const most = roundedTo(MOST_TIMES * FEEL[id], step);
-  if (most < 0) return [most, -most];
-  return [step, SHARES.has(id) ? Math.min(1, most) : most];
-}

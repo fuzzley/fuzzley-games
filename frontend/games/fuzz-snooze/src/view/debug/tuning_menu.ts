@@ -11,7 +11,6 @@ import {
   type TuningSlider,
   feelWords,
   lastPlaceOf,
-  roundedTo,
 } from "@fz/core/tuning";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { PINNED_FEEL } from "../feel";
@@ -63,9 +62,6 @@ const SHARES: ReadonlySet<TunedId> = new Set([
   "puffAlpha",
   "boltJagLeast",
 ]);
-
-/** How many times the design's number a slider runs to. */
-const MOST_TIMES = 3;
 
 /** The finest place a slider steps by for the design's number to lie on a step, a thousandth. */
 const FINEST_PLACE = -3;
@@ -129,15 +125,17 @@ const FILES: readonly FeelFile<TunedId>[] = [
 ];
 
 /**
- * The words the debug menu shows the numbers in, each to its slider's step:
- * the power of ten that crosses its range, or the finer one the design's
- * number needs to lie on a step.
+ * The debug menu's sliders over the numbers, and the words it shows them in,
+ * each to its slider's step: the power of ten that crosses its range, or the
+ * finer one the design's number needs to lie on a step.
  */
 const WORDS = feelWords({
   design: TUNED_DESIGN,
   folder: "src/",
   files: FILES,
-  mostTimes: MOST_TIMES,
+  names: SLIDER_NAMES,
+  mostTimes: 3,
+  isShare: (id) => SHARES.has(id),
   countsWhole: (id) => COUNTED.has(id),
   placeOf: (value) => lastPlaceOf(value, FINEST_PLACE),
 });
@@ -154,14 +152,8 @@ const WORDS = feelWords({
 export const TUNING_SLIDERS: readonly TuningSlider<TunedId>[] = FILES.flatMap(
   ({ ids }) => ids,
 ).map((id) => {
-  const step = WORDS.stepOf(id);
-  return {
-    id,
-    name: SLIDER_NAMES[id],
-    least: LEAST_OF[id] ?? step,
-    most: mostOf(id, step),
-    step,
-  };
+  const slider = WORDS.sliderOf(id);
+  return { ...slider, least: LEAST_OF[id] ?? slider.least };
 });
 
 /** Returns a number in its unit, as the debug menu writes it beside its slider: "800 ms", "1.45 widths", "16°", "0.94". */
@@ -173,9 +165,3 @@ export function formatTuning(id: TunedId, value: number): string {
 
 /** Returns the lines of the rules' and the feel's files a tuning would replace, under a comment naming each file, or a line saying no number has moved. */
 export const tuningLines: (tuned: TunedNumbers) => string = WORDS.tuningLines;
-
-/** Returns the top of a number's slider: three times the design's number, but all of a share at the most. */
-function mostOf(id: TunedId, step: number): number {
-  const most = roundedTo(MOST_TIMES * TUNED_DESIGN[id], step);
-  return SHARES.has(id) ? Math.min(1, most) : most;
-}
