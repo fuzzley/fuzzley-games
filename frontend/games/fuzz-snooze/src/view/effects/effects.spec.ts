@@ -228,6 +228,15 @@ describe("Effects", () => {
 
       expect(drawnAt(effects, 0).fuzzballs.count).toBe(12);
     });
+
+    it("plays nothing out for a wake that names no sleeper", () => {
+      const { fuzzballs, tufts, rings } = playedOut(
+        { ...WAKE, sleeper: null },
+        0,
+      );
+
+      expect([fuzzballs.count, tufts.count, rings.count]).toEqual([0, 0, 0]);
+    });
   });
 
   it.each<{

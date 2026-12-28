@@ -95,6 +95,17 @@ describe("HeldWays", () => {
     expect([wasTap, presses(held)]).toEqual([false, NOTHING]);
   });
 
+  it("makes no tap of one pressed again while held, once a frame has seen it held", () => {
+    const held = new HeldWays();
+    held.press("ArrowLeft", ["left"]);
+    held.takePresses();
+    held.press("ArrowLeft", ["left"]);
+
+    const wasTap = held.release("ArrowLeft");
+
+    expect([wasTap, presses(held)]).toEqual([false, NOTHING]);
+  });
+
   it("asks for nothing by one whose hold is dropped, though no frame has seen it", () => {
     const held = new HeldWays();
     held.press("right button", ["right", "sparks"]);

@@ -146,6 +146,16 @@ describe("GameService", () => {
     }).toEqual({ outcome: "playing", steps: 1, side: 0 });
   });
 
+  it("stays paused until the board is drawn, however soon it is asked to go on", () => {
+    const game = TestBed.inject(GameService);
+    game.setDrawn(false);
+    game.takeUp(kept("normal"));
+
+    game.resume();
+
+    expect(game.outcome()).toBe("paused");
+  });
+
   it("leaves what is held alone when a game under way is asked to go on", () => {
     const game = playingGame();
     const held = TestBed.inject(SHARED_HELD_WAYS);
