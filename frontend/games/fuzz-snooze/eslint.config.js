@@ -12,11 +12,11 @@ import { defineConfig } from "eslint/config";
 
 /**
  * What plays whole games for the specs, and what it sees by, held as the
- * rules are.
+ * rules are. `vitest.config.ts` holds them to a floor of their own.
  *
  * @type {readonly string[]}
  */
-const HELD_AS_RULES = [
+export const HELD_AS_RULES = [
   "src/testing/players/bot.ts",
   "src/testing/players/play.ts",
   "src/testing/players/players.ts",
