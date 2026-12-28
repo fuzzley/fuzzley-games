@@ -1,11 +1,8 @@
 import { clamp } from "@fz/core/math";
 import type { FieldView } from "../../rules/field/field";
-import {
-  NEAREST_NEIGHBOR,
-  NEAREST_WALL,
-  SKY_WIDTH,
-} from "../../rules/field/sky";
+import { NEAREST_WALL, SKY_WIDTH } from "../../rules/field/sky";
 import { STEP_S } from "../../rules/stepper";
+import { type Room, roomFor } from "../../rules/you/slide";
 
 /**
  * Holds the place you are sent to slide to, in widths from the sky's left
@@ -47,34 +44,28 @@ export class SlidePlace {
   read(field: FieldView): number | null {
     if (this.moved !== 0) {
       const asked = this.place ?? field.you.x;
-      const from = withinReach(asked, field);
+      const { left, right } = reachOf(field);
+      const from = clamp(asked, left, right);
       // A place past a napper, such as one that landed on the way since, is
       // kept by a move further past it, and moved back from the napper.
       const isFurtherPast = (asked - from) * this.moved > 0;
-      if (!isFurtherPast) this.place = withinReach(from + this.moved, field);
+      if (!isFurtherPast) this.place = clamp(from + this.moved, left, right);
       this.moved = 0;
     }
     return this.place;
   }
 }
 
-/** Returns a place, brought back to the farthest that one is moved on to where it is past that. */
-function withinReach(x: number, field: FieldView): number {
-  return clamp(x, farthest(field, -1), farthest(field, 1));
-}
-
 /**
- * Returns the farthest place one way that one is moved on to: where you
+ * Returns the farthest place to each side that one is moved on to: where you
  * reach the wall, or a step's slide past where you reach the nearest napper,
  * so you go on sliding at it, which pushes it.
  */
-function farthest({ you, rug, tuning }: FieldView, side: -1 | 1): number {
-  const past = tuning.slideSpeed * STEP_S;
-  let end = side < 0 ? NEAREST_WALL : SKY_WIDTH - NEAREST_WALL;
-  for (const { x } of rug) {
-    const pushing = x - side * (NEAREST_NEIGHBOR - past);
-    const isThatWay = (x - you.x) * side > 0;
-    if (isThatWay && (pushing - end) * side < 0) end = pushing;
-  }
-  return end;
+function reachOf(field: FieldView): Room {
+  const { left, right } = roomFor(field);
+  const past = field.tuning.slideSpeed * STEP_S;
+  return {
+    left: Math.max(NEAREST_WALL, left - past),
+    right: Math.min(SKY_WIDTH - NEAREST_WALL, right + past),
+  };
 }
