@@ -1,3 +1,5 @@
+@use "../styles" as *;
+
 :host {
   display: block;
 }
@@ -32,17 +34,9 @@ dd {
   font-size: var(--fz-font-sm);
 }
 
-// A keycap as the house's How to play draws one.
 kbd {
+  @include keycap;
+
   min-width: 20px;
-  padding: 0 6px;
-  border: 1px solid var(--fz-edge-3);
-  border-bottom-width: 2px;
-  border-radius: var(--fz-radius-sm);
-  background: var(--fz-wash-2);
-  color: var(--fz-text);
-  font-family: var(--fz-font-mono);
-  font-size: var(--fz-font-xs);
-  line-height: 1.6;
   text-align: center;
 }

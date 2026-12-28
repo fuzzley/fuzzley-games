@@ -20,6 +20,7 @@ they carry no prefix. Each mixin's doc comment, in
 - **A small label:** `class="fz-badge"`, or `fz-badge fz-badge-accent`
 - **Text only a screen reader reads:** `class="fz-visually-hidden"`, or the `fz.visually-hidden` mixin
 - **A frosted surface, an icon button, a tap target:** `fz.glass($blur)`, `fz.glass-none` (to clear the blur), `fz.icon-button`, `fz.tap-target`, `fz.transition(…)`, `fz.flex-center`
+- **A key the player presses, shown as its keycap:** `fz.keycap` on its `kbd`, which `fz.help-controls` includes for How to play's table
 - **A dialog's card, its close button, its tiles:** `fz.dialog-card($width)`, `fz.close-button` (`fz.corner-close-button` in the card's corner), `fz.field-label` over a setting, `fz.choice-tile`, `fz.start-tile` for a level a run starts at, `fz.result-card`
 - **How to play's words and keys, and a drawer's settings:** `fz.help-text`, `fz.help-controls`, `fz.setting-fields` (including `<select>` inside `.setting`) and `fz.segmented`, at the top level of the stylesheet of the component that projects them, which the dialog's own rules can't reach
 - **A game's board drawn on a canvas, and its focus ring:** `fz.canvas-board-host` on the board's `:host`, and `fz.board-focus-ring($offset, $application)` on the element the ring is drawn on

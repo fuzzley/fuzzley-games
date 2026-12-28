@@ -158,6 +158,12 @@ describe("the toolkit's mixins", () => {
     );
   });
 
+  it("draw a key as a keycap, thicker at its foot", () => {
+    expect(compiled("@include fz.keycap;")).toBe(
+      ".it{display:inline-block;padding:0 6px;border:1px solid var(--fz-edge-3);border-bottom-width:2px;border-radius:var(--fz-radius-sm);background:var(--fz-wash-2);color:var(--fz-text);font-family:var(--fz-font-mono);font-size:var(--fz-font-xs);line-height:1.6}",
+    );
+  });
+
   it("draw How to play's keys as keycaps", () => {
     expect(compiled("@include fz.help-controls;")).toContain(
       ".it kbd{display:inline-block;padding:0 6px;border:1px solid var(--fz-edge-3);border-bottom-width:2px",

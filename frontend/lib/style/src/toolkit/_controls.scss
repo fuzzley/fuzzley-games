@@ -2,7 +2,8 @@
 @use "layout";
 @use "motion";
 
-// Controls that need a component's markup, which a fragment can't style.
+// Controls, and the keys that work them, that need a component's markup, which
+// a fragment can't style.
 
 /// Styles a borderless button whose whole content is an icon or a glyph,
 /// quiet until the pointer is over it.
@@ -21,4 +22,18 @@
     background: var(--fz-wash-3);
     color: var(--fz-text);
   }
+}
+
+/// Styles a `kbd` as the keycap of a key the player presses.
+@mixin keycap {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--fz-edge-3);
+  border-bottom-width: 2px;
+  border-radius: var(--fz-radius-sm);
+  background: var(--fz-wash-2);
+  color: var(--fz-text);
+  font-family: var(--fz-font-mono);
+  font-size: var(--fz-font-xs);
+  line-height: 1.6;
 }
