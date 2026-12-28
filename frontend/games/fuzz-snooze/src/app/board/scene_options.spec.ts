@@ -14,8 +14,8 @@ import { GameService } from "../play/game.service";
 import { SettingsService } from "../settings/settings.service";
 import { BoardComponent } from "./board.component";
 
-// The scene stands in for the one to come, and hands on no key and no finger,
-// so a spec plays its part with the options the board hands it, noted here.
+// The fake canvas runs no scene, so a spec plays the scene's part with the
+// options the board hands it, noted here.
 
 /** The options the board last made its scene with. */
 const handed = vi.hoisted(() => ({
