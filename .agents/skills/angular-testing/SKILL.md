@@ -143,7 +143,8 @@ above:
   does.
 - **`@fz/core/testing`:** `playUntil()` and `playFor()` play any game with
   a `tick(ms, steer)` a frame (`FRAME_MS`) at a time, in a spec in Node too.
-  `eventsSince()` copies what an `EventLog` holds past a serial.
+  `eventsSince()` copies what an `EventLog` holds past a serial, and
+  `dealing()`, given as `GAME_RANDOM`, deals every game from one seed.
   `variantOfSpec()` gives the variant a spec file is named for in its
   folder, such as the speed a spec of every level plays. `SIM_TIMEOUT_MS`
   is how long a slow `sim` test or `pure` search may take, and

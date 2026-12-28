@@ -52,6 +52,7 @@ Each piece's doc comment says what it takes and what it does.
 ## For specs (`testing`)
 
 - **A spec that plays a game a frame at a time:** `playUntil()`, `playFor()` and `FRAME_MS` from `@fz/core/testing`
+- **A spec whose games are all dealt from one seed:** `dealing(seed)` from `@fz/core/testing`, given as `GAME_RANDOM`
 - **What an event log holds past a serial, as copies a spec may keep:** `eventsSince(log, serial)` from `@fz/core/testing`
 - **A spec file that plays the variant it is named for:** `variantOfSpec(import.meta.filename, variants, folder)` from `@fz/core/testing`
 - **How long a slow spec may take, and a benchmark's times:** `SIM_TIMEOUT_MS` from `@fz/core/testing`, for a `sim` test or a `pure` search that can run long; `sortedTimes()`, `quantile()` and `described()`, a benchmark's times read at their median and 99th percentile

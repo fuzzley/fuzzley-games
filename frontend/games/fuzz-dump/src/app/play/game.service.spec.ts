@@ -4,6 +4,7 @@ import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
 import { DialogComponent } from "@fz/ui/dialog";
 import { itemAt } from "@fz/core/records";
+import { dealing } from "@fz/core/testing";
 import { render } from "@testing-library/angular";
 import { nodOffMs } from "../../rules/beats/beats";
 import type { Clump } from "../../rules/clumps/clump";
@@ -25,7 +26,7 @@ import type { Records } from "../stats/records";
 import { RecordsService } from "../stats/records.service";
 import { COUNT_STEP_MS } from "./countdown";
 import { GameService } from "./game.service";
-import { goldenSeed, playScripted } from "./testing/scripted";
+import { playScripted } from "./testing/scripted";
 
 /** A short golden game of the new player's, which shakes once and reaches level 3 in its 79 rests. */
 const SHORT = itemAt(goldenGamesOf("new"), 5);
@@ -668,7 +669,7 @@ describe("GameService", () => {
     });
 
     it("says every event's words once, over a whole game", () => {
-      TestBed.overrideProvider(GAME_RANDOM, { useValue: goldenSeed(SHORT) });
+      TestBed.overrideProvider(GAME_RANDOM, { useValue: dealing(SHORT.seed) });
       const game = playingGame();
 
       const frames = playScripted(

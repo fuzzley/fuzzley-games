@@ -4,6 +4,7 @@
 
 import { isSignal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { dealing } from "@fz/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { AnnouncerService } from "@fz/ui/announcer";
 import type { FieldEvent } from "../../rules/field/events";
@@ -17,7 +18,6 @@ import {
   steersIn,
   wordOf,
 } from "../../testing/replay";
-import { dealing } from "../../testing/start_play";
 import { PINNED_FEEL } from "../../view/feel";
 import { SettingsService } from "../settings/settings.service";
 import { RecordsService } from "../stats/records.service";

@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { itemAt } from "@fz/core/records";
+import { dealing } from "@fz/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
@@ -13,7 +14,7 @@ import { COUNT_STEP_MS } from "./countdown";
 import { GameService } from "./game.service";
 import { SAVED_GAME } from "./saved_game";
 import { SavedGameService } from "./saved_game.service";
-import { goldenSeed, playScripted } from "./testing/scripted";
+import { playScripted } from "./testing/scripted";
 
 /** How long a frame of the board takes, as a spec plays one. */
 const FRAME_MS = 16;
@@ -119,7 +120,7 @@ function reload(golden: GoldenGame): void {
   TestBed.configureTestingModule({
     providers: [
       provideMemoryStorage(storage),
-      { provide: GAME_RANDOM, useValue: goldenSeed(golden) },
+      { provide: GAME_RANDOM, useValue: dealing(golden.seed) },
     ],
   });
 }
@@ -222,7 +223,7 @@ describe("SavedGameService", () => {
 
     it("forgets the game once it ends", () => {
       TestBed.overrideProvider(GAME_RANDOM, {
-        useValue: goldenSeed(itemAt(goldenGamesOf("new"), 5)),
+        useValue: dealing(itemAt(goldenGamesOf("new"), 5).seed),
       });
       const game = started();
 

@@ -6,7 +6,6 @@ import type { AnnouncerService } from "@fz/ui/announcer";
 import type { PlayEvent } from "../../../rules/play/events";
 import { stepOf } from "../../../rules/play/steps";
 import { playMsAtStep } from "../../../view/timeline/play_ms";
-import type { GoldenGame } from "../../../testing/golden";
 import type { Script } from "../../../testing/replay";
 import type { GameService } from "../game.service";
 
@@ -20,11 +19,6 @@ const MOST_FRAMES = 500_000;
 export interface PlayedFrame {
   readonly events: readonly PlayEvent[];
   readonly said: string | null;
-}
-
-/** Returns a source of seeds, as `GAME_RANDOM` gives one, from which each new game is dealt a golden game's seed. */
-export function goldenSeed(golden: GoldenGame): () => number {
-  return () => (golden.seed + 0.5) / 2 ** 32;
 }
 
 /**

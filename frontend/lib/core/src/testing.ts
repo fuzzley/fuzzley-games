@@ -53,6 +53,15 @@ export function playFor<Steer>(
   }
 }
 
+/**
+ * Returns a source of random numbers that `randomSeed()` draws one seed from
+ * every time, for a spec to give a game whose every deal is to be that
+ * seed's.
+ */
+export function dealing(seed: number): () => number {
+  return () => (seed >>> 0) / 2 ** 32;
+}
+
 /** Returns what a log holds past a serial, the oldest first, each event a copy, as the log writes a later one over its record. */
 export function eventsSince<E extends NumberedEvent>(
   log: EventLogView<E>,

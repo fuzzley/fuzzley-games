@@ -1,6 +1,8 @@
 import { EventLog } from "./event_log";
+import { randomSeed } from "./random";
 import {
   FRAME_MS,
+  dealing,
   described,
   eventsSince,
   playFor,
@@ -171,6 +173,22 @@ describe("playFor", () => {
       { turn: -1, fire: true },
       { turn: -1, fire: true },
     ]);
+  });
+});
+
+describe("dealing", () => {
+  const seeds = [0, 77, 2 ** 31 - 1, -(2 ** 31), -1];
+
+  it.each(seeds)("has randomSeed() draw the seed %s each time", (seed) => {
+    const random = dealing(seed);
+
+    expect([randomSeed(random), randomSeed(random)]).toEqual([seed, seed]);
+  });
+
+  it.each(seeds)("draws a number from 0 up to 1 for the seed %s", (seed) => {
+    const drawn = dealing(seed)();
+
+    expect(drawn >= 0 && drawn < 1).toBe(true);
   });
 });
 

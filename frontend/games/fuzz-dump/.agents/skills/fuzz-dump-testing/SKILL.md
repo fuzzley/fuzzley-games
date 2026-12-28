@@ -181,9 +181,10 @@ Then:
 - **The shell's specs play whole games through the game service:**
   `playScripted()` (`src/app/play/testing/scripted.ts`) hands it a script's
   commands, such as `goldenScript()`'s, as the board's frames would, and
-  keeps each frame's events and what the announcer said. `goldenSeed()`
-  deals a golden game's seed. `paintArt()` (`src/testing/art_roles.ts`)
-  gives jsdom's page the art's colors, for the clumps' pictures.
+  keeps each frame's events and what the announcer said.
+  `@fz/core/testing`'s `dealing()` deals a golden game's seed. `paintArt()`
+  (`src/testing/art_roles.ts`) gives jsdom's page the art's colors, for the
+  clumps' pictures.
 
 ## The Scripts
 

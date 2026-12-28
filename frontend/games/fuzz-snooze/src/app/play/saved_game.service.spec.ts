@@ -1,4 +1,5 @@
 import { TestBed } from "@angular/core/testing";
+import { dealing } from "@fz/core/testing";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { ConfirmService } from "@fz/ui/confirm";
 import {
@@ -17,7 +18,7 @@ import {
   recordedGame,
   steersIn,
 } from "../../testing/replay";
-import { dealing, playToLanding, startPlay } from "../../testing/start_play";
+import { playToLanding, startPlay } from "../../testing/start_play";
 import { SettingsService } from "../settings/settings.service";
 import { GameService } from "./game.service";
 import { SAVED_GAME } from "./saved_game";
