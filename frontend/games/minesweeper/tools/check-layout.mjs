@@ -19,6 +19,8 @@ import { join } from "node:path";
 import {
   SHAPES,
   checkLayout as checkShapes,
+  liesInside,
+  liesOver,
   namedLayoutProblems,
   runLayoutScript,
   whenAllSettle,
@@ -78,7 +80,8 @@ export function preparePage(difficulty, settings) {
  * turned on end on an upright screen); every square must be square, one size,
  * and at least 22 CSS px (a 24 CSS px pitch); and along each axis the board
  * must lie inside the stage when minimum-size squares fit, or else the stage
- * must scroll. It runs in the page, so it uses nothing from this module.
+ * must scroll. It runs in the page, so it uses nothing from this module;
+ * `liesInside()` and `liesOver()` are sent with it.
  *
  * @returns {string[]}
  */
@@ -121,20 +124,10 @@ export function inspectBoard() {
 
   const stageBox = stage.getBoundingClientRect();
   const barBox = bar.getBoundingClientRect();
-  if (
-    stageBox.left < -0.5 ||
-    stageBox.top < -0.5 ||
-    stageBox.right > innerWidth + 0.5 ||
-    stageBox.bottom > innerHeight + 0.5
-  ) {
+  if (!liesInside(stageBox)) {
     problems.push("The stage runs out of the window.");
   }
-  if (
-    stageBox.left < barBox.right - 0.5 &&
-    barBox.left < stageBox.right - 0.5 &&
-    stageBox.top < barBox.bottom - 0.5 &&
-    barBox.top < stageBox.bottom - 0.5
-  ) {
+  if (liesOver(stageBox, barBox)) {
     problems.push("The stage overlaps the game bar.");
   }
   if (barBox.width <= 0 || barBox.height <= 0) {
@@ -271,6 +264,7 @@ export async function checkMinesweeperLayout(url, runShapes) {
         url,
         ready,
         inspect: inspectBoard,
+        helpers: [liesInside, liesOver],
         before: { run: preparePage, args: [null, null] },
       },
       SHAPES,
@@ -280,6 +274,7 @@ export async function checkMinesweeperLayout(url, runShapes) {
         url,
         ready,
         inspect: inspectBoard,
+        helpers: [liesInside, liesOver],
         before: { run: preparePage, args: ["hard", HARD_SETTINGS] },
       },
       PORTRAIT_SHAPES,

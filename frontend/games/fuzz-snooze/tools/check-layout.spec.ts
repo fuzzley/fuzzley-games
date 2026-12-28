@@ -10,6 +10,8 @@ import {
   SMALLEST,
   dispatchPhaserKey,
   inspectButtonSizes,
+  liesInside,
+  liesOver,
 } from "@fz/dev/layout";
 import { SKY_HEIGHT, SKY_WIDTH } from "../src/rules/field/sky";
 import { SCREENSHOT_API } from "../src/testing/screenshot_api";
@@ -35,7 +37,6 @@ import {
   inspectPage,
   inspectParts,
   inspectStand,
-  liesInside,
   mostOf,
   storedFor,
 } from "./check-layout.mjs";
@@ -844,6 +845,7 @@ describe("checkOf()", () => {
       helpers: [
         askedOf,
         liesInside,
+        liesOver,
         holdsAll,
         inspectStand,
         inspectMost,

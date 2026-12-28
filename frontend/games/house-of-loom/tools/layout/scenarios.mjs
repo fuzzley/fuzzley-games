@@ -6,7 +6,6 @@ import {
   PHASER_CANVAS_READY,
   checkLayout as checkShapes,
   checkTurns,
-  inspectButtonSizes,
   namedLayoutProblems,
   whenAllSettle,
 } from "@fz/dev/layout";
@@ -22,7 +21,7 @@ import {
   loadKeptGame,
   storedGame,
 } from "../stored_game.mjs";
-import { inspectPage } from "./inspect_page.mjs";
+import { INSPECT_HELPERS, inspectPage } from "./inspect_page.mjs";
 import { CARD_SHAPES, LAYOUT_SHAPES, LAYOUT_TURNS } from "./shapes.mjs";
 import {
   DONE_BUTTON,
@@ -88,7 +87,7 @@ export async function checkEach(devtools, url) {
     ready: presses.length === 0 ? ready : `${PRESSED} ${ready}`,
     readyTimeoutMs: READY_TIMEOUT_MS,
     inspect: inspectPage,
-    helpers: [inspectButtonSizes],
+    helpers: INSPECT_HELPERS,
     before: { run: takeUp, args: [stored, shelf, presses] },
   });
   const hats = { tab: "Hats", swatches: false };

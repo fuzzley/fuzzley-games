@@ -3,10 +3,13 @@ import { runInThisContext } from "node:vm";
 import { DevToolsConnection, Page } from "./chrome.ts";
 import { type Answer, FakeBrowser } from "../testing/fake_browser.ts";
 import {
+  type Edges,
   type Patience,
   type Settled,
   barOutOfWindow,
   inspectButtonSizes,
+  liesInside,
+  liesOver,
   patienceFor,
   settleTurn,
 } from "./layout_page.ts";
@@ -244,6 +247,69 @@ describe("settleTurn, as a page runs it", () => {
 
     expect(settledAs()).toEqual({ outcome: "timeout", ms: 5000, frames: 0 });
   });
+});
+
+describe("liesInside", () => {
+  const ROOM: Edges = { left: 10, top: 20, right: 110, bottom: 220 };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("passes a rectangle on the other's edges, or past them by half a pixel", () => {
+    const past = { left: 9.5, top: 19.5, right: 110.5, bottom: 220.5 };
+
+    expect([ROOM, past].map((at) => liesInside(at, ROOM))).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it.each<[keyof Edges, number]>([
+    ["left", 9.4],
+    ["top", 19.4],
+    ["right", 110.6],
+    ["bottom", 220.6],
+  ])("fails one further past the other's %s edge", (edge, at) => {
+    expect(liesInside({ ...ROOM, [edge]: at }, ROOM)).toBe(false);
+  });
+
+  it("holds a rectangle to the window where no other is given", () => {
+    vi.stubGlobal("innerWidth", 110);
+    vi.stubGlobal("innerHeight", 220);
+
+    expect([
+      liesInside(ROOM),
+      liesInside({ ...ROOM, right: 111 }),
+      liesInside({ ...ROOM, bottom: 221 }),
+      liesInside({ ...ROOM, left: -1 }),
+      liesInside({ ...ROOM, top: -1 }),
+    ]).toEqual([true, false, false, false, false]);
+  });
+});
+
+describe("liesOver", () => {
+  const CARD: Edges = { left: 10, top: 20, right: 110, bottom: 220 };
+
+  it.each<[string, Edges]>([
+    ["over its corner", { left: 109.4, top: 219.4, right: 200, bottom: 300 }],
+    ["inside it", { left: 40, top: 50, right: 60, bottom: 70 }],
+    ["round it", { left: 0, top: 0, right: 200, bottom: 300 }],
+  ])("says a rectangle %s lies over it, whichever comes first", (_, at) => {
+    expect([liesOver(CARD, at), liesOver(at, CARD)]).toEqual([true, true]);
+  });
+
+  it.each<[string, Edges]>([
+    ["left of", { left: 0, top: 20, right: 10.5, bottom: 220 }],
+    ["right of", { left: 109.5, top: 20, right: 200, bottom: 220 }],
+    ["above", { left: 10, top: 0, right: 110, bottom: 20.5 }],
+    ["below", { left: 10, top: 219.5, right: 110, bottom: 300 }],
+  ])(
+    "says one %s it, by half a pixel over at most, doesn't, whichever comes first",
+    (_, at) => {
+      expect([liesOver(CARD, at), liesOver(at, CARD)]).toEqual([false, false]);
+    },
+  );
 });
 
 describe("barOutOfWindow", () => {

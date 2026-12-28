@@ -43,6 +43,8 @@ import {
   checkPhaserLayout,
   dispatchPhaserKey,
   inspectButtonSizes,
+  liesInside,
+  liesOver,
   namedLayoutProblems,
   runLayoutScript,
   whenAllSettle,
@@ -286,26 +288,9 @@ export function askedOf(width, height) {
 }
 
 /**
- * Returns whether a rectangle lies inside another, to half a pixel. It runs
- * in the page, so it uses nothing from this module.
- *
- * @param {DOMRect} inner
- * @param {{ left: number, top: number, right: number, bottom: number }} outer
- * @returns {boolean}
- */
-export function liesInside(inner, outer) {
-  return (
-    inner.left >= outer.left - 0.5 &&
-    inner.top >= outer.top - 0.5 &&
-    inner.right <= outer.right + 0.5 &&
-    inner.bottom <= outer.bottom + 0.5
-  );
-}
-
-/**
  * Returns whether an element has room for all it holds: its words, and what
  * stands in it, but for what only a screen reader reads, or no one. It runs
- * in the page, so it uses nothing from this module but `liesInside()`, sent
+ * in the page, so it uses nothing from this module; `liesInside()` is sent
  * with it.
  *
  * @param {Element} element
@@ -327,8 +312,8 @@ export function holdsAll(element) {
  * lies and what the window asks: one missing, or shown where it has no
  * place; not on its own side of the sky, clear of the sky's edge; out of the
  * window; holding more than it has room for; or over another or the bar. It
- * runs in the page, so it uses nothing from this module but `liesInside()`
- * and `holdsAll()`, sent with it.
+ * runs in the page, so it uses nothing from this module but `holdsAll()`,
+ * sent with it, as `liesInside()` and `liesOver()` are.
  *
  * @param {BoardBox} box
  * @param {Asked} asked
@@ -379,8 +364,7 @@ export function inspectParts(box, { beside, keys }, way) {
       (side === "over" && at.bottom <= sky.top + 0.5) ||
       (side === "under" && at.top >= sky.bottom - 0.5);
     if (!clear) problems.push(`${name} doesn't lie ${side} the sky.`);
-    const page = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-    if (!liesInside(at, page)) problems.push(`${name} runs out of the window.`);
+    if (!liesInside(at)) problems.push(`${name} runs out of the window.`);
     if (!holdsAll(part))
       problems.push(`${name} holds more than it has room for.`);
     placed.push({ name, at });
@@ -390,12 +374,7 @@ export function inspectParts(box, { beside, keys }, way) {
   if (bar) placed.push({ name: "The bar", at: bar.getBoundingClientRect() });
   placed.forEach(({ name, at }, index) => {
     for (const other of placed.slice(index + 1)) {
-      if (
-        at.left < other.at.right - 0.5 &&
-        other.at.left < at.right - 0.5 &&
-        at.top < other.at.bottom - 0.5 &&
-        other.at.top < at.bottom - 0.5
-      ) {
+      if (liesOver(other.at, at)) {
         problems.push(`${other.name} lies over ${name}.`);
       }
     }
@@ -409,7 +388,7 @@ export function inspectParts(box, { beside, keys }, way) {
  * it holds; other words in the line; a strip for another way to slide by
  * touch; or another dialog, or one that runs out of the window or cuts off
  * what it holds. It runs in the page, so it uses nothing from this module but
- * `liesInside()` and `holdsAll()`, sent with it.
+ * `holdsAll()`, sent with it, as `liesInside()` is.
  *
  * @param {Stand} stand
  * @returns {string[]}
@@ -471,8 +450,7 @@ export function inspectStand({ way, card, line, dialog }) {
   if (!opened || !dialog) return problems;
   const sheet = opened.querySelector(".card");
   if (!sheet) return [...problems, "The dialog open has no card to measure."];
-  const page = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-  if (!liesInside(sheet.getBoundingClientRect(), page)) {
+  if (!liesInside(sheet.getBoundingClientRect())) {
     problems.push("The dialog open runs out of the window.");
   }
   const scrollsDown = ["auto", "scroll"].includes(
@@ -696,6 +674,7 @@ export function checkOf(url, api, pass) {
     helpers: [
       askedOf,
       liesInside,
+      liesOver,
       holdsAll,
       inspectStand,
       inspectMost,

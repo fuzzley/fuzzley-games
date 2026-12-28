@@ -22,6 +22,7 @@ import {
 import {
   type Patience,
   barOutOfWindow,
+  liesInside,
   patienceFor,
   scrolling,
   settle,
@@ -64,7 +65,12 @@ export {
   readRect,
   sidePanelDeck,
 } from "./board_page.ts";
-export { inspectButtonSizes } from "./layout_page.ts";
+export {
+  type Edges,
+  inspectButtonSizes,
+  liesInside,
+  liesOver,
+} from "./layout_page.ts";
 export {
   type PhaserKeyPress,
   clickResumeButton,
@@ -617,6 +623,6 @@ async function inspect(
     ? await page.evaluateWith(helpers, check.inspect, board.box)
     : await page.evaluateWith(helpers, check.inspect);
   const scrolls = await page.evaluate(scrolling);
-  const bar = await page.evaluate(barOutOfWindow);
+  const bar = await page.evaluateWith([liesInside], barOutOfWindow);
   return [...scrolls, ...bar, ...board.problems, ...deck, ...own];
 }

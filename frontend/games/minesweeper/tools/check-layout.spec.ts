@@ -4,6 +4,8 @@ import {
   type LayoutProblem,
   SHAPES,
   type Shape,
+  liesInside,
+  liesOver,
 } from "@fz/dev/layout";
 import { recordingPrinter } from "@fz/dev/script";
 import {
@@ -347,6 +349,7 @@ describe("checkMinesweeperLayout", () => {
       readonly url: string;
       readonly shapes: readonly Shape[];
       readonly args: readonly unknown[];
+      readonly helpers: LayoutCheck["helpers"];
     }[] = [];
     const runShapes = (
       check: LayoutCheck<Parameters<typeof preparePage>>,
@@ -356,7 +359,7 @@ describe("checkMinesweeperLayout", () => {
         check.before && typeof check.before !== "function"
           ? check.before.args
           : [];
-      calls.push({ url: check.url, shapes, args });
+      calls.push({ url: check.url, shapes, args, helpers: check.helpers });
       const difficulty = args[0];
       return Promise.resolve(
         difficulty === "hard"
@@ -371,11 +374,17 @@ describe("checkMinesweeperLayout", () => {
     );
 
     expect(calls).toEqual([
-      { url: "http://localhost:9010/", shapes: SHAPES, args: [null, null] },
+      {
+        url: "http://localhost:9010/",
+        shapes: SHAPES,
+        args: [null, null],
+        helpers: [liesInside, liesOver],
+      },
       {
         url: "http://localhost:9010/",
         shapes: PORTRAIT_SHAPES,
         args: ["hard", HARD_SETTINGS],
+        helpers: [liesInside, liesOver],
       },
     ]);
     expect(PORTRAIT_SHAPES.map((shape) => shape.name)).toEqual([

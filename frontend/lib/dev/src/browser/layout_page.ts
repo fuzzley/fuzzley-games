@@ -1,6 +1,7 @@
 // The functions a layout check runs in the page, each sent as its source, so
-// each uses nothing from outside itself, and the patience its waits are
-// given; a screenshot script waits for its page to draw with settle() too.
+// each uses nothing from outside itself but those it is sent with, and the
+// patience its waits are given; a screenshot script waits for its page to
+// draw with settle() too.
 // Only a browser runs the functions, so the specs' coverage leaves this file
 // out, though its spec runs all but scrolling() in jsdom.
 
@@ -148,9 +149,51 @@ export function settleTurn(patience: Patience): Promise<Settled> {
   });
 }
 
+/** Says where a rectangle's edges lie in the window, in CSS px, as a `DOMRect` does. */
+export interface Edges {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+/**
+ * Returns whether a rectangle lies inside another, or inside the window where
+ * no other is given, to half a pixel.
+ *
+ * It runs in the page: a game's own inspection calls it by its name, sent
+ * with it as one of the check's `helpers`.
+ */
+export function liesInside(
+  inner: Edges,
+  outer: Edges = { left: 0, top: 0, right: innerWidth, bottom: innerHeight },
+): boolean {
+  return (
+    inner.left >= outer.left - 0.5 &&
+    inner.top >= outer.top - 0.5 &&
+    inner.right <= outer.right + 0.5 &&
+    inner.bottom <= outer.bottom + 0.5
+  );
+}
+
+/**
+ * Returns whether two rectangles lie over each other, by more than half a
+ * pixel both across and down.
+ *
+ * It runs in the page, as {@link liesInside} does.
+ */
+export function liesOver(one: Edges, other: Edges): boolean {
+  return (
+    one.left < other.right - 0.5 &&
+    other.left < one.right - 0.5 &&
+    one.top < other.bottom - 0.5 &&
+    other.top < one.bottom - 0.5
+  );
+}
+
 /**
  * Returns each control of the game bar that runs out of the window, where a
- * player can't reach it. It runs in the page.
+ * player can't reach it. It runs in the page, sent with {@link liesInside}.
  */
 export function barOutOfWindow(): string[] {
   const problems: string[] = [];
@@ -159,12 +202,7 @@ export function barOutOfWindow(): string[] {
   )) {
     const box = control.getBoundingClientRect();
     if (box.width === 0 || box.height === 0) continue;
-    if (
-      box.left < -0.5 ||
-      box.top < -0.5 ||
-      box.right > innerWidth + 0.5 ||
-      box.bottom > innerHeight + 0.5
-    ) {
+    if (!liesInside(box)) {
       // Named as a screen reader names it: its label, its words, its tooltip.
       const name =
         control.getAttribute("aria-label") ??

@@ -38,6 +38,7 @@ import {
   PHASER_CHECKED_AT,
   checkPhaserLayout,
   inspectButtonSizes,
+  liesInside,
   namedLayoutProblems,
   pressPhaserKey,
   readRect,
@@ -154,8 +155,9 @@ export const OUT_OF_MOVES = {
  * shown under 44 CSS px across or down; a figure of the bar cut off
  * by it, or out of the row the bar's figures stand in across the window;
  * and a panel that cuts off what it holds. It runs in the page, so it uses
- * nothing from this module, and reads the board's room with `readRect()`
- * and the buttons with `inspectButtonSizes()`, each sent with it.
+ * nothing from this module, and reads the board's room with `readRect()`,
+ * the buttons with `inspectButtonSizes()` and whether the bar holds its
+ * figures with `liesInside()`, each sent with it.
  *
  * @param {BoardBox} [box]
  * @returns {string[]}
@@ -165,19 +167,6 @@ export function inspectPage(box) {
   const problems = [];
   const leastSquare = 40;
   const leastButton = 44;
-
-  /**
-   * Returns whether a rectangle lies inside another, to half a pixel.
-   *
-   * @param {DOMRect} inner
-   * @param {DOMRect} outer
-   * @returns {boolean}
-   */
-  const inside = (inner, outer) =>
-    inner.left >= outer.left - 0.5 &&
-    inner.top >= outer.top - 0.5 &&
-    inner.right <= outer.right + 0.5 &&
-    inner.bottom <= outer.bottom + 0.5;
 
   // The level kept, or level 1 where none was, as a new player begins, in
   // play, or ended as the check ended it.
@@ -271,8 +260,8 @@ export function inspectPage(box) {
   if (bar && status) {
     for (const figure of figures) {
       if (
-        !inside(figure.getBoundingClientRect(), status) ||
-        !inside(figure.getBoundingClientRect(), bar)
+        !liesInside(figure.getBoundingClientRect(), status) ||
+        !liesInside(figure.getBoundingClientRect(), bar)
       ) {
         problems.push(
           `The bar cuts off its ${figure.className.replace("figure ", "")} figure.`,
@@ -308,6 +297,9 @@ export function inspectPage(box) {
   }
   return problems;
 }
+
+/** What {@link inspectPage} calls by name in the page. */
+const INSPECT_HELPERS = [inspectButtonSizes, liesInside];
 
 /**
  * Says, in the page before its own scripts, that it shows the level a new
@@ -421,7 +413,7 @@ async function checkEach(devtools, url) {
     readyTimeoutMs: CARD_TIMEOUT_MS,
     board: BOARD,
     inspect: inspectPage,
-    helpers: [inspectButtonSizes],
+    helpers: INSPECT_HELPERS,
     before: {
       run: keepEndingRun,
       args: [
@@ -443,7 +435,7 @@ async function checkEach(devtools, url) {
       ready: PHASER_CANVAS_READY,
       board: BOARD_AS_LEVEL_BEGINS,
       inspect: inspectPage,
-      helpers: [inspectButtonSizes],
+      helpers: INSPECT_HELPERS,
       before: keepingNone,
     }),
     checkPhaserLayout(devtools, cleared),

@@ -321,6 +321,16 @@ describe("checkLayout", () => {
     ]);
   });
 
+  it("sends the check of the game bar with what it calls in the page", async () => {
+    const browser = browserFinding([]);
+
+    await checkLayout(new DevToolsConnection(browser), CHECK, ROOMY);
+
+    expect(evaluatedWith(browser, BAR)).toEqual([
+      expect.stringContaining("const liesInside ="),
+    ]);
+  });
+
   it("does what the check has a player do once the page has drawn, and inspects it once it has settled from that", async () => {
     const browser = browserFinding([]);
 

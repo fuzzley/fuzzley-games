@@ -1,9 +1,12 @@
 // Browser-evaluated layout inspection function. Runs inside headless Chrome
 // via `page.evaluateWith()`, so every helper MUST remain nested inside
-// `inspectPage()`, or be sent with it, as `inspectButtonSizes()` is, with no
-// other import or module-scope reference.
+// `inspectPage()`, or be sent with it, as `INSPECT_HELPERS` is, with no other
+// import or module-scope reference.
 
-import { inspectButtonSizes } from "@fz/dev/layout";
+import { inspectButtonSizes, liesInside, liesOver } from "@fz/dev/layout";
+
+/** What {@link inspectPage} calls by name in the page. */
+export const INSPECT_HELPERS = [inspectButtonSizes, liesInside, liesOver];
 
 /**
  * Returns what is wrong with the page beside what `@fz/dev/layout` checks of
@@ -25,8 +28,8 @@ import { inspectButtonSizes } from "@fz/dev/layout";
  * and a visit's tile; a tile under the least the window's shape asks; a tab
  * under 52 CSS px tall or its word cut short; a corner of the stage the
  * scene drew square; and the fuzzball's button off the fuzzball the scene
- * drew. It runs in the page, so it uses nothing from this module but
- * `inspectButtonSizes()`, which is sent with it.
+ * drew. It runs in the page, so it uses nothing from this module;
+ * {@link INSPECT_HELPERS} are sent with it.
  *
  * @returns {string[]}
  */
@@ -47,39 +50,6 @@ export function inspectPage() {
   // a share of its width: the fuzzball breathes, and its fluff and a seat
   // move it a little in its box.
   const furSlack = 0.15;
-
-  /**
-   * Returns whether a rectangle lies inside another, to half a pixel.
-   *
-   * @param {DOMRect} inner
-   * @param {DOMRect} outer
-   * @returns {boolean}
-   */
-  const inside = (inner, outer) =>
-    inner.left >= outer.left - 0.5 &&
-    inner.top >= outer.top - 0.5 &&
-    inner.right <= outer.right + 0.5 &&
-    inner.bottom <= outer.bottom + 0.5;
-
-  /**
-   * Returns whether two rectangles share more than half a pixel's width.
-   *
-   * @param {DOMRect} a
-   * @param {DOMRect} b
-   * @returns {boolean}
-   */
-  const overlaps = (a, b) =>
-    a.left < b.right - 0.5 &&
-    b.left < a.right - 0.5 &&
-    a.top < b.bottom - 0.5 &&
-    b.top < a.bottom - 0.5;
-
-  /**
-   * Returns the window's bounding rectangle.
-   *
-   * @returns {DOMRect}
-   */
-  const windowRect = () => new DOMRect(0, 0, innerWidth, innerHeight);
 
   /**
    * Returns where an element's words run and where it lies, where they run
@@ -233,10 +203,10 @@ export function inspectPage() {
         `The stage's canvas draws ${canvas.width} by ${canvas.height} pixels for ${drawn.width} by ${drawn.height} CSS px at ${devicePixelRatio}×.`,
       );
     }
-    if (!inside(stage, windowRect())) {
+    if (!liesInside(stage)) {
       problems.push(`The stage, ${said(stage)}, runs out of the window.`);
     }
-    if (!inside(stage, drawn)) {
+    if (!liesInside(stage, drawn)) {
       problems.push(`The stage, ${said(stage)}, runs off its canvas.`);
     }
     if (stage.width < leastStage - 0.5 || stage.height < leastStage - 0.5) {
@@ -252,17 +222,17 @@ export function inspectPage() {
     ];
     for (const [name, selector] of others) {
       const other = document.querySelector(selector)?.getBoundingClientRect();
-      if (other && overlaps(stage, other)) {
+      if (other && liesOver(stage, other)) {
         problems.push(`The stage lies under the ${name}.`);
       }
     }
     for (const [corner, at] of shown("app-stage .corner")) {
-      if (!inside(at, stage)) {
+      if (!liesInside(at, stage)) {
         problems.push(`The ${nameOf(corner)} button lies off the stage.`);
       }
     }
     for (const [spot, at] of shown("app-stage .spot")) {
-      if (!inside(at, stage)) {
+      if (!liesInside(at, stage)) {
         problems.push(`The button for "${nameOf(spot)}" lies off the stage.`);
       }
     }
@@ -278,7 +248,7 @@ export function inspectPage() {
     const card = document.querySelector("app-house-card dialog[open] .card");
     if (!card) return;
     const cardAt = card.getBoundingClientRect();
-    if (!inside(cardAt, windowRect())) {
+    if (!liesInside(cardAt)) {
       problems.push(`The house card, ${said(cardAt)}, runs out of the window.`);
     }
     const house = card.querySelector(".house")?.getBoundingClientRect();
@@ -287,7 +257,10 @@ export function inspectPage() {
       const at = place.getBoundingClientRect();
       const name = place.querySelector(".name");
       const words = name?.textContent.trim() ?? "";
-      if ((house && !inside(at, house)) || (sewn && !inside(at, sewn))) {
+      if (
+        (house && !liesInside(at, house)) ||
+        (sewn && !liesInside(at, sewn))
+      ) {
         problems.push(
           `The ${words} tile, ${said(at)}, isn't whole on the card.`,
         );
@@ -310,7 +283,7 @@ export function inspectPage() {
   const checkPanel = () => {
     const panel = document.querySelector("app-panel")?.getBoundingClientRect();
     for (const [done, at] of shown("app-panel .side .fz-button")) {
-      if (panel && !inside(at, panel)) {
+      if (panel && !liesInside(at, panel)) {
         problems.push(`${nameOf(done)}, ${said(at)}, lies off the top panel.`);
       }
     }
@@ -328,11 +301,11 @@ export function inspectPage() {
       ),
     ];
     acting.forEach(([name, at], index) => {
-      if (panel && !inside(at, panel)) {
+      if (panel && !liesInside(at, panel)) {
         problems.push(`${name}, ${said(at)}, lies off the top panel.`);
       }
       for (const [other, otherAt] of acting.slice(index + 1)) {
-        if (overlaps(at, otherAt)) {
+        if (liesOver(at, otherAt)) {
           problems.push(
             `${name} and ${other} lie over one another on the top panel.`,
           );
@@ -347,7 +320,7 @@ export function inspectPage() {
    */
   const checkVisitSheets = () => {
     for (const [, at] of atRest("dialog[open] .sheet")) {
-      if (!inside(at, windowRect())) {
+      if (!liesInside(at)) {
         problems.push(
           `The visit's sheet, ${said(at)}, runs out of the window.`,
         );
@@ -366,7 +339,7 @@ export function inspectPage() {
     const [door] = atRest("app-front-door dialog[open] .card");
     if (!door) return;
     const [, doorAt] = door;
-    if (!inside(doorAt, windowRect())) {
+    if (!liesInside(doorAt)) {
       problems.push(
         `The front door's card, ${said(doorAt)}, runs out of the window.`,
       );
@@ -398,7 +371,7 @@ export function inspectPage() {
     ];
     for (const [name, selector] of cards) {
       for (const [card, at] of atRest(selector)) {
-        if (!inside(at, windowRect())) {
+        if (!liesInside(at)) {
           problems.push(`${name}, ${said(at)}, runs out of the window.`);
         }
         const { overflowY } = getComputedStyle(card);
@@ -425,11 +398,11 @@ export function inspectPage() {
     const [welcome] = atRest("app-welcome dialog[open] .card");
     if (!welcome) return;
     const [card, at] = welcome;
-    if (!inside(at, windowRect())) {
+    if (!liesInside(at)) {
       problems.push(`Liana's welcome, ${said(at)}, runs out of the window.`);
     }
     for (const [liana, lianaAt] of atRest("app-welcome dialog[open] .liana")) {
-      if (!inside(lianaAt, windowRect())) {
+      if (!liesInside(lianaAt)) {
         problems.push(
           `Liana, ${said(lianaAt)}, runs out of the window over her welcome.`,
         );

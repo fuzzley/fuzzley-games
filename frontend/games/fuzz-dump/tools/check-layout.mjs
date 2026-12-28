@@ -44,6 +44,8 @@ import {
   checkLayout,
   checkPhaserLayout,
   clickResumeButton,
+  liesInside,
+  liesOver,
   namedLayoutProblems,
   pressPhaserKey,
   readRect,
@@ -176,8 +178,9 @@ export function leastSquare(width, height, touch) {
  * and the line under the board, where it shows, not the words the check
  * kept for it, out of the window, over the board or under anything. It
  * runs in the page, so it uses nothing from this module, and reads the
- * rectangles with `readRect()`, which is sent with it, and the floor with
- * `leastSquare()`, sent as a helper.
+ * rectangles with `readRect()`, which is sent with it, the floor with
+ * `leastSquare()`, and where they lie with `liesInside()` and `liesOver()`,
+ * sent as helpers.
  *
  * @param {BoardBox} [box]
  * @returns {string[]}
@@ -188,31 +191,6 @@ export function inspectPage(box) {
   const tallest = 56;
   /** @type {string[]} */
   const problems = [];
-
-  /**
-   * Returns whether a rectangle lies in the window, to half a pixel.
-   *
-   * @param {DOMRect} at
-   * @returns {boolean}
-   */
-  const inWindow = (at) =>
-    at.left >= -0.5 &&
-    at.top >= -0.5 &&
-    at.right <= innerWidth + 0.5 &&
-    at.bottom <= innerHeight + 0.5;
-
-  /**
-   * Returns whether a rectangle lies inside another, to half a pixel.
-   *
-   * @param {DOMRect} inner
-   * @param {DOMRect} outer
-   * @returns {boolean}
-   */
-  const inside = (inner, outer) =>
-    inner.left >= outer.left - 0.5 &&
-    inner.top >= outer.top - 0.5 &&
-    inner.right <= outer.right + 0.5 &&
-    inner.bottom <= outer.bottom + 0.5;
 
   /**
    * Returns what a screen reader calls an element: its label, or its words.
@@ -306,7 +284,7 @@ export function inspectPage(box) {
         `${nameOf(button)} is ${String(at.height)} CSS px tall, under ${String(tallest)}.`,
       );
     }
-    if (!inWindow(at))
+    if (!liesInside(at))
       problems.push(`${nameOf(button)} runs out of the window.`);
   }
 
@@ -322,9 +300,9 @@ export function inspectPage(box) {
       .querySelector("fz-game-bar .bar")
       ?.getBoundingClientRect();
     if (crowd.closest("fz-game-bar")) {
-      if (!bar || !inside(at, bar))
+      if (!bar || !liesInside(at, bar))
         problems.push("Waiting runs out of the bar.");
-    } else if (!inWindow(at)) {
+    } else if (!liesInside(at)) {
       problems.push("Waiting runs out of the window.");
     } else if (
       box &&
@@ -349,7 +327,7 @@ export function inspectPage(box) {
   } else {
     const at = card.getBoundingClientRect();
     const room = element?.querySelector(".cards")?.getBoundingClientRect();
-    if (!room || !inside(at, room)) {
+    if (!room || !liesInside(at, room)) {
       problems.push("The card runs out of the room around the board.");
     }
     const middleX = at.left + at.width / 2;
@@ -378,7 +356,7 @@ export function inspectPage(box) {
   }
   if (line) {
     const at = line.getBoundingClientRect();
-    if (!inWindow(at)) {
+    if (!liesInside(at)) {
       problems.push("The line under the board runs out of the window.");
     }
     if (box && at.top < box.top + box.height - 0.5) {
@@ -388,19 +366,16 @@ export function inspectPage(box) {
       "app-controls button, app-waiting, fz-game-bar .bar, app-board .card",
     );
     for (const other of others) {
-      const over = other.getBoundingClientRect();
-      if (
-        over.left < at.right - 0.5 &&
-        at.left < over.right - 0.5 &&
-        over.top < at.bottom - 0.5 &&
-        at.top < over.bottom - 0.5
-      ) {
+      if (liesOver(other.getBoundingClientRect(), at)) {
         problems.push(`${overName(other)} lies over the line under the board.`);
       }
     }
   }
   return problems;
 }
+
+/** What {@link inspectPage} calls by name in the page. */
+const INSPECT_HELPERS = [leastSquare, liesInside, liesOver];
 
 /**
  * Keeps a way to play by touch where the game keeps its settings, as
@@ -505,7 +480,7 @@ export function openingCheck(url, touch) {
     ready: PHASER_CANVAS_READY,
     board: BOARD,
     inspect: inspectPage,
-    helpers: [leastSquare],
+    helpers: INSPECT_HELPERS,
     before: { run: keepTouch, args: [SETTINGS.key, settingsOf(touch), touch] },
   };
 }
@@ -540,7 +515,7 @@ export function lineCheck(url, api) {
     readyTimeoutMs: LINE_TIMEOUT_MS,
     board: BOARD,
     inspect: inspectPage,
-    helpers: [leastSquare],
+    helpers: INSPECT_HELPERS,
     before,
   };
 }

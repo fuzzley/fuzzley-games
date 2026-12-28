@@ -9,6 +9,8 @@ import {
   SHAPES,
   SMALLEST,
   clickResumeButton,
+  liesInside,
+  liesOver,
   pressPhaserKey,
   shapesAt,
 } from "@fz/dev/layout";
@@ -650,7 +652,7 @@ describe("lineCheck()", () => {
       readyTimeoutMs: 60_000,
       board: BOARD,
       inspect: inspectPage,
-      helpers: [leastSquare],
+      helpers: [leastSquare, liesInside, liesOver],
       before: {
         run: keepGameAndDrop,
         args: [
@@ -675,7 +677,7 @@ describe("openingCheck()", () => {
       ready: PHASER_CANVAS_READY,
       board: BOARD,
       inspect: inspectPage,
-      helpers: [leastSquare],
+      helpers: [leastSquare, liesInside, liesOver],
       before: {
         run: keepTouch,
         args: [SETTINGS.key, settingsOf("tap"), "tap"],

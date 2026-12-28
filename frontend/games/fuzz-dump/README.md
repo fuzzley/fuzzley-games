@@ -73,8 +73,6 @@ a piece a library holds already, or one another app writes alike.
   - the space kept under How to play's tables (`margin-bottom`, in
     `src/app/help/help.component.scss`), which most games' How to play
     keep alike, for `@fz/style`'s `help-controls`;
-  - the check that a card lies in the room around the board
-    (`tools/check-layout.mjs`), for `@fz/dev/layout`;
   - the cue cursor and the loudest gain kept beside `FrameSounds`
     (`src/scene/board_sounds.ts`), for `@fz/core/frame_sounds`;
   - `numberOf()`, a color's channels as one number, which only
