@@ -17,7 +17,7 @@ import {
   recordedGame,
   steersIn,
 } from "../../testing/replay";
-import { playToLanding, startPlay } from "../../testing/start_play";
+import { dealing, playToLanding, startPlay } from "../../testing/start_play";
 import { SettingsService } from "../settings/settings.service";
 import { GameService } from "./game.service";
 import { SAVED_GAME } from "./saved_game";
@@ -37,8 +37,7 @@ function loadPage(seed = 1): void {
   TestBed.configureTestingModule({
     providers: [
       provideMemoryStorage(storage),
-      // Drawn in the middle of the seed's share of the numbers from 0 to 1.
-      { provide: GAME_RANDOM, useValue: () => (seed + 0.5) / 2 ** 32 },
+      { provide: GAME_RANDOM, useValue: dealing(seed) },
     ],
   });
 }

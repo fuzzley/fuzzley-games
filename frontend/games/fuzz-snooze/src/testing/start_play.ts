@@ -2,6 +2,12 @@ import type { GameService } from "../app/play/game.service";
 import { MOST_FRAME_MS, STEP_MS } from "../rules/stepper";
 import { STILL, type Steer } from "../rules/you/steer";
 
+/** Returns what `GAME_RANDOM` draws from to lay every new game out from one seed. */
+export function dealing(seed: number): () => number {
+  // The middle of the seed's share of the numbers from 0 to 1.
+  return () => (seed + 0.5) / 2 ** 32;
+}
+
 /** Starts the game waiting for the player's first move, as a player holding sparks does. */
 export function startPlay(game: GameService): void {
   game.tick(STEP_MS, { ...STILL, sparks: true }, () => undefined);

@@ -17,6 +17,7 @@ import {
   steersIn,
   wordOf,
 } from "../../testing/replay";
+import { dealing } from "../../testing/start_play";
 import { PINNED_FEEL } from "../../view/feel";
 import { SettingsService } from "../settings/settings.service";
 import { RecordsService } from "../stats/records.service";
@@ -48,10 +49,7 @@ function eventsOf({ marks }: RecordedGame): string {
 /** Returns the service with a recorded game's field on the board, at its speed and from its seed, waiting for the first key. */
 function boardOf({ speed, seed }: RecordedGame): GameService {
   TestBed.configureTestingModule({
-    providers: [
-      // Drawn in the middle of the seed's share of the numbers from 0 to 1.
-      { provide: GAME_RANDOM, useValue: () => (seed + 0.5) / 2 ** 32 },
-    ],
+    providers: [{ provide: GAME_RANDOM, useValue: dealing(seed) }],
   });
   TestBed.inject(SettingsService).update({ speed });
   return TestBed.inject(GameService);

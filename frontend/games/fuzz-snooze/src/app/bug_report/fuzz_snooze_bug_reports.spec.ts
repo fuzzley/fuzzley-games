@@ -20,16 +20,7 @@ import {
   FuzzSnoozeBugReports,
   provideFuzzSnoozeBugReports,
 } from "./fuzz_snooze_bug_reports";
-
-/** Settings a report may hold, each changed from where a player starts. */
-const REPORTED: Settings = {
-  sound: false,
-  speed: "slow",
-  lessMotion: true,
-  way: "buttons",
-  dragSpeed: "fast",
-  alwaysSpark: true,
-};
+import { REPORTED } from "./testing/reported_settings";
 
 /** Returns a state as a report carries it, written out as JSON and read back. */
 function throughReport(value: unknown): unknown {

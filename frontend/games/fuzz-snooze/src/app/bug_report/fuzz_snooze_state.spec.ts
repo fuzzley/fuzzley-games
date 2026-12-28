@@ -5,6 +5,7 @@ import { savedFieldOf } from "../../rules/run/saved_field";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { DEFAULT_SETTINGS, type Settings } from "../settings/settings.service";
 import { readFuzzSnoozeState } from "./fuzz_snooze_state";
+import { REPORTED } from "./testing/reported_settings";
 
 /** A new game as a report carries it once written out as JSON. */
 const REPORTED_GAME = JSON.parse(
@@ -15,16 +16,6 @@ const REPORTED_GAME = JSON.parse(
     ),
   ),
 ) as Record<string, unknown>;
-
-/** Settings a report may hold, each changed from where a player starts. */
-const REPORTED: Settings = {
-  sound: false,
-  speed: "slow",
-  lessMotion: true,
-  way: "buttons",
-  dragSpeed: "fast",
-  alwaysSpark: true,
-};
 
 describe("readFuzzSnoozeState", () => {
   it("reads back the settings a report holds", () => {
