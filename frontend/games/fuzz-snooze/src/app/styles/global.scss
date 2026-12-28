@@ -1,3 +1,10 @@
 // The only stylesheet loaded outside a component: @fz/game-ui's global one,
-// which loads @fz/style's.
+// which loads @fz/style's, and what the game's cards and the canvas's own
+// share.
 @use "@fz/game-ui/global";
+
+// A card's buttons over the sky, Reload on the canvas's own card among them,
+// are as tall as a thumb needs, a little over the house's.
+app-board button {
+  min-height: var(--fz-tap-target);
+}
