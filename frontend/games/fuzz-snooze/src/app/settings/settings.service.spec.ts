@@ -1,22 +1,13 @@
 import { TestBed } from "@angular/core/testing";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
+import { CHANGED_SETTINGS } from "../../testing/changed_settings";
 import {
   DEFAULT_SETTINGS,
   SETTINGS,
   type Settings,
   SettingsService,
 } from "./settings.service";
-
-/** Settings the player changed, every one of them. */
-const CHANGED: Settings = {
-  sound: false,
-  speed: "slow",
-  lessMotion: false,
-  way: "tap",
-  dragSpeed: "fast",
-  alwaysSpark: true,
-};
 
 /** What the player's browser keeps, empty for each test. */
 let storage: MemoryStorage;
@@ -63,14 +54,16 @@ describe("SettingsService", () => {
   });
 
   it("keeps the settings for the next visit", () => {
-    TestBed.inject(SettingsService).update(CHANGED);
+    TestBed.inject(SettingsService).update(CHANGED_SETTINGS);
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [provideMemoryStorage(storage)],
     });
 
-    expect(TestBed.inject(SettingsService).settings()).toEqual(CHANGED);
+    expect(TestBed.inject(SettingsService).settings()).toEqual(
+      CHANGED_SETTINGS,
+    );
   });
 
   it("takes the default for each setting an older entry lacks", () => {
@@ -90,8 +83,8 @@ describe("SettingsService", () => {
   ])(
     "takes the default for a %s kept as what it never offers, and the rest as kept",
     (name, value) => {
-      expect(settingsOf({ ...CHANGED, [name]: value })).toEqual({
-        ...CHANGED,
+      expect(settingsOf({ ...CHANGED_SETTINGS, [name]: value })).toEqual({
+        ...CHANGED_SETTINGS,
         [name]: DEFAULT_SETTINGS[name as keyof Settings],
       });
     },

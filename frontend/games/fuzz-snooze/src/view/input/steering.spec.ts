@@ -9,9 +9,10 @@ import { STILL, type Steer } from "../../rules/you/steer";
 import { builtField } from "../../testing/built_field";
 import { PINNED_FEEL } from "../feel";
 import { SnoozePlay } from "../snooze_play";
+import { LAYOUT } from "../testing/layout_and_feel";
 import { HeldWays } from "./held_ways";
 import { Steering } from "./steering";
-import { SKY, finger, key } from "./testing/presses";
+import { finger, key } from "./testing/presses";
 import { DEFAULT_TOUCH, type TouchSettings, type TouchWay } from "./touch";
 
 const TAP: TouchSettings = { ...DEFAULT_TOUCH, way: "tap" };
@@ -34,7 +35,7 @@ function newField(): Field {
 /** Returns a steering of a field, a new game's unless given another. */
 function newSeat(field = newField()): Seat {
   const held = new HeldWays();
-  return { held, steering: new Steering(held, SKY), field };
+  return { held, steering: new Steering(held, LAYOUT), field };
 }
 
 /** Returns a frame's steering, kept from the next frame's. */

@@ -2,14 +2,15 @@ import { viewport } from "@fz/phaser/testing/pure";
 import { type FieldView, layOut } from "../../rules/field/field";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { layoutOf } from "../board/layout";
+import { LAYOUT } from "../testing/layout_and_feel";
 import { Fingers, type PointerView } from "./fingers";
 import { HeldWays } from "./held_ways";
 import { SlidePlace } from "./slide_place";
-import { SKY, finger } from "./testing/presses";
+import { finger } from "./testing/presses";
 import { DEFAULT_TOUCH, type TouchSettings } from "./touch";
 
-/** {@link SKY} on a canvas of twice the pixels, a width of it 40. */
-const FINER_SKY = layoutOf(viewport(300, 284, 2));
+/** {@link LAYOUT} on a canvas of twice the pixels, a width of it 40. */
+const FINER_SKY = layoutOf(viewport(440, 284, 2));
 
 const DRAG: TouchSettings = { ...DEFAULT_TOUCH, way: "drag" };
 const TAP: TouchSettings = { ...DEFAULT_TOUCH, way: "tap" };
@@ -28,13 +29,13 @@ interface Hands {
   readonly field: FieldView;
 }
 
-/** Returns no finger down over {@link SKY}. */
+/** Returns no finger down over {@link LAYOUT}. */
 function noHands(): Hands {
   const held = new HeldWays();
   const slide = new SlidePlace();
   const field = layOut(1, "normal", PINNED_TUNING);
   field.you.x = 4;
-  return { held, slide, fingers: new Fingers(held, slide, SKY), field };
+  return { held, slide, fingers: new Fingers(held, slide, LAYOUT), field };
 }
 
 /** Returns whether a finger is down, and the place one sent you to, as a frame reads them. */

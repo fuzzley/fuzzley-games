@@ -26,9 +26,6 @@ import {
   yawnOf,
 } from "./field_records";
 
-// Handed on, for a spec that poses one of them on no field.
-export { sleeperOf, tumblerOf };
-
 /** The moment a last step leaves off at, at the start of play and by the pinned numbers, for a spec to change what it tells of. */
 export const AS_STEPPED: Moment = {
   playMs: 0,

@@ -2,12 +2,9 @@
 // sky.
 
 import type { KeyPress } from "@fz/core/keys";
-import { viewport } from "@fz/phaser/testing/pure";
-import { acrossOf, layoutOf } from "../../board/layout";
+import { acrossOf } from "../../board/layout";
+import { LAYOUT } from "../../testing/layout_and_feel";
 import type { PointerView } from "../fingers";
-
-/** A sky of 20 device pixels a width. */
-export const SKY = layoutOf(viewport(300, 284, 1));
 
 /** Returns a key pressed by its place on the keyboard, alone and for the first time unless given otherwise. */
 export function key(code: string, otherwise: Partial<KeyPress> = {}): KeyPress {
@@ -22,7 +19,7 @@ export function key(code: string, otherwise: Partial<KeyPress> = {}): KeyPress {
 }
 
 /** Returns a finger where a layout draws a place on the sky, in widths. */
-export function finger(id: number, skyX: number, sky = SKY): PointerView {
+export function finger(id: number, skyX: number, sky = LAYOUT): PointerView {
   return {
     id,
     x: acrossOf(sky, skyX),

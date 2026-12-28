@@ -1,7 +1,8 @@
 import { type Tumbler, tumbleTellSteps } from "../../rules/hazards/tumblers";
 import { tuningAt } from "../../rules/speed";
 import { PINNED_TUNING } from "../../rules/tuning";
-import { AS_STEPPED, sleeperOf, tumblerOf } from "../../testing/built_field";
+import { AS_STEPPED } from "../../testing/built_field";
+import { sleeperOf, tumblerOf } from "../../testing/field_records";
 import { type Feel, PINNED_FEEL } from "../feel";
 import { BREATHLESS } from "../testing/layout_and_feel";
 import { poseSleeper } from "./flock_life";
@@ -18,7 +19,7 @@ const UNROCKED: Feel = { ...PINNED_FEEL, rockDegrees: 0 };
 /** Returns how a tumbler is posed, as of its last step but for what is named of the moment. */
 function posed(tumbler: Partial<Tumbler>, moment: Partial<Moment> = {}): Pose {
   const pose = createPose();
-  poseTumbler(pose, tumblerOf({ x: 3, y: 6, ...tumbler }, 0), {
+  poseTumbler(pose, tumblerOf({ x: 3, y: 6, ...tumbler }), {
     ...AS_STEPPED,
     ...moment,
   });
@@ -41,7 +42,7 @@ describe("poseTumbler", () => {
       const lay = createPose();
       const moment = { ...AS_STEPPED, feel: BREATHLESS, tuning: SLOW };
       const rocking = tumbleTellSteps(SLOW) - 1;
-      poseSleeper(lay, sleeperOf({ x: 3, y: 6, kind, rocking }, 0), moment);
+      poseSleeper(lay, sleeperOf({ x: 3, y: 6, kind, rocking }), moment);
 
       const falls = posed({ kind, side, steps: 1 }, { ...moment, share: 0 });
 

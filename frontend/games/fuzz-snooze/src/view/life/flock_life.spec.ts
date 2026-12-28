@@ -1,7 +1,8 @@
 import type { Sleeper } from "../../rules/flock/flock";
 import { STEP_MS } from "../../rules/stepper";
 import { PINNED_TUNING } from "../../rules/tuning";
-import { AS_STEPPED, sleeperOf } from "../../testing/built_field";
+import { AS_STEPPED } from "../../testing/built_field";
+import { sleeperOf } from "../../testing/field_records";
 import { PINNED_FEEL } from "../feel";
 import { BREATHLESS } from "../testing/layout_and_feel";
 import { poseSleeper } from "./flock_life";
@@ -14,7 +15,7 @@ function posed(
   moment: Partial<Moment> = {},
 ): Pose {
   const pose = createPose();
-  poseSleeper(pose, sleeperOf({ x: 4.5, y: 9, ...sleeper }, 0), {
+  poseSleeper(pose, sleeperOf({ x: 4.5, y: 9, ...sleeper }), {
     ...AS_STEPPED,
     feel: BREATHLESS,
     ...moment,

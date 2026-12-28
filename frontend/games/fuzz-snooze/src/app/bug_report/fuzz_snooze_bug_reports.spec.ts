@@ -8,6 +8,7 @@ import { createRun } from "../../rules/run/run";
 import { STEP_MS } from "../../rules/stepper";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { STILL } from "../../rules/you/steer";
+import { CHANGED_SETTINGS } from "../../testing/changed_settings";
 import { playToLanding, startPlay } from "../../testing/start_play";
 import { GameService } from "../play/game.service";
 import {
@@ -20,7 +21,6 @@ import {
   FuzzSnoozeBugReports,
   provideFuzzSnoozeBugReports,
 } from "./fuzz_snooze_bug_reports";
-import { REPORTED } from "./testing/reported_settings";
 
 /** Returns a state as a report carries it, written out as JSON and read back. */
 function throughReport(value: unknown): unknown {
@@ -93,7 +93,7 @@ describe("FuzzSnoozeBugReports", () => {
     });
 
     it("are each as the player set it", () => {
-      TestBed.inject(SettingsService).update(REPORTED);
+      TestBed.inject(SettingsService).update(CHANGED_SETTINGS);
 
       expect(reports().settings()).toEqual([
         "Play sounds: Off",
@@ -101,7 +101,7 @@ describe("FuzzSnoozeBugReports", () => {
         "Touch controls: Buttons",
         "Always spark: On",
         "Drag speed: Fast",
-        "Less motion: On",
+        "Less motion: Off",
       ]);
     });
   });
@@ -166,7 +166,7 @@ describe("FuzzSnoozeBugReports", () => {
     });
 
     it("keeps its game out of the records", async () => {
-      await reports().load(reportOf(REPORTED));
+      await reports().load(reportOf(CHANGED_SETTINGS));
       const game = TestBed.inject(GameService);
       game.resume();
 
@@ -179,18 +179,18 @@ describe("FuzzSnoozeBugReports", () => {
     });
 
     it("takes on its settings", async () => {
-      const taken = await reports().load(reportOf(REPORTED));
+      const taken = await reports().load(reportOf(CHANGED_SETTINGS));
 
       expect({ taken, settings: settings() }).toEqual({
         taken: true,
-        settings: REPORTED,
+        settings: CHANGED_SETTINGS,
       });
     });
 
     it("asks before the game under way is lost", () => {
       gameUnderWay();
 
-      void reports().load(reportOf(REPORTED));
+      void reports().load(reportOf(CHANGED_SETTINGS));
 
       expect(TestBed.inject(ConfirmService).prompt()).toMatchObject({
         title: "Load this game?",
@@ -200,7 +200,7 @@ describe("FuzzSnoozeBugReports", () => {
     it("takes nothing where the player cancels", async () => {
       const game = gameUnderWay();
       const { field } = game.frame();
-      const loading = reports().load(reportOf(REPORTED));
+      const loading = reports().load(reportOf(CHANGED_SETTINGS));
 
       TestBed.inject(ConfirmService).cancel();
 
@@ -212,7 +212,11 @@ describe("FuzzSnoozeBugReports", () => {
     });
 
     it.each<[string, unknown, string]>([
-      ["a setting", { settings: { ...REPORTED, way: "tilt" } }, "settings.way"],
+      [
+        "a setting",
+        { settings: { ...CHANGED_SETTINGS, way: "tilt" } },
+        "settings.way",
+      ],
       ["the game", { game: { tuned: false, field: 7 } }, "game.field"],
     ])(
       "takes nothing from a report where %s doesn't fit this build, naming the part, and asks nothing",
@@ -222,7 +226,7 @@ describe("FuzzSnoozeBugReports", () => {
 
         await expect(
           reports().load({
-            ...(reportOf(REPORTED) as object),
+            ...(reportOf(CHANGED_SETTINGS) as object),
             ...(change as object),
           }),
         ).rejects.toThrow(`The game state's ${part} doesn't fit this build.`);

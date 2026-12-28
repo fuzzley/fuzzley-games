@@ -3,9 +3,9 @@ import { reportedGameOf } from "../../rules/run/reported_game";
 import { createRun } from "../../rules/run/run";
 import { savedFieldOf } from "../../rules/run/saved_field";
 import { PINNED_TUNING } from "../../rules/tuning";
+import { CHANGED_SETTINGS } from "../../testing/changed_settings";
 import { DEFAULT_SETTINGS, type Settings } from "../settings/settings.service";
 import { readFuzzSnoozeState } from "./fuzz_snooze_state";
-import { REPORTED } from "./testing/reported_settings";
 
 /** A new game as a report carries it once written out as JSON. */
 const REPORTED_GAME = JSON.parse(
@@ -20,16 +20,16 @@ const REPORTED_GAME = JSON.parse(
 describe("readFuzzSnoozeState", () => {
   it("reads back the settings a report holds", () => {
     const { settings } = readFuzzSnoozeState(
-      { settings: REPORTED, game: REPORTED_GAME },
+      { settings: CHANGED_SETTINGS, game: REPORTED_GAME },
       PINNED_TUNING,
     );
 
-    expect(settings).toEqual(REPORTED);
+    expect(settings).toEqual(CHANGED_SETTINGS);
   });
 
   it("reads back the game a report holds, marked as brought by one, to play on by the numbers given", () => {
     const { game } = readFuzzSnoozeState(
-      { settings: REPORTED, game: REPORTED_GAME },
+      { settings: CHANGED_SETTINGS, game: REPORTED_GAME },
       { ...PINNED_TUNING, slideSpeed: 7 },
     );
 
@@ -40,13 +40,16 @@ describe("readFuzzSnoozeState", () => {
     expect(game.field.tuning.slideSpeed).toBe(7);
   });
 
-  it("reads back Less motion left to follow the device", () => {
+  it.each<[string, boolean | null]>([
+    ["turned on", true],
+    ["left to follow the device", null],
+  ])("reads back Less motion %s", (_, lessMotion) => {
     const { settings } = readFuzzSnoozeState(
-      { settings: { ...REPORTED, lessMotion: null }, game: REPORTED_GAME },
+      { settings: { ...CHANGED_SETTINGS, lessMotion }, game: REPORTED_GAME },
       PINNED_TUNING,
     );
 
-    expect(settings.lessMotion).toBeNull();
+    expect(settings.lessMotion).toBe(lessMotion);
   });
 
   it.each<[string, unknown, string]>([

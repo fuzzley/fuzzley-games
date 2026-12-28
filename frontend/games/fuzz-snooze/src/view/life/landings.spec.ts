@@ -1,4 +1,5 @@
-import { AS_STEPPED, tumblerOf } from "../../testing/built_field";
+import { AS_STEPPED } from "../../testing/built_field";
+import { tumblerOf } from "../../testing/field_records";
 import { LONG_LANDED, Landings, comeOver, isComingOver } from "./landings";
 import type { Moment } from "./moment";
 import { type Pose, createPose, standAt } from "./pose";
@@ -21,7 +22,7 @@ function follow(
   { id, x, y, left = 1 }: { id: number; x: number; y: number; left?: number },
   playMs: number,
 ): void {
-  const tumbler = tumblerOf({ id, x, y, fallSteps: 90, steps: 90 - left }, 0);
+  const tumbler = tumblerOf({ id, x, y, fallSteps: 90, steps: 90 - left });
   landings.follow(tumbler, posedAt(x, y), at(playMs));
 }
 
