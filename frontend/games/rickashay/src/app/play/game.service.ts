@@ -201,7 +201,7 @@ export class GameService extends RoundDriver<{
     speed: "normal",
     fast: false,
     motion: true,
-    paused: false,
+    held: false,
   };
   private readonly soFarState = signal(NOT_FLOWN);
   /** How many times a flight has been called out, which numbers the call showing. */
@@ -507,9 +507,9 @@ export class GameService extends RoundDriver<{
    */
   protected override advancePlay(
     deltaMs: number,
-    paused: boolean,
+    held: boolean,
   ): FrameChange<Round> {
-    const options = this.frameOptions(paused);
+    const options = this.frameOptions(held);
     const change = this.unseen
       ? this.play.landUnseen(options)
       : this.play.advance(deltaMs, options);
@@ -567,13 +567,13 @@ export class GameService extends RoundDriver<{
   }
 
   /** Returns how the next frame plays the round, as the settings, the debug menu's pace, the player and the run say. */
-  private frameOptions(paused: boolean): Readonly<PlayOptions> {
+  private frameOptions(held: boolean): Readonly<PlayOptions> {
     const { frame } = this;
     frame.pace = this.debug.pace();
     frame.speed = this.settings().flightSpeed;
     frame.fast = this.fast();
     frame.motion = this.viewport.allowsMotion();
-    frame.paused = paused;
+    frame.held = held;
     return frame;
   }
 }

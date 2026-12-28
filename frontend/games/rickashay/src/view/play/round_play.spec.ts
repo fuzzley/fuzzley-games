@@ -57,7 +57,7 @@ const NORMAL: PlayOptions = {
   speed: "normal",
   fast: false,
   motion: true,
-  paused: false,
+  held: false,
 };
 
 /** Returns a frame as {@link NORMAL}, changed as given. */
@@ -414,7 +414,7 @@ describe("RoundPlay's pace", () => {
     const play = playing(rally);
     play.advance(500, NORMAL);
 
-    play.advance(500, options({ paused: true }));
+    play.advance(500, options({ held: true }));
 
     expect([play.phase, offTrack(play, rally, 7)]).toEqual([
       "flying",
@@ -943,7 +943,7 @@ describe("RoundPlay's landing", () => {
     const news = playUntilLanded(play, options({ motion: false }));
 
     expect([play.phase, play.view.rowsDown, news]).toEqual([
-      "settling",
+      "still",
       0,
       [{ kind: "ended", round: plain.round }],
     ]);
@@ -1107,7 +1107,7 @@ describe("RoundPlay, skipped", () => {
     const play = playing(rally);
     play.skip();
 
-    play.advance(FRAME_MS, options({ paused: true }));
+    play.advance(FRAME_MS, options({ held: true }));
 
     expect(play.phase).toBe("flying");
   });
@@ -1118,7 +1118,7 @@ describe("RoundPlay, landed unseen as the page is hidden", () => {
     const play = playing(rally);
     play.advance(500, NORMAL);
 
-    play.landUnseen(options({ paused: true }));
+    play.landUnseen(options({ held: true }));
 
     expect([play.phase, play.view.wall, play.soFar.points]).toEqual([
       "settling",
@@ -1188,7 +1188,7 @@ describe("RoundPlay, landed unseen as the page is hidden", () => {
 
     const { opens } = play.landUnseen(options({ motion: false }));
 
-    expect([opens, play.phase]).toEqual([null, "settling"]);
+    expect([opens, play.phase]).toEqual([null, "still"]);
   });
 });
 

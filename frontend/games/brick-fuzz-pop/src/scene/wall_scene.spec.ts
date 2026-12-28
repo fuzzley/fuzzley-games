@@ -933,7 +933,7 @@ describe("WallScene", () => {
       }).toEqual({
         objects: before,
         shards,
-        settled: "settling",
+        settled: "still",
         rested: ZAP.round.next.wall,
       });
     });

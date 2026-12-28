@@ -3,15 +3,18 @@ import { waitingRows } from "@fz/brick-wall/app/panels";
 import { startLevel, takeRound } from "@fz/brick-wall/rules/run";
 import { fieldShape } from "@fz/brick-wall/view/field_metrics";
 import { FIELD_ROLES } from "@fz/brick-wall/view/palette";
+import { LOST_STILL_MS } from "@fz/brick-wall/view/timing";
 import { FRAME_MS, playFor, playUntil } from "@fz/core/testing";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { NO_INSETS } from "@fz/phaser/insets";
 import type { Viewport } from "@fz/phaser/layout";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { ConfirmService } from "@fz/ui/confirm";
+import { DialogComponent } from "@fz/ui/dialog";
 import { paintRoles } from "@fz/style/testing";
 import { MemoryStorage, provideMemoryStorage } from "@fz/ui/testing";
 import { ThemeService } from "@fz/ui/theme";
+import { render } from "@testing-library/angular";
 import { type Round, RULES } from "../../rules/round/round";
 import { tallyOf } from "../../rules/run/scoring";
 import { guideOf } from "../../rules/flight/guide";
@@ -731,6 +734,37 @@ describe("GameService", () => {
         open: true,
         cleared: false,
         said: describeEnd(game.run(), game.newBest()),
+      });
+    });
+
+    it("holds the result card's wait while a dialog is open, and waits out the rest once it closes", async () => {
+      TestBed.configureTestingModule({
+        providers: provideSpecPlay(scriptedRounds("lost")),
+      });
+      const { rerender } = await render(DialogComponent, {
+        inputs: { open: false },
+      });
+      const game = TestBed.inject(GameService);
+      release(game);
+      playUntil(
+        game,
+        () => STILL,
+        () => game.ended(),
+      );
+      game.tick(LOST_STILL_MS - 100, STILL);
+      await rerender({ inputs: { open: true } });
+      game.tick(2 * LOST_STILL_MS, STILL);
+      const behindDialog = game.resultOpen();
+      await rerender({ inputs: { open: false } });
+      game.tick(99, STILL);
+      const before = game.resultOpen();
+
+      game.tick(1, STILL);
+
+      expect({ behindDialog, before, after: game.resultOpen() }).toEqual({
+        behindDialog: false,
+        before: false,
+        after: true,
       });
     });
 

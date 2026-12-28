@@ -7,6 +7,8 @@ import { NO_INSETS } from "@fz/phaser/insets";
 import type { Viewport } from "@fz/phaser/layout";
 import { AnnouncerService } from "@fz/ui/announcer";
 import { type ConfirmRequest, ConfirmService } from "@fz/ui/confirm";
+import { DialogComponent } from "@fz/ui/dialog";
+import { render } from "@testing-library/angular";
 import { DEPTHS } from "../../rules/field";
 import type { Pars } from "../../rules/par";
 import type { ReleasedRound, ReplayedRound } from "../../rules/reported";
@@ -167,7 +169,8 @@ class MadeUpPlay implements RoundsPlayed<Start, Round> {
 
   get phase(): RoundPhase {
     if (this.round === null) return "aiming";
-    return this.moment < this.round.length ? "flying" : "settling";
+    if (this.moment < this.round.length) return "flying";
+    return this.settled < SETTLE ? "settling" : "still";
   }
 
   aim(start: Start): void {
@@ -297,8 +300,8 @@ class MadeUpGame extends RoundDriver<{
   readonly asked: [Start, Shot, Rules][] = [];
   /** Every reported round flown on, with the round as it was released again. */
   readonly flownOn: [Replayed, Released][] = [];
-  /** Whether the frames the play was asked to play were paused, in order. */
-  readonly pausedFrames: boolean[] = [];
+  /** Whether each frame the play was asked to play was held, in order. */
+  readonly heldFrames: boolean[] = [];
 
   constructor() {
     super(madeUpDriving());
@@ -360,10 +363,10 @@ class MadeUpGame extends RoundDriver<{
 
   protected override advancePlay(
     deltaMs: number,
-    paused: boolean,
+    held: boolean,
   ): FrameChange<Round> {
-    this.pausedFrames.push(paused);
-    return paused ? NOTHING : this.play.advance(deltaMs * PACE);
+    this.heldFrames.push(held);
+    return held ? NOTHING : this.play.advance(deltaMs * PACE);
   }
 
   protected override advanceExactly(distance: number): FrameChange<Round> {
@@ -385,12 +388,28 @@ const LOSING: ConfirmRequest = {
   tone: "danger",
 };
 
+/** What provides the made-up game, its runs' seeds always the same. */
+const MADE_UP = [MadeUpGame, { provide: GAME_RANDOM, useValue: () => 0.5 }];
+
 /** Returns the made-up game, its field on the first shape. */
 function gameOf(): MadeUpGame {
-  TestBed.configureTestingModule({
-    providers: [MadeUpGame, { provide: GAME_RANDOM, useValue: () => 0.5 }],
-  });
+  TestBed.configureTestingModule({ providers: MADE_UP });
   return TestBed.inject(MadeUpGame);
+}
+
+/** Returns the made-up game on a page with a dialog, closed, and what opens it or closes it. */
+async function gameByDialog(): Promise<{
+  readonly game: MadeUpGame;
+  readonly openDialog: (open: boolean) => Promise<void>;
+}> {
+  const { rerender } = await render(DialogComponent, {
+    inputs: { open: false },
+    providers: MADE_UP,
+  });
+  return {
+    game: TestBed.inject(MadeUpGame),
+    openDialog: (open) => rerender({ inputs: { open } }),
+  };
 }
 
 /** Returns what the made-up game's records were told. */
@@ -409,6 +428,15 @@ function playUntilLanded(game: MadeUpGame): void {
     game,
     () => null,
     () => !game.flying(),
+  );
+}
+
+/** Plays the round in the air on until its wall comes to rest, as what it came to is said. */
+function playUntilResting(game: MadeUpGame): void {
+  playUntil(
+    game,
+    () => null,
+    () => said() !== "",
   );
 }
 
@@ -438,13 +466,16 @@ function carded(game: MadeUpGame, shot: Shot): MadeUpGame {
   return game;
 }
 
+/** Clears every level but the last, goes on to that one, and returns the game. */
+function onLastLevel(game: MadeUpGame): MadeUpGame {
+  carded(game, "cleared").nextLevel();
+  carded(game, "cleared").nextLevel();
+  return game;
+}
+
 /** Returns the made-up game with every level cleared, its result open. */
 function won(): MadeUpGame {
-  const game = carded(gameOf(), "cleared");
-  game.nextLevel();
-  carded(game, "cleared");
-  game.nextLevel();
-  return carded(game, "cleared");
+  return carded(onLastLevel(gameOf()), "cleared");
 }
 
 /** Lets every promise the game is waiting on settle. */
@@ -744,11 +775,7 @@ describe("RoundDriver", () => {
 
       const again = game.shoot("on");
 
-      expect([again, game.rounds(), game.phase()]).toEqual([
-        null,
-        1,
-        "settling",
-      ]);
+      expect([again, game.rounds(), game.phase()]).toEqual([null, 1, "still"]);
     });
   });
 
@@ -815,7 +842,7 @@ describe("RoundDriver", () => {
 
       game.tick(FRAME_MS, null);
 
-      expect(game.pausedFrames).toEqual([false, true]);
+      expect(game.heldFrames).toEqual([false, true]);
     });
 
     it("says it is flying while paused mid-flight", () => {
@@ -966,6 +993,64 @@ describe("RoundDriver", () => {
         card: "result",
         said: `Level 3 cleared at ${String(score)}. Ended at ${String(score)}, a new best.`,
       });
+    });
+
+    it("holds the result card's wait while a dialog is open, and waits out the rest once it closes", async () => {
+      const { game, openDialog } = await gameByDialog();
+      game.shoot("lost");
+      playUntilResting(game);
+      game.tick((CARD_WAIT - 10) / PACE, null);
+      await openDialog(true);
+      game.tick((2 * CARD_WAIT) / PACE, null);
+      const behindDialog = game.resultOpen();
+      await openDialog(false);
+      game.tick(9 / PACE, null);
+      const before = game.resultOpen();
+
+      game.tick(1 / PACE, null);
+
+      expect({ behindDialog, before, after: game.resultOpen() }).toEqual({
+        behindDialog: false,
+        before: false,
+        after: true,
+      });
+    });
+
+    it("holds a won run's result card while a dialog is open, and opens it once the dialog has closed", async () => {
+      const { game, openDialog } = await gameByDialog();
+      onLastLevel(game).shoot("cleared");
+      playUntilLanded(game);
+      game.tick(SETTLE / PACE, null);
+      await openDialog(true);
+      game.tick((2 * CARD_WAIT) / PACE, null);
+      const behindDialog = game.resultOpen();
+      await openDialog(false);
+
+      game.tick(CARD_WAIT / PACE, null);
+
+      expect([behindDialog, game.resultOpen()]).toEqual([false, true]);
+    });
+
+    it("brings a lost level's wall to rest under a dialog, and says what its last round came to", async () => {
+      const { game, openDialog } = await gameByDialog();
+      game.shoot("lost");
+      playUntilLanded(game);
+      await openDialog(true);
+
+      game.tick(SETTLE / PACE, null);
+
+      expect(said()).toMatch(/^Scored 10;/);
+    });
+
+    it("opens the Cleared card, which lies on the board, under a dialog", async () => {
+      const { game, openDialog } = await gameByDialog();
+      game.shoot("cleared");
+      playUntilResting(game);
+      await openDialog(true);
+
+      game.tick(CARD_WAIT / PACE, null);
+
+      expect(game.clearedOpen()).toBe(true);
     });
 
     it("tells how a lost run ended, for its result card", () => {

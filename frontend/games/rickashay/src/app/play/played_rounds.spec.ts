@@ -23,7 +23,7 @@ const NORMAL: PlayOptions = {
   speed: "normal",
   fast: false,
   motion: true,
-  paused: false,
+  held: false,
 };
 
 /** Returns a level's play, a fixture's round aimed. */

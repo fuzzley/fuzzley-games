@@ -593,7 +593,7 @@ describe("RickashayScene", () => {
         }).toEqual({
           objects: before,
           shards,
-          phase: "settling",
+          phase: "still",
           rested: fixture.round.next.wall,
           sparks: true,
           swirls: true,

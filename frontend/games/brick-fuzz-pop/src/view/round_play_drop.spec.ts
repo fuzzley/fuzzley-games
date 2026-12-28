@@ -463,7 +463,7 @@ describe("RoundPlay's drop", () => {
     const latest = play.view.events.latest;
     dropNow(play, ZAPPED);
 
-    playMs(play, 1000, options({ paused: true }));
+    playMs(play, 1000, options({ held: true }));
 
     expect({
       latest: play.view.events.latest,
@@ -474,9 +474,9 @@ describe("RoundPlay's drop", () => {
   it("brings a round dropped while the run is paused down as it goes on", () => {
     const play = playing(ZAPPED);
     playOnBy(play, 4.8);
-    playMs(play, 500, options({ paused: true }));
+    playMs(play, 500, options({ held: true }));
     const dropped = dropNow(play, ZAPPED);
-    playMs(play, 500, options({ paused: true }));
+    playMs(play, 500, options({ held: true }));
 
     playUntilSettled(play);
 

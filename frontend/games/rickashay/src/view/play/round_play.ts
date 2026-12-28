@@ -69,8 +69,8 @@ export interface PlayOptions {
   readonly fast: boolean;
   /** Whether motion is welcome, without which the wall steps and jumps at once. */
   readonly motion: boolean;
-  /** Whether the run is paused, which stops everything where it is. */
-  readonly paused: boolean;
+  /** Whether the play is held where it is, as while the run is paused or a dialog covers an ended one. */
+  readonly held: boolean;
 }
 
 /** Describes the fuzzball as the scene draws it, written in place. */
@@ -108,7 +108,7 @@ const NO_EVENT: FlightEvent = { at: 0, kind: "land", x: 0 };
 /**
  * Plays a level's rounds one after another, as the shell hands them: the
  * round aimed, then, once it is released, its flight played back by the
- * frames' time at the speed set, fast-forwarded or paused, and its wall's
+ * frames' time at the speed set, fast-forwarded or held, and its wall's
  * step or jump, after which the next round is aimed, or the level's card
  * waited for and another level's first round aimed.
  *
@@ -227,10 +227,9 @@ export class RoundPlay {
     return this.playback.moment;
   }
 
-  /** Where the round stands: aimed, its flight played back, or its wall settling after it. */
+  /** Where the round stands: aimed, its flight played back, its wall settling after it, or all of it still. */
   get phase(): RoundPhase {
-    if (this.played === null) return "aiming";
-    return this.playback.phase === "flying" ? "flying" : "settling";
+    return this.played === null ? "aiming" : this.playback.phase;
   }
 
   /**
@@ -293,7 +292,7 @@ export class RoundPlay {
   /**
    * Lands the flight in the air at once as the page is hidden, which may
    * never be seen again, so the run keeps all it would have done: at a frame
-   * of no time, paused or not, as a skip lands it but with nothing heard or
+   * of no time, held or not, as a skip lands it but with nothing heard or
    * seen of it, its landing and the beats of that frame quiet too, and
    * returns what the frame came to; with no flight in the air, plays
    * nothing. A wall that comes to rest later, where motion is welcome,
@@ -304,7 +303,7 @@ export class RoundPlay {
     this.unseen = true;
     try {
       this.playback.landAtOnce();
-      return this.advance(0, { ...options, paused: false });
+      return this.advance(0, { ...options, held: false });
     } finally {
       this.unseen = false;
     }
@@ -319,7 +318,7 @@ export class RoundPlay {
   advance(deltaMs: number, options: Readonly<PlayOptions>): RoundChange {
     const change = this.nothing();
     const round = this.played;
-    if (round === null || options.paused) return change;
+    if (round === null || options.held) return change;
     const ms = deltaMs > 0 ? deltaMs : 0;
     const { playback } = this;
     const before = playback.phase;

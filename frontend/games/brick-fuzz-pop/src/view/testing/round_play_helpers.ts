@@ -45,7 +45,7 @@ export const NORMAL: PlayOptions = {
   fast: false,
   speedUp: true,
   motion: true,
-  paused: false,
+  held: false,
 };
 
 /** Describes a place in the field. */

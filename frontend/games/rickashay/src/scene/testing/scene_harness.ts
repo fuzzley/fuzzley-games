@@ -170,7 +170,7 @@ export class FakeShell implements RickashaySceneOptions {
       speed: "normal",
       fast: false,
       motion: this.welcomesMotion,
-      paused: false,
+      held: false,
     });
   };
   readonly view = (): RoundView => this.play?.view ?? this.round;

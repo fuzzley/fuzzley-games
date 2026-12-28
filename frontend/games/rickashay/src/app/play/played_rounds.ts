@@ -57,7 +57,7 @@ export class PlayedRounds implements RoundsPlayed<RoundStart, Round> {
     return this.play.round;
   }
 
-  /** Where the round stands: aimed, its flight played back, or its wall settling. */
+  /** Where the round stands: aimed, its flight played back, its wall settling, or all of it still. */
   get phase(): RoundPhase {
     return this.play.phase;
   }

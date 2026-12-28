@@ -246,7 +246,7 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
   /** The round in play, from its release until the next is aimed, or null. */
   readonly round = computed(() => this.runState().round);
 
-  /** Where the round stands: aimed, its flight played back, or its wall settling. */
+  /** Where the round stands: aimed, its flight played back, its wall settling, or all of it still, the level's card waited for. */
   readonly phase = computed(() => this.runState().phase);
 
   /** The card over the level's end once its wait has run out, or null. */
@@ -408,12 +408,12 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
 
   /**
    * Plays the game's play of the round on by a frame's time, as its
-   * settings and the player say, held still while `paused`, and returns
+   * settings and the player say, kept where it is while `held`, and returns
    * what the frame came to.
    */
   protected abstract advancePlay(
     deltaMs: number,
-    paused: boolean,
+    held: boolean,
   ): FrameChange<Types["round"]>;
 
   /**
@@ -792,10 +792,22 @@ export abstract class RoundDriver<Types extends DrivenTypes<Types>>
 
   /**
    * Plays the round on by a frame's time and takes in what the frame came
-   * to, as the game's play plays it: held still while the run is paused.
+   * to, as the game's play plays it: held still while the run is paused, or
+   * while the card over its end waits behind a dialog.
    */
   protected playFrame(deltaMs: number): void {
-    this.takeIn(this.advancePlay(deltaMs, this.run().outcome === "paused"));
+    const held = this.outcome() === "paused" || this.holdsResult();
+    this.takeIn(this.advancePlay(deltaMs, held));
+  }
+
+  /**
+   * Returns whether the wait for the card over an ended run is held, as a
+   * dialog covers the board: once the wall has come to rest, which it does
+   * behind the dialog too. The Cleared card's never is, as that card lies on
+   * the board.
+   */
+  private holdsResult(): boolean {
+    return this.ended() && this.play.phase === "still" && this.covered();
   }
 
   /**

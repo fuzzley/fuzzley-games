@@ -3,8 +3,14 @@
 // on it. The play is the game's own, in its view, and plays each frame as
 // its game asks.
 
-/** Names where a round stands: aimed, its flight played back, or the wall settling after it. */
-export type RoundPhase = "aiming" | "flying" | "settling";
+import type { PlaybackPhase } from "./playback";
+
+/**
+ * Names where a round stands: aimed, or, once released, where its playback
+ * does: its flight played back, the wall settling after it, or all of it
+ * still, as after the round that ended its level, whose card is waited for.
+ */
+export type RoundPhase = "aiming" | PlaybackPhase;
 
 /** Names the card over a level's end: Cleared, or the result of a run that ended. */
 export type LevelCard = "cleared" | "result";

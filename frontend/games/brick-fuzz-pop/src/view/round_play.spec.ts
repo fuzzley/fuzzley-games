@@ -200,7 +200,7 @@ describe("RoundPlay's skip", () => {
     const play = playing(plain);
 
     play.skip();
-    play.advance(FRAME_MS, options({ paused: true }));
+    play.advance(FRAME_MS, options({ held: true }));
 
     expect([play.phase, play.view.events.latest]).toEqual(["flying", 0]);
   });
@@ -223,7 +223,7 @@ describe("RoundPlay's pause", () => {
     const place = placeIn(play, 0);
     const latest = play.view.events.latest;
 
-    playMs(play, 1000, options({ paused: true }));
+    playMs(play, 1000, options({ held: true }));
 
     expect([placeIn(play, 0), play.view.events.latest]).toEqual([
       place,
@@ -234,7 +234,7 @@ describe("RoundPlay's pause", () => {
   it("goes on from where it stopped", () => {
     const play = playing(plain);
     playMs(play, 300);
-    playMs(play, 1000, options({ paused: true }));
+    playMs(play, 1000, options({ held: true }));
 
     playMs(play, 200);
 
@@ -244,7 +244,7 @@ describe("RoundPlay's pause", () => {
   it("stops the count to a long flight's speeding up", () => {
     const play = playing(LONG);
     playMs(play, 7000);
-    playMs(play, 5000, options({ paused: true }));
+    playMs(play, 5000, options({ held: true }));
 
     playMs(play, 2000);
 
@@ -257,7 +257,7 @@ describe("RoundPlay's pause", () => {
     play.advance(100, NORMAL);
     const drop = play.view.wallDrop;
 
-    play.advance(100, options({ paused: true }));
+    play.advance(100, options({ held: true }));
 
     expect(play.view.wallDrop).toBe(drop);
   });
@@ -305,6 +305,14 @@ describe("RoundPlay's settling", () => {
     const change = play.advance(FRAME_MS, NORMAL);
 
     expect(change).toEqual({ settled: null, opens: null });
+  });
+
+  it("is still once a lost level's wall has come to rest, only its card waited for", () => {
+    const play = playing(FLIGHT_FIXTURES.lost);
+
+    playUntilSettled(play);
+
+    expect(play.phase).toBe("still");
   });
 
   it("steps the wall at once where motion is unwelcome", () => {
@@ -461,7 +469,7 @@ describe("RoundPlay's card", () => {
   it("waits out a pause", () => {
     const play = playing(FLIGHT_FIXTURES.lost);
     playUntilSettled(play);
-    playMs(play, 5000, options({ paused: true }));
+    playMs(play, 5000, options({ held: true }));
 
     const opened = playUntilOpens(play, NORMAL);
 

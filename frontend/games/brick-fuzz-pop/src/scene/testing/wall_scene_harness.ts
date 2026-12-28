@@ -179,7 +179,7 @@ export class FakeShell implements WallSceneOptions {
       fast: false,
       speedUp: false,
       motion: this.welcomesMotion,
-      paused: false,
+      held: false,
     });
   };
   readonly view = (): RoundView =>
@@ -198,6 +198,7 @@ export class FakeShell implements WallSceneOptions {
       case "flying":
         return null;
       case "settling":
+      case "still":
         return this.play.round?.next.boon ?? null;
     }
   };

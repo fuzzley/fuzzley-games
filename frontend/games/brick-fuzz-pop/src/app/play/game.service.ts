@@ -170,7 +170,7 @@ export class GameService extends RoundDriver<{
     fast: false,
     speedUp: true,
     motion: true,
-    paused: false,
+    held: false,
   };
   /**
    * The round a drop would fly again while it is the round in the air: the
@@ -457,9 +457,9 @@ export class GameService extends RoundDriver<{
   /** Plays the round on by a frame's time, as the settings, the player and the run say. */
   protected override advancePlay(
     deltaMs: number,
-    paused: boolean,
+    held: boolean,
   ): FrameChange<Round> {
-    return this.play.advance(deltaMs, this.frameOptions(paused));
+    return this.play.advance(deltaMs, this.frameOptions(held));
   }
 
   /** Plays the round in the air on by a distance, at a field unit a millisecond, neither fast-forwarded nor sped up. */
@@ -474,14 +474,14 @@ export class GameService extends RoundDriver<{
   }
 
   /** Returns how the next frame plays the round, as the settings, the player and the run say. */
-  private frameOptions(paused: boolean): Readonly<PlayOptions> {
+  private frameOptions(held: boolean): Readonly<PlayOptions> {
     const { frame } = this;
     const { flightSpeed, speedUpLongFlights } = this.settings();
     frame.speed = flightSpeed;
     frame.fast = this.fast();
     frame.speedUp = speedUpLongFlights;
     frame.motion = this.viewport.allowsMotion();
-    frame.paused = paused;
+    frame.held = held;
     return frame;
   }
 }

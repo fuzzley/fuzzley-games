@@ -105,8 +105,8 @@ export interface PlayOptions {
   readonly speedUp: boolean;
   /** Whether motion is welcome, without which the wall steps and jumps at once. */
   readonly motion: boolean;
-  /** Whether the run is paused, which stops everything where it is. */
-  readonly paused: boolean;
+  /** Whether the play is held where it is, as while the run is paused or a dialog covers an ended one. */
+  readonly held: boolean;
 }
 
 /** Describes a fuzzball as the scene draws it, written in place. */
@@ -140,7 +140,7 @@ const NO_EVENT: FlightEvent = { at: 0, kind: "land", ball: 0, x: 0 };
  * Plays a game's rounds one after another, as the shell hands them: the
  * round aimed, then, once it is released, its flight played back by the
  * frames' time at the speed set, fast-forwarded, sped up after a while,
- * skipped, dropped or paused, and its wall's step or jump, after which the
+ * skipped, dropped or held, and its wall's step or jump, after which the
  * next round is aimed, or the level's card waited for and another level's
  * first round aimed.
  *
@@ -243,10 +243,9 @@ export class RoundPlay implements RoundsPlayed<RoundStart, Round> {
     return this.played;
   }
 
-  /** Where the round stands: aimed, its flight played back, or its wall settling after it. */
+  /** Where the round stands: aimed, its flight played back, its wall settling after it, or all of it still. */
   get phase(): RoundPhase {
-    if (this.played === null) return "aiming";
-    return this.playback.phase === "flying" ? "flying" : "settling";
+    return this.played === null ? "aiming" : this.playback.phase;
   }
 
   /**
@@ -346,7 +345,7 @@ export class RoundPlay implements RoundsPlayed<RoundStart, Round> {
     change.settled = null;
     change.opens = null;
     const round = this.played;
-    if (round === null || options.paused) return change;
+    if (round === null || options.held) return change;
     const ms = deltaMs > 0 ? deltaMs : 0;
     const { playback } = this;
     const before = playback.phase;
