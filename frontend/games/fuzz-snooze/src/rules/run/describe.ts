@@ -22,12 +22,12 @@ export function clearedLine(wave: number): string {
   return `Wave ${wave} cleared!`;
 }
 
-/** Returns what ended a game: "A sleepyhead landed on wave 12.". */
+/** Returns what ended a game: "The flock reached your rug on wave 12.". */
 export function landedWords(wave: number): string {
-  return `A sleepyhead landed on wave ${wave}.`;
+  return `The flock reached your rug on wave ${wave}.`;
 }
 
-/** Returns how a game ended: "A sleepyhead landed on wave 12. Score 16,200.". */
+/** Returns how a game ended: "The flock reached your rug on wave 12. Score 16,200.". */
 export function endWords(wave: number, score: number): string {
   return `${landedWords(wave)} Score ${formatPoints(score)}.`;
 }

@@ -30,11 +30,11 @@ describe("ResultComponent", () => {
     expect(screen.getByRole("alertdialog")).toHaveAccessibleName(name);
   });
 
-  it("shows the wave a sleepyhead landed on, and the score", async () => {
+  it("shows the wave the flock landed on, and the score", async () => {
     await renderResult();
 
     expect(
-      screen.getByText("A sleepyhead landed on wave 12."),
+      screen.getByText("The flock reached your rug on wave 12."),
     ).toBeInTheDocument();
     expect(figures()).toEqual([["Score", "16,200"]]);
   });
@@ -43,7 +43,7 @@ describe("ResultComponent", () => {
     await renderResult();
 
     expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription(
-      "A sleepyhead landed on wave 12. Score 16,200.",
+      "The flock reached your rug on wave 12. Score 16,200.",
     );
   });
 

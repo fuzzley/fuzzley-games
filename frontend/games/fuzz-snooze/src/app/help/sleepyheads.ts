@@ -30,8 +30,7 @@ const SLEEPYHEADS: Readonly<Record<SleeperKind, SleepyheadHelp>> = {
   },
   tumbler: {
     name: "Tumbler",
-    about:
-      "Rolls out of the flock and lands on your rug. Push it or use a jolt to wake it.",
+    about: "Rolls out of the flock and lands on your rug. Push it to wake it.",
   },
   sinker: {
     name: "Sinker",

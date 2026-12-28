@@ -183,7 +183,7 @@ describe("SettingsComponent", () => {
 
       expect(offered("Touch controls")).toEqual(["Drag", "Buttons", "Tap"]);
       expect(choicesOf("Touch controls")).toHaveAccessibleDescription(
-        "Buttons shows a left and a right button. Tap slides you to where you tap.",
+        "Buttons shows 2 arrows to hold. Tap slides you to where you tap.",
       );
     });
 

@@ -6,7 +6,7 @@ import type { GameEnd } from "../play/game.service";
 
 /**
  * Shows an ended game's card over the board: "Game over", or "New best!", the
- * wave a sleeper landed on, the score, and Try again, which Enter presses too.
+ * wave the flock landed on, the score, and Try again, which Enter presses too.
  *
  * It takes the focus as it opens, which has a screen reader read it, so the
  * announcer says nothing of the end.

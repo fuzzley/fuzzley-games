@@ -68,7 +68,7 @@ describe("HelpComponent", () => {
         .map(textOf),
     ).toEqual([
       "Wake the sleepyheads before they land on your rug. Slide under them and send up sparks. A spark wakes the first sleepyhead it hits. A Deep sleeper takes 2 sparks. When the whole flock is awake, the next wave comes. If a sleepyhead in the flock reaches your rug, the game is over.",
-      "Static. Sliding builds static, and your fur stands up. When your static is full, press Jolt. A jolt wakes the first sleepyhead above you, then spreads to every touching sleepyhead of the same kind. Each of them scores double.",
+      "Static. Sliding builds static, and your fur stands up. When your static is full, press Jolt. A jolt wakes the first sleepyhead above you, then any of the same kind touching it, and so on. It also wakes every sleepyhead on your rug.",
       "Yawns. If a yawn reaches you or a sleepyhead lands on you, you get drowsy for a moment. You slow down, your sparks stop and you lose your static. A spark pops a yawn.",
       "The last 3. The last 3 sleepyheads of a flock roll out one after another. If you wake a sleepyhead in the air, it scores 100.",
       "Score. The higher a sleepyhead is when you wake it, the more it scores.",
@@ -122,7 +122,7 @@ describe("HelpComponent", () => {
       "Light sleeper. Wakes with 1 spark.",
       "Yawner. Sends down yawns. Wakes with 1 spark.",
       "Deep sleeper. Wakes with 2 sparks, and scores double.",
-      "Tumbler. Rolls out of the flock and lands on your rug. Push it or use a jolt to wake it.",
+      "Tumbler. Rolls out of the flock and lands on your rug. Push it to wake it.",
       "Sinker. Pulls the flock down faster until you wake it.",
     ]);
   });
