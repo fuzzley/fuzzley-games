@@ -18,6 +18,7 @@ Each piece's doc comment says what it takes and what it does.
 - **What happened in a step, for the scene and shell:** `EventLog` from `@fz/core/event_log`: its writer fills the record `next()` hands it, and each reader visits what is new with `forEachSince()`, then keeps `latest`; a reader holds the log as an `EventLogView`, adding none
 - **A field moved on by a frame's time, its events heard once:** `FieldPlay` from `@fz/core/field_play`, which a game extends and makes for each field, as in `frontend/games/brick-breaker/src/view/level_play.ts`
 - **A wait counted in frames' time, such as before a card:** `Countdown` from `@fz/core/clock`: `start()` it, then `count(deltaMs, markMs)` each frame, which says once that the mark is reached
+- **A shell's own sounds, such as a card's or a button's, for its scene to play:** `SoundQueue` from `@fz/core/sound_queue`, which the game's `GameService` holds: `add()` as one is asked for, `take()` once a frame
 - **Many events' sounds, once a frame, at their highest:** `FrameSounds` from `@fz/core/frame_sounds`, made from the sprite's names: `hear()` each event's, `playEach()` once a frame
 - **How each of a sprite's sounds plays in the mix:** `SoundMix` from `@fz/core/sound_mix`, each sound's family, level and takes, which `@fz/phaser/sound`'s `SpritePlayer` plays by
 - **A note's rise up a ladder, such as a chain's or a rally's:** `ladderCentsOf(note, ladder)` from `@fz/core/note_ladder`, in cents for a play's detune, over the game's own ladder or the sound kit's, `CHAIN_CENTS`

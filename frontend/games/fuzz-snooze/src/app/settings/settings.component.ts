@@ -85,7 +85,7 @@ export class SettingsComponent {
 
   /** Sets the speed, starting a game at it where the one in play goes at another, asking first if it is under way. */
   protected chooseSpeed(speed: Speed): void {
-    this.game.cue("button");
+    this.game.sounds.add("button");
     void this.game.changeSpeed(speed);
   }
 
@@ -112,6 +112,6 @@ export class SettingsComponent {
   /** Changes some of the settings, with a button's sound. */
   private change(change: Partial<Settings>): void {
     this.store.update(change);
-    this.game.cue("button");
+    this.game.sounds.add("button");
   }
 }

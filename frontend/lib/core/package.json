@@ -25,6 +25,7 @@
     "./run": "./src/run.ts",
     "./run_numbers": "./src/run_numbers.ts",
     "./sound_mix": "./src/sound_mix.ts",
+    "./sound_queue": "./src/sound_queue.ts",
     "./sweep": "./src/sweep.ts",
     "./testing": "./src/testing.ts",
     "./tuning": "./src/tuning.ts",

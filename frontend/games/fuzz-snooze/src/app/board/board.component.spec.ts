@@ -272,7 +272,7 @@ describe("BoardComponent", () => {
 
       await userEvent.click(screen.getByRole("button", { name }));
 
-      expect(TestBed.inject(GameService).takeSounds()).toEqual(["button"]);
+      expect(TestBed.inject(GameService).sounds.take()).toEqual(["button"]);
     },
   );
 
@@ -281,11 +281,11 @@ describe("BoardComponent", () => {
     ["a button", "New game", "button"],
   ])("sounds as %s does at %s on Paused's card", async (_what, name, sound) => {
     const { game } = await renderPaused();
-    game.takeSounds();
+    game.sounds.take();
 
     await userEvent.click(screen.getByRole("button", { name }));
 
-    expect(game.takeSounds()).toEqual([sound]);
+    expect(game.sounds.take()).toEqual([sound]);
   });
 
   it("shows the canvas's card when the board couldn't be drawn, as the app's error handler is told why", async () => {
@@ -356,11 +356,11 @@ describe("BoardComponent", () => {
     it("hands the scene the sounds the game asks for", async () => {
       const { run } = await runBoardScene();
       const game = TestBed.inject(GameService);
-      game.cue("button");
+      game.sounds.add("button");
 
       run.advance(16);
 
-      expect(game.takeSounds()).toEqual([]);
+      expect(game.sounds.take()).toEqual([]);
     });
 
     it("hands on the pictures of the sleepers the scene draws", async () => {

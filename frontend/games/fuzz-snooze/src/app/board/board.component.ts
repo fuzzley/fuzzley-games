@@ -194,7 +194,7 @@ export class BoardComponent {
     feel: () => this.feel(),
     motion: () => !this.settings.lessMotion(),
     sound: () => this.settings.settings().sound,
-    shellSounds: () => this.game.takeSounds(),
+    shellSounds: () => this.game.sounds.take(),
     touch: () => this.settings.settings(),
     held: this.held,
     command: (command) => {
@@ -251,7 +251,7 @@ export class BoardComponent {
    * down behind the card counts for nothing.
    */
   protected play(): void {
-    this.game.cue("button");
+    this.game.sounds.add("button");
     this.playPressed.set(true);
     this.held.letGo();
     this.host.nativeElement.focus();
@@ -259,7 +259,7 @@ export class BoardComponent {
 
   /** Asks for How to play, from the card the game starts from. */
   protected help(): void {
-    this.game.cue("button");
+    this.game.sounds.add("button");
     this.openHelp.emit();
   }
 
@@ -271,7 +271,7 @@ export class BoardComponent {
 
   /** Starts a new game, from Paused's card, asking first. */
   protected newGame(): void {
-    this.game.cue("button");
+    this.game.sounds.add("button");
     void this.game.newGame();
   }
 

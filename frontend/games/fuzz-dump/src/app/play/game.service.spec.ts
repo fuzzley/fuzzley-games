@@ -56,7 +56,7 @@ function tickFor(game: GameService, deltaMs: number): void {
 function pausedGame(): GameService {
   const game = playingGame();
   game.pause();
-  game.takeSounds();
+  game.sounds.take();
   return game;
 }
 
@@ -64,7 +64,7 @@ function pausedGame(): GameService {
 function countingGame(): GameService {
   const game = pausedGame();
   game.resume();
-  game.takeSounds();
+  game.sounds.take();
   return game;
 }
 
@@ -162,7 +162,7 @@ function playingOn(left: Game): GameService {
  */
 function droppedLast(left: Game, ms: number): GameService {
   const game = playingOn(left);
-  game.takeSounds();
+  game.sounds.take();
   game.command({ type: "drop" });
   playFor(game, ms);
   return game;
@@ -511,11 +511,11 @@ describe("GameService", () => {
 
     it("doesn't start at Resume while the game is in play", () => {
       const game = playingGame();
-      game.takeSounds();
+      game.sounds.take();
 
       game.resume();
 
-      expect({ card: game.card(), sounds: game.takeSounds() }).toEqual({
+      expect({ card: game.card(), sounds: game.sounds.take() }).toEqual({
         card: null,
         sounds: [],
       });
@@ -538,53 +538,35 @@ describe("GameService", () => {
 
       game.command("go");
 
-      expect(game.takeSounds()).toEqual(["start"]);
+      expect(game.sounds.take()).toEqual(["start"]);
     });
 
     it("pause with the pause sound", () => {
       const game = playingGame();
-      game.takeSounds();
+      game.sounds.take();
 
       game.pause();
 
-      expect(game.takeSounds()).toEqual(["pause"]);
+      expect(game.sounds.take()).toEqual(["pause"]);
     });
 
     it("count each number with the count sound, and go on with the resume sound", () => {
       const game = pausedGame();
 
       game.resume();
-      const three = game.takeSounds();
+      const three = game.sounds.take();
       tickFor(game, COUNT_STEP_MS);
-      const two = game.takeSounds();
+      const two = game.sounds.take();
       tickFor(game, COUNT_STEP_MS);
-      const one = game.takeSounds();
+      const one = game.sounds.take();
       tickFor(game, COUNT_STEP_MS);
 
-      expect([three, two, one, game.takeSounds()]).toEqual([
+      expect([three, two, one, game.sounds.take()]).toEqual([
         ["count"],
         ["count"],
         ["count"],
         ["resume"],
       ]);
-    });
-
-    it("are each taken once", () => {
-      const game = drawnGame();
-      game.command("go");
-      game.takeSounds();
-
-      expect(game.takeSounds()).toEqual([]);
-    });
-
-    it("come as the same empty list from frame to frame where none were asked for", () => {
-      const game = playingGame();
-      game.takeSounds();
-
-      const first = game.takeSounds();
-      tickFor(game, FRAME_MS);
-
-      expect(game.takeSounds()).toBe(first);
     });
   });
 
@@ -1100,7 +1082,7 @@ describe("GameService", () => {
         resultOpen: game.resultOpen(),
         best: game.best(),
         newBest: game.newBest(),
-        sounds: game.takeSounds(),
+        sounds: game.sounds.take(),
       }).toEqual({
         resultOpen: true,
         best: 500,
@@ -1117,7 +1099,7 @@ describe("GameService", () => {
       const game = droppedLast(lastRest(500), LAST_REST_ENDS_MS + nodOff / 2);
       await rerender({ inputs: { open: true } });
       playFor(game, 2 * nodOff);
-      const behindDialog = [game.resultOpen(), game.takeSounds()];
+      const behindDialog = [game.resultOpen(), game.sounds.take()];
       await rerender({ inputs: { open: false } });
       playFor(game, nodOff / 2 - 2 * FRAME_MS);
       const before = game.resultOpen();
@@ -1127,7 +1109,7 @@ describe("GameService", () => {
       expect({
         behindDialog,
         before,
-        after: [game.resultOpen(), game.takeSounds()],
+        after: [game.resultOpen(), game.sounds.take()],
       }).toEqual({
         behindDialog: [false, []],
         before: false,
@@ -1159,7 +1141,7 @@ describe("GameService", () => {
       expect({
         best: game.best(),
         newBest: game.newBest(),
-        sounds: game.takeSounds(),
+        sounds: game.sounds.take(),
       }).toEqual({ best: 2000, newBest: false, sounds: [] });
     });
 

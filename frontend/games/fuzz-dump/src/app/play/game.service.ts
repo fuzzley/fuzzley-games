@@ -9,6 +9,7 @@ import {
 import { itemAt } from "@fz/core/records";
 import { type RunStage, hasEnded, isUnderWay } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
+import { SoundQueue } from "@fz/core/sound_queue";
 import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { RunLifecycle } from "@fz/game-ui/run_lifecycle";
@@ -64,9 +65,6 @@ function showsInShell({ type }: PlayEvent): boolean {
   return !SCENE_ONLY.has(type);
 }
 
-/** No sounds, which {@link GameService.takeSounds} hands back where none were asked for, rather than a new list each frame. */
-const NO_SOUNDS: readonly SoundName[] = [];
-
 /**
  * Plays the game: holds its play, moves it on by the time the board's
  * frames take, hands it the player's commands, pauses it and starts it as
@@ -121,8 +119,6 @@ export class GameService extends RunLifecycle {
   private readonly steer: FieldSteer = { commands: this.queued };
   /** The count back into play, which counts only while the player resumes. */
   private readonly count = new ResumeCount();
-  /** The shell's own sounds asked for since the scene last took them, in order. */
-  private readonly cued: SoundName[] = [];
   /** The events the play handed on in the frame under way, in order: one list for every frame, emptied as each begins. */
   private readonly frameEvents: PlayEvent[] = [];
   /** The step each of the frame's events came at, beside it in {@link frameEvents}. */
@@ -222,6 +218,13 @@ export class GameService extends RunLifecycle {
   readonly resultOpen = this.resultOpenState.asReadonly();
 
   /**
+   * The shell's own sounds, which the scene takes and plays at once: the
+   * cards' (`start`, `pause`, `count` and `resume`), and `best` as a new
+   * best's card opens.
+   */
+  readonly sounds = new SoundQueue<SoundName>();
+
+  /**
    * The best the game counts toward: the relaxed best for a relaxed game,
    * else the best, as the records keep it, with this game's score among
    * them, as a reported game's is though the records never take it.
@@ -311,15 +314,6 @@ export class GameService extends RunLifecycle {
   }
 
   /**
-   * Returns the shell's own sounds asked for since the last call, in order,
-   * for the scene to play at once: the cards' (`start`, `pause`, `count`
-   * and `resume`), and `best` as a new best's card opens.
-   */
-  takeSounds(): readonly SoundName[] {
-    return this.cued.length === 0 ? NO_SOUNDS : this.cued.splice(0);
-  }
-
-  /**
    * Does what a key, a swipe, a tap or a button asks: the run's commands,
    * and the game's while the clump may move.
    *
@@ -346,7 +340,7 @@ export class GameService extends RunLifecycle {
     this.count.stop();
     this.outcomeState.set("paused");
     for (const way of HELD_WAYS) this.queued.push({ type: "letGo", way });
-    this.cued.push("pause");
+    this.sounds.add("pause");
     this.announcer.say(describePause(this.shownState().score));
   }
 
@@ -360,12 +354,12 @@ export class GameService extends RunLifecycle {
       case "ready":
         this.handRelaxed(this.settings.settings().relaxed);
         this.outcomeState.set("playing");
-        this.cued.push("start");
+        this.sounds.add("start");
         return;
       case "paused":
         this.count.start();
         this.outcomeState.set("playing");
-        this.cued.push("count");
+        this.sounds.add("count");
         return;
       default:
         return;
@@ -490,7 +484,7 @@ export class GameService extends RunLifecycle {
   private openResult(): void {
     this.resultAt = null;
     this.resultOpenState.set(true);
-    if (this.newBestState()) this.cued.push("best");
+    if (this.newBestState()) this.sounds.add("best");
   }
 
   /**
@@ -502,10 +496,10 @@ export class GameService extends RunLifecycle {
     const step = this.count.advance(deltaMs);
     if (step === null) return;
     if (step === "number") {
-      this.cued.push("count");
+      this.sounds.add("count");
       return;
     }
-    this.cued.push("resume");
+    this.sounds.add("resume");
     this.announcer.say(describeResume());
   }
 

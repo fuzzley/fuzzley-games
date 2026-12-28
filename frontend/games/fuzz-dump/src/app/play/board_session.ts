@@ -46,7 +46,7 @@ export function boardSession(
     command: (command) => {
       game.command(command);
     },
-    sounds: () => game.takeSounds(),
+    sounds: () => game.sounds.take(),
     held: board.held,
   };
 }

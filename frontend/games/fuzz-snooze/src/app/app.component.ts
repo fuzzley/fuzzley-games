@@ -107,7 +107,7 @@ export class AppComponent {
 
   /** Starts another game, as the ended one's card asks, its button's sound played. */
   protected tryAgain(): void {
-    this.game.cue("button");
+    this.game.sounds.add("button");
     void this.game.newGame();
   }
 }

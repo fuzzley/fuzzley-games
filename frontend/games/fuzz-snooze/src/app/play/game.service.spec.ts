@@ -558,13 +558,13 @@ describe("GameService", () => {
     it("time the card over an ended game, and a new best's sound", () => {
       const game = playingGame();
       playToLanding(game, SPARKING);
-      game.takeSounds();
+      game.sounds.take();
       numbers().tune("endCardMs", 50);
       numbers().tune("endBestMs", 50);
 
       tickFor(game, 50);
 
-      expect({ card: game.resultOpen(), sounds: game.takeSounds() }).toEqual({
+      expect({ card: game.resultOpen(), sounds: game.sounds.take() }).toEqual({
         card: true,
         sounds: ["best"],
       });
@@ -690,11 +690,11 @@ describe("GameService", () => {
     it("are a start as the player's first move starts the game", () => {
       const game = drawnGame();
       tickFor(game, STEP_MS);
-      const whileWaiting = game.takeSounds();
+      const whileWaiting = game.sounds.take();
 
       tickFor(game, STEP_MS, PRESSING);
 
-      expect({ whileWaiting, started: game.takeSounds() }).toEqual({
+      expect({ whileWaiting, started: game.sounds.take() }).toEqual({
         whileWaiting: [],
         started: ["start"],
       });
@@ -702,24 +702,24 @@ describe("GameService", () => {
 
     it("are a pause, then a resume", () => {
       const game = playingGame();
-      game.takeSounds();
+      game.sounds.take();
 
       game.pause();
       game.resume();
 
-      expect(game.takeSounds()).toEqual(["pause", "resume"]);
+      expect(game.sounds.take()).toEqual(["pause", "resume"]);
     });
 
     it("are a new best's a while after the end", () => {
       const game = playingGame();
       playToLanding(game, SPARKING);
-      game.takeSounds();
+      game.sounds.take();
       tickFor(game, PINNED_FEEL.endBestMs - 1);
-      const before = game.takeSounds();
+      const before = game.sounds.take();
 
       tickFor(game, 1);
 
-      expect({ before, after: game.takeSounds() }).toEqual({
+      expect({ before, after: game.sounds.take() }).toEqual({
         before: [],
         after: ["best"],
       });
@@ -729,28 +729,21 @@ describe("GameService", () => {
       const game = playingGame();
       playToLanding(game, SPARKING);
       await game.newGame();
-      game.takeSounds();
+      game.sounds.take();
 
       tickFor(game, PINNED_FEEL.endBestMs);
 
-      expect(game.takeSounds()).toEqual([]);
+      expect(game.sounds.take()).toEqual([]);
     });
 
     it("are nothing of an end that beat no best", () => {
       const game = playingGame();
       playToLanding(game);
-      game.takeSounds();
+      game.sounds.take();
 
       tickFor(game, PINNED_FEEL.endBestMs);
 
-      expect(game.takeSounds()).toEqual([]);
-    });
-
-    it("are each taken once", () => {
-      const game = playingGame();
-      game.takeSounds();
-
-      expect(game.takeSounds()).toEqual([]);
+      expect(game.sounds.take()).toEqual([]);
     });
   });
 });

@@ -3,6 +3,7 @@ import { Countdown } from "@fz/core/clock";
 import { itemAt } from "@fz/core/records";
 import { hasEnded } from "@fz/core/run";
 import { RunNumbers } from "@fz/core/run_numbers";
+import { SoundQueue } from "@fz/core/sound_queue";
 import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
 import { RunLifecycle, speedQuestion } from "@fz/game-ui/run_lifecycle";
 import { GAME_RANDOM } from "@fz/game-ui/random";
@@ -38,9 +39,6 @@ import { SHARED_HELD_WAYS } from "../controls/held_ways";
 import { TuningService } from "../debug/tuning.service";
 import { SettingsService } from "../settings/settings.service";
 import { RecordsService } from "../stats/records.service";
-
-/** No sounds, which {@link GameService.takeSounds} hands back where none were asked for, rather than a new list each frame. */
-const NO_SOUNDS: readonly SoundName[] = [];
 
 /** Describes how a game ended, as its card shows it. */
 export interface GameEnd {
@@ -85,8 +83,6 @@ export class GameService extends RunLifecycle {
     tuningAt(this.play().field.speed, this.tuning.rules()),
   );
 
-  /** The shell's own sounds asked for since the scene last took them, in order. */
-  private readonly cued: SoundName[] = [];
   /** The wait from the end of a game that set a new best to its sound. */
   private readonly bestWait = new Countdown();
   /** The events a screen reader is still to be told of, in order: a frame's, and before the game starts those of every frame so far. */
@@ -126,6 +122,9 @@ export class GameService extends RunLifecycle {
   /** Whether the ended game's card shows, from a moment after the end until a new game takes it off the board. */
   readonly resultOpen = this.resultOpenState.asReadonly();
 
+  /** The shell's own sounds, which the scene takes and plays with its next frame. */
+  readonly sounds = new SoundQueue<SoundName>();
+
   /** How the last game ended, or null before any has; kept as the next begins, since its card still shows it on its way off the board. */
   readonly lastEnd = this.lastEndState.asReadonly();
 
@@ -156,23 +155,15 @@ export class GameService extends RunLifecycle {
     this.run.set(catchUp(this.withTuning(run, field), field));
     this.countEndWait(deltaMs);
     if (this.ended() && !hasEnded(run.stage)) this.end();
-    if (run.stage === "ready" && this.outcome() !== "ready") this.cue("start");
+    if (run.stage === "ready" && this.outcome() !== "ready") {
+      this.sounds.add("start");
+    }
     if (this.outcome() !== "ready") this.tell();
   }
 
   /** Returns the field to draw, as it now stands: one object for the whole of a game. */
   frame(): FieldFrame {
     return this.play().frame();
-  }
-
-  /** Asks for one of the shell's own sounds, which the scene plays with its next frame. */
-  cue(sound: SoundName): void {
-    this.cued.push(sound);
-  }
-
-  /** Returns the shell's own sounds asked for since the last call, in order. */
-  takeSounds(): readonly SoundName[] {
-    return this.cued.length === 0 ? NO_SOUNDS : this.cued.splice(0);
   }
 
   /**
@@ -186,7 +177,7 @@ export class GameService extends RunLifecycle {
     const paused = pause(playing);
     if (paused === playing) return;
     this.run.set(paused);
-    this.cue("pause");
+    this.sounds.add("pause");
     this.announcer.say(describePause(this.play().field));
   }
 
@@ -202,7 +193,7 @@ export class GameService extends RunLifecycle {
     if (resumed === paused) return;
     this.held.letGo();
     this.run.set(resumed);
-    this.cue("resume");
+    this.sounds.add("resume");
   }
 
   /**
@@ -309,7 +300,7 @@ export class GameService extends RunLifecycle {
     if (!this.covered() && this.play().countCardWait(deltaMs, endCardMs)) {
       this.resultOpenState.set(true);
     }
-    if (this.bestWait.count(deltaMs, endBestMs)) this.cue("best");
+    if (this.bestWait.count(deltaMs, endBestMs)) this.sounds.add("best");
   }
 
   /** Has a screen reader told of all it is still to be told of, at once. */

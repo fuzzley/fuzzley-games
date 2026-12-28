@@ -266,13 +266,13 @@ describe("AppComponent", () => {
     it("sounds as a button does at Try again", async () => {
       const user = userEvent.setup();
       const game = await renderEnded();
-      game.takeSounds();
+      game.sounds.take();
 
       await user.click(
         await screen.findByRole("button", { name: "Try again" }),
       );
 
-      expect(game.takeSounds()).toEqual(["button"]);
+      expect(game.sounds.take()).toEqual(["button"]);
     });
   });
 

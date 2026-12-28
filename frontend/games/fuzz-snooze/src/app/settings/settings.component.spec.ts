@@ -269,7 +269,7 @@ describe("SettingsComponent", () => {
 
     await user.click(control());
 
-    expect(TestBed.inject(GameService).takeSounds()).toEqual(["button"]);
+    expect(TestBed.inject(GameService).sounds.take()).toEqual(["button"]);
   });
 
   it("offers the palettes", async () => {
