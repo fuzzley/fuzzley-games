@@ -31,6 +31,33 @@ every event, so a change to the rules that alters one of them fails a test.
 They are recorded again only when a rule or a number changes at the owner's
 word, as `src/testing/replay.ts` says.
 
+## Pieces a library may take later
+
+These are Fuzz Snooze's own for now, and each has a library that could hold
+it. The first are pieces only it needs yet, each of which may move there once
+a second app wants it, as `frontend/AGENTS.md` says. The second are small, and
+other games write them alike already.
+
+- **Pieces only Fuzz Snooze needs yet:**
+  - a sine and a whole power that come out alike in every engine, for rules
+    whose games are played again (`sineOf()` and `powerOf()`,
+    `src/rules/exact.ts`), for `@fz/core/math`;
+  - a face with one eye open, made of two of the house's (`PEEK`,
+    `src/view/art/eyes.ts`), for `@fz/style/fuzzball`;
+  - a sound written down as its tones and its hisses (`blended()`,
+    `tools/sounds/voices.mjs`), for `@fz/dev/synth`.
+- **Smaller pieces other games write alike:**
+  - the corners of a zigzag of static between two places (`addZigzag()`,
+    `src/view/effects/bolts.ts`), which Asteroid Breaker cuts too
+    (`zigzag()`, `src/view/art/fx/arc_lines.ts`), for `@fz/phaser/shapes`,
+    beside `bandAlong()`, its numbers and its chance handed in;
+  - the meter on a button, Jolt's (`src/app/controls/jolt.component.scss`)
+    and Fuzz Dump's Shake's, for `@fz/style`;
+  - `breaking()`, the names of the frames that break a rule, which six games'
+    art specs hold, for `@fz/phaser/testing/pure`, beside `drawsWithin()`;
+  - `key()`, a key pressed as a spec has it
+    (`src/view/input/testing/presses.ts`), for `@fz/core/testing`.
+
 ## License
 
 This project source code is licensed under the [GNU General Public License v3.0 or later](LICENSE).
