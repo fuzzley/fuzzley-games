@@ -18,9 +18,10 @@ build it:
   (§11).
 
 **Built** on 2026-12-27, and live on the site since that evening, marked "In
-development" until 12-28. [As built](#as-built-2026-12-27), below,
-says what each gate landed, where the build left this file, the budgets as
-measured, what it cost, and what is left for you.
+development" until 12-28. [As built](#as-built-2026-12-27), below, says what
+each gate landed, where the build left this file, the budgets as measured, what
+it cost, and what is left for you. This folder moved to `docs/archive/` on
+2026-12-28, and the paths to it below are those it was written with.
 
 Where this file and the design disagree, this file is the newer, and §2 says why
 at each point. Paths are relative to `frontend/` unless they start with `docs/`,
@@ -54,9 +55,9 @@ relative to `frontend/games/fuzz-snooze/`.
 
 Built in the three phases of §5, by the `multi-agent-build` skill. The game has
 been live since G1. It was marked "In development" until 2026-12-28, when you
-took the mark off. Every commit was reviewed as
-`commit-review-process` says, and its message gives each finding, taken or left,
-with why. A message that names no review had no findings.
+took the mark off. Every commit was reviewed as `commit-review-process` says,
+and its message gives each finding, taken or left, with why. A message that
+names no review had no findings.
 
 | Gate | Commit on `main`        | Commits | The packages, in the order they landed, with their commits                                                                             |
 | ---- | ----------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -139,8 +140,7 @@ to 41%.
 2. **Say which way to slide feels right on a phone:** Drag, Tap or Buttons. A
    new player gets Drag.
 3. **Search the name in a trademark register.** The mark came off with no search
-   recorded, so it is still yours to make (§10). Say when this folder moves to
-   `docs/archive/`.
+   recorded, so it is still yours to make (§10).
 4. **Say whether a game is too long,** above all on a phone, and whether Bookends,
    waves 18 and 30, is too hard. The design left the length to be decided after
    playing. Both are numbers, or rows of a flock.
