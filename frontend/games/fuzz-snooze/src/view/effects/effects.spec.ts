@@ -3,6 +3,7 @@ import { STEP_MS } from "../../rules/stepper";
 import { AS_STEPPED, allOf, eventOf, placeOf } from "../../testing/built_field";
 import { type Frame, createFrame } from "../board/frame";
 import { type Feel, PINNED_FEEL, feelFor } from "../feel";
+import { Landings } from "../life/landings";
 import { createPose } from "../life/pose";
 import { LAYOUT } from "../testing/layout_and_feel";
 import { Effects } from "./effects";
@@ -52,14 +53,14 @@ function drawnAt(
 
 /** Returns what an event sets off, so many milliseconds after it was heard. */
 function playedOut(event: FieldEvent, sinceMs: number, feel?: Feel): Frame {
-  const effects = new Effects();
+  const effects = new Effects(new Landings());
   effects.hear(event, HEARD_MS);
   return drawnAt(effects, sinceMs, feel);
 }
 
 /** Returns how high a sleeper woken at a height is, and how opaque, on each frame of its float it is seen in. */
 function floatFrom(y: number): readonly { y: number; alpha: number }[] {
-  const effects = new Effects();
+  const effects = new Effects(new Landings());
   effects.hear({ ...WAKE, y }, HEARD_MS);
   return Array.from({ length: 180 }, (_, i) =>
     allOf(drawnAt(effects, i * STEP_MS).fuzzballs),
@@ -70,7 +71,7 @@ function floatFrom(y: number): readonly { y: number; alpha: number }[] {
 
 describe("Effects", () => {
   it("draws nothing before an event, as play starts", () => {
-    const frame = drawnAt(new Effects(), 10 - HEARD_MS);
+    const frame = drawnAt(new Effects(new Landings()), 10 - HEARD_MS);
 
     const { fuzzballs, tufts, rings, yawns, bolts, shift } = frame;
     const lists = [fuzzballs, tufts, rings, yawns, bolts];
@@ -208,7 +209,7 @@ describe("Effects", () => {
     });
 
     it("throws each wake's tufts its own way, and the same way on a replay", () => {
-      const effects = new Effects();
+      const effects = new Effects(new Landings());
       effects.hear(WAKE, HEARD_MS);
       effects.hear({ ...WAKE, serial: WAKE.serial + 1 }, HEARD_MS);
 
@@ -220,7 +221,7 @@ describe("Effects", () => {
     });
 
     it("plays out every sleeper of a jolt's chain at once", () => {
-      const effects = new Effects();
+      const effects = new Effects(new Landings());
       for (let serial = 1; serial <= 12; serial++) {
         effects.hear({ ...WAKE, serial }, HEARD_MS);
       }
@@ -293,7 +294,7 @@ describe("Effects", () => {
   });
 
   it("shows a jolt's static, along the rug and on its way to a sleeper", () => {
-    const effects = new Effects();
+    const effects = new Effects(new Landings());
     effects.hear(JOLT, HEARD_MS);
     effects.hear(ARC, HEARD_MS);
 
@@ -301,7 +302,7 @@ describe("Effects", () => {
   });
 
   it("shows a bolt to every sleeper of a big chain at once", () => {
-    const effects = new Effects();
+    const effects = new Effects(new Landings());
     effects.hear(JOLT, HEARD_MS);
     for (let serial = 1; serial <= 12; serial++) {
       effects.hear({ ...ARC, serial }, HEARD_MS);

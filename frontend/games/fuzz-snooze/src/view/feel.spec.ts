@@ -72,6 +72,7 @@ describe("PINNED_FEEL", () => {
       napperLeanDegrees: 8,
       napperLift: 0.5,
       napperHangs: 0.03,
+      landingMs: 150,
       sagWide: 1.06,
       sagTall: 0.9,
 

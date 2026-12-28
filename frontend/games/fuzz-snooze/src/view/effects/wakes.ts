@@ -12,6 +12,7 @@ import { addSprite } from "../board/draws";
 import type { Drawn } from "../board/drawn";
 import type { SpriteDraw } from "../board/frame";
 import type { Feel } from "../feel";
+import { type Fall, LONG_LANDED, comeOver } from "../life/landings";
 import type { Moment } from "../life/moment";
 import { type Pose, standAt } from "../life/pose";
 import { swungAt } from "../life/swing";
@@ -29,11 +30,20 @@ export interface Wake extends Playing {
   kind: SleeperKind;
   /** The serial of its event, by which what is random of it is drawn. */
   serial: number;
+  /** How it fell, for one that had just landed on the rug. */
+  fall: Fall;
 }
 
 /** Returns a record of a wake that isn't playing. */
 export function createWake(): Wake {
-  return { at: -Infinity, x: 0, y: 0, kind: "light", serial: 0 };
+  return {
+    at: -Infinity,
+    x: 0,
+    y: 0,
+    kind: "light",
+    serial: 0,
+    fall: LONG_LANDED,
+  };
 }
 
 /**
@@ -43,13 +53,15 @@ export function createWake(): Wake {
  * and then with a smile.
  *
  * It is whole as it wakes, however high, so one near the top fades over what
- * it has left to rise.
+ * it has left to rise. One that had just landed comes over to its place on
+ * the rug as it grows, where its ring and its tufts already fly.
  */
 export function poseFloat(
   pose: Pose,
-  { at, x, y, serial }: Readonly<Wake>,
-  { playMs, feel }: Moment,
+  { at, x, y, serial, fall }: Readonly<Wake>,
+  moment: Moment,
 ): boolean {
+  const { playMs, feel } = moment;
   const risingMs = Math.max(0, playMs - at - feel.floatAfterMs);
   const risen = risenIn(risingMs / 1000, feel);
   const toRise = SKY_HEIGHT + feel.floatGoneAbove - y;
@@ -60,6 +72,7 @@ export function poseFloat(
   const side = hashShareOf(serial, DRAWS.side, 0, 0) < 0.5 ? -1 : 1;
   const swung = swungAt(risingMs, feel.floatSwayMs);
   standAt(pose, x + side * feel.floatSway * swung, y + risen);
+  comeOver(pose, fall, moment);
   const grown = easeOutCubic(shareDone(at, playMs, feel.floatAfterMs));
   pose.wide = lerp(1, feel.wokenScale, grown);
   pose.tall = pose.wide;

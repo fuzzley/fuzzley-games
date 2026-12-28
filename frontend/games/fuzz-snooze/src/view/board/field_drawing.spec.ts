@@ -1,10 +1,14 @@
+import type { FieldEvent } from "../../rules/field/events";
 import { type Field, layOut } from "../../rules/field/field";
 import { PINNED_TUNING } from "../../rules/tuning";
 import { allOf, builtField, eventOf, placeOf } from "../../testing/built_field";
-import { PINNED_FEEL } from "../feel";
+import { type Feel, PINNED_FEEL } from "../feel";
 import { BREATHLESS, LAYOUT } from "../testing/layout_and_feel";
 import { FieldDrawing } from "./field_drawing";
 import type { FuzzballDraw } from "./frame";
+
+/** A feel in which no one breathes or sways as it floats off, so where each is drawn is told by where it lies. */
+const STILL: Feel = { ...BREATHLESS, floatSway: 0 };
 
 /** Returns the fuzzballs drawn of a field, a share of the way to its next step. */
 function fuzzballsOf(field: Field, alpha: number): readonly FuzzballDraw[] {
@@ -110,6 +114,124 @@ describe("FieldDrawing", () => {
       drawing.forget();
 
       expect(turnAt(drawing, builtField(), 0)).toBe(0);
+    });
+  });
+
+  describe("as a tumbler lands where there is no room", () => {
+    const FALLING = builtField({ tumblers: [{ x: 4, y: 0.6 }] });
+    const LYING = builtField({ rug: [{ x: 6 }] });
+    const LAND = eventOf((events) => {
+      events.addSleeper("land", { x: 6, y: 0.5 }, "tumbler");
+    });
+
+    /** Returns a field's drawing that has drawn a tumbler over you at a second into the play, and then heard it land 2 widths aside. */
+    function landed(): FieldDrawing {
+      const drawing = new FieldDrawing();
+      drawing.draw({ field: FALLING, alpha: 1, playMs: 1000 }, LAYOUT, STILL);
+      drawing.hear(LAND, 1016);
+      return drawing;
+    }
+
+    /** Returns a wake, for no points, at a height over where the tumbler comes to lie. */
+    function wakeAt(y: number): FieldEvent {
+      return eventOf((events) => {
+        events.addWake({ x: 6, y }, "tumbler", 0, null);
+      });
+    }
+
+    /** Returns the fuzzballs drawn at a moment of play, the undermost first. */
+    function drawnAt(
+      drawing: FieldDrawing,
+      field: Field,
+      playMs: number,
+    ): readonly FuzzballDraw[] {
+      return allOf(
+        drawing.draw({ field, alpha: 1, playMs }, LAYOUT, STILL).fuzzballs,
+      );
+    }
+
+    /** Returns how far across the field's one sleeper is drawn at a moment of play. */
+    function sleeperAt(
+      drawing: FieldDrawing,
+      field: Field,
+      playMs: number,
+    ): number | undefined {
+      const sleeper = drawnAt(drawing, field, playMs).find(
+        ({ body }) => body !== "you-0",
+      );
+      return sleeper && placeOf(LAYOUT, sleeper).x;
+    }
+
+    it("brings it over to its place", () => {
+      const drawing = landed();
+
+      const come = [1030, 1075, 1150].map((ms) =>
+        sleeperAt(drawing, LYING, ms),
+      );
+
+      expect(come).toEqual([4.976, 5.75, 6]);
+    });
+
+    it("brings it over as it floats off too, where the next step wakes it", () => {
+      const drawing = landed();
+      drawing.hear(wakeAt(0.5), 1033);
+
+      const come = [1045, 1075, 1150].map((ms) =>
+        sleeperAt(drawing, builtField(), ms),
+      );
+
+      expect(come).toEqual([5.314, 5.75, 6]);
+    });
+
+    it("keeps it over you, as while it fell, until it is in its place", () => {
+      const drawing = landed();
+
+      const orders = [1030, 1150].map((ms) =>
+        drawnAt(drawing, LYING, ms).map(({ body }) => body),
+      );
+
+      expect(orders).toEqual([
+        ["you-0", "light-rest"],
+        ["light-rest", "you-0"],
+      ]);
+    });
+
+    it("floats off one that woke just before from where it lay, not from where this one fell", () => {
+      const drawing = new FieldDrawing();
+      drawnAt(drawing, FALLING, 1000);
+      drawing.hear(wakeAt(0.5), 1016);
+      drawing.hear(LAND, 1016);
+
+      expect(sleeperAt(drawing, builtField(), 1030)).toBe(6);
+    });
+
+    it("floats off a sleeper of the flock from its own place, straight over where this one lies", () => {
+      const drawing = landed();
+      drawing.hear(wakeAt(7), 1016);
+
+      const [, woken] = drawnAt(drawing, builtField(), 1030);
+
+      expect(woken && placeOf(LAYOUT, woken)).toEqual({ x: 6, y: 7 });
+    });
+
+    it("spreads its ring where it comes to lie", () => {
+      const { rings } = landed().draw(
+        { field: LYING, alpha: 1, playMs: 1016 },
+        LAYOUT,
+        STILL,
+      );
+
+      expect(allOf(rings).map((ring) => placeOf(LAYOUT, ring))).toEqual([
+        { x: 6, y: 0.5 },
+      ]);
+    });
+
+    it("draws it in its place at once in another game on the board", () => {
+      const drawing = landed();
+
+      drawing.forget();
+
+      expect(sleeperAt(drawing, LYING, 1016)).toBe(6);
     });
   });
 

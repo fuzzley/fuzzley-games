@@ -150,6 +150,8 @@ export interface Feel {
   readonly napperLift: number;
   /** How far under the rug's middle a napper is drawn, as it sags. */
   readonly napperHangs: number;
+  /** How long a tumbler that has landed takes to come over to its place on the rug, which is elsewhere where there was no room: fast, then slowing, and above 0. */
+  readonly landingMs: number;
   /** How wide a napper lies, you while drowsy, and you and the flock once the game is over. */
   readonly sagWide: number;
   /** How tall they lie. */
@@ -243,6 +245,7 @@ export const PINNED_FEEL: Feel = {
   napperLeanDegrees: 8,
   napperLift: 0.5,
   napperHangs: 0.03,
+  landingMs: 150,
   sagWide: 1.06,
   sagTall: 0.9,
 
@@ -267,9 +270,10 @@ export function feelFor(feel: Feel, welcomesMotion: boolean): Feel {
 /**
  * Returns a feel with Less motion: 1 tuft at a wake, no shake, a bolt that
  * holds one shape, no sway as a woken sleeper rises, no breath, no turn as a
- * tumbler falls, no wobble of a yawn and no lean of yours. What warns the
- * player still moves, as a sleeper rocks before it rolls out, and so does
- * the flock as it settles at the end, slowly and once.
+ * tumbler falls, no wobble of a yawn and no lean of yours. What tells the
+ * player something still moves, as a sleeper rocks before it rolls out and a
+ * tumbler comes over to where it is in your way, and so does the flock as it
+ * settles at the end, slowly and once.
  */
 function lessMotionOf(feel: Feel): Feel {
   return {

@@ -152,6 +152,7 @@ export const SLIDER_NAMES: Readonly<Record<keyof TunedNumbers, string>> = {
   napperLeanDegrees: "Push: how far it leans away",
   napperLift: "Push: how far its fur rises",
   napperHangs: "On the rug: lies low by",
+  landingMs: "On the rug: time to come to its place",
   sagWide: "Sag: width",
   sagTall: "Sag: height",
 

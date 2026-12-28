@@ -52,6 +52,11 @@ const JOLT = eventOf((events) => {
   events.addJolt({ x: 4, y: 1 }, 0);
 });
 
+/** A tumbler that lands with others already there. */
+const LAND = eventOf((events) => {
+  events.addSleeper("land", { x: 4, y: 0.5 }, "tumbler");
+});
+
 /** The engine's own calls that walk a list for a `for…of`, whose records it leaves out once it has compiled the loop. */
 const WALKS: readonly string[] = ["values", "next"];
 
@@ -158,6 +163,12 @@ describe("a steady frame", () => {
     {
       what: "napper",
       parts: { rug: thirty((at) => ({ x: at / 4, pushed: at })) },
+      count: 30,
+    },
+    {
+      what: "napper coming over to its place",
+      parts: { tumblers: [{ x: 5, y: 0.6 }], rug: thirty(() => ({ x: 4 })) },
+      events: [LAND],
       count: 30,
     },
     { what: "tuft", events: [WAKE], count: 100 },

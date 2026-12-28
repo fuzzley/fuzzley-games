@@ -79,7 +79,7 @@ export interface BoltDraw {
  * nothing.
  */
 export interface Frame {
-  /** Every fuzzball, each over those before it, eyes and all: those on the rug, you, the flock, those falling and those floating off. */
+  /** Every fuzzball, each over those before it, eyes and all: those lying on the rug, you, the flock, those falling, those that have landed and are coming over to their places on the rug, and those floating off. */
   readonly fuzzballs: Drawn<FuzzballDraw>;
   /** The yawns, and the puffs of one. */
   readonly yawns: Drawn<SpriteDraw>;

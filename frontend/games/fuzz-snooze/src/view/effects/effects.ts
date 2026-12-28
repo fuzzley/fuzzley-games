@@ -2,8 +2,10 @@ import { Turns } from "@fz/core/turns";
 import type { CellFit } from "@fz/phaser/layout";
 import type { FieldEvent } from "../../rules/field/events";
 import type { Place } from "../../rules/field/moving";
+import { RUG_MIDDLE } from "../../rules/field/sky";
 import { addFuzzball } from "../board/draws";
 import type { Frame } from "../board/frame";
+import { type Landings, LONG_LANDED } from "../life/landings";
 import type { Moment } from "../life/moment";
 import type { Pose } from "../life/pose";
 import { Bolts } from "./bolts";
@@ -38,6 +40,9 @@ export class Effects {
   private readonly bolts = new Bolts();
   /** The play's milliseconds as the last jolt was heard, long ago before the first. */
   private joltedAt = -Infinity;
+
+  /** Starts with nothing playing, given where the tumblers were last drawn as they fell, for one that is woken on its way over to its place. */
+  constructor(private readonly landings: Landings) {}
 
   /** Starts what an event sets off, at the milliseconds of play it was heard at. */
   hear(event: Readonly<FieldEvent>, playMs: number): void {
@@ -105,6 +110,8 @@ export class Effects {
     const wake = this.wakes.play(x, y, playMs);
     wake.kind = sleeper;
     wake.serial = serial;
+    // Taken as it wakes, before another comes to lie in its place.
+    wake.fall = y === RUG_MIDDLE ? this.landings.fallTo(x) : LONG_LANDED;
   }
 
   /** Spreads a ring from a place. */

@@ -1,9 +1,11 @@
 import type { CellFit } from "@fz/phaser/layout";
 import type { FieldEvent } from "../../rules/field/events";
+import type { FieldView } from "../../rules/field/field";
 import type { Fuzzball } from "../art/fuzzballs";
 import { Effects } from "../effects/effects";
 import type { Feel } from "../feel";
 import { poseSleeper } from "../life/flock_life";
+import { Landings, comeOver, isComingOver } from "../life/landings";
 import { type Moment, momentOf } from "../life/moment";
 import { createPose } from "../life/pose";
 import { poseNapper } from "../life/rug_life";
@@ -30,21 +32,25 @@ export class FieldDrawing {
   private moment: Moment | null = null;
   /** The play's milliseconds as the game was heard to end, or long ago for one that hasn't been. */
   private endedAt = -Infinity;
+  /** Where the tumblers were last drawn as they fell. */
+  private landings = new Landings();
   /** What plays out after the events heard so far. */
-  private effects = new Effects();
+  private effects = new Effects(this.landings);
   /** You, as you have leaned and sagged so far. */
   private you = new YourLife();
 
   /** Takes an event of the field in, at the milliseconds of play it was heard at, to play out from there. */
   hear(event: Readonly<FieldEvent>, playMs: number): void {
     if (event.kind === "over") this.endedAt = playMs;
+    if (event.kind === "land") this.landings.land(event.x);
     this.effects.hear(event, playMs);
   }
 
-  /** Forgets how you leaned and sagged and what earlier events set off, as another game comes on the board. */
+  /** Forgets how you leaned and sagged, who was falling and what earlier events set off, as another game comes on the board. */
   forget(): void {
     this.endedAt = -Infinity;
-    this.effects = new Effects();
+    this.landings = new Landings();
+    this.effects = new Effects(this.landings);
     this.you = new YourLife();
   }
 
@@ -53,7 +59,7 @@ export class FieldDrawing {
    * written over by the next call.
    */
   draw(fieldFrame: FieldFrame, layout: CellFit, feel: Feel): Readonly<Frame> {
-    const { frame, pose } = this;
+    const { frame, pose, landings } = this;
     const { field } = fieldFrame;
     const moment = (this.moment = momentOf(
       fieldFrame,
@@ -62,10 +68,7 @@ export class FieldDrawing {
       this.moment,
     ));
     clearFrame(frame);
-    for (const napper of field.rug) {
-      poseNapper(pose, napper, field.you.x, moment);
-      this.add(napper.kind, layout);
-    }
+    this.addRug(field, layout, moment, false);
     this.you.pose(pose, field, moment);
     this.add("you", layout);
     if (field.flock !== null) {
@@ -76,14 +79,33 @@ export class FieldDrawing {
     }
     for (const tumbler of field.tumblers) {
       poseTumbler(pose, tumbler, moment);
+      landings.follow(tumbler, pose, moment);
       this.add(tumbler.kind, layout);
     }
+    // Over you still, as while they fell, until they are in their places.
+    this.addRug(field, layout, moment, true);
     for (const yawn of field.yawns) addYawn(frame.yawns, layout, yawn, moment);
     for (const spark of field.sparks) {
       addSpark(frame.sparks, layout, spark, moment);
     }
     this.effects.addTo(frame, layout, pose, moment);
     return frame;
+  }
+
+  /** Adds those on the rug to the frame: those still coming over to their places, or all the others. */
+  private addRug(
+    { rug, you }: FieldView,
+    layout: CellFit,
+    moment: Moment,
+    comingOver: boolean,
+  ): void {
+    for (const napper of rug) {
+      const fall = this.landings.fallTo(napper.x);
+      if (isComingOver(fall, moment) !== comingOver) continue;
+      poseNapper(this.pose, napper, you.x, moment);
+      comeOver(this.pose, fall, moment);
+      this.add(napper.kind, layout);
+    }
   }
 
   /** Adds a fuzzball to the frame as it is posed, over those added before it. */
