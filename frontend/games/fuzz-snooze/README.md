@@ -1,13 +1,14 @@
 # Fuzz Snooze
 
-Wake the sleepyheads before they land on your rug. You slide along it and
-send up sparks of static, and a spark wakes the first sleepyhead it hits.
-Play it at https://fuzzley.games/play/fuzz-snooze/.
+Send up sparks to wake the sleepyheads before they land on your rug. Slide
+along it to build static, and when your static is full, press Jolt to wake a
+whole group of one kind above you. Play it at
+https://fuzzley.games/play/fuzz-snooze/.
 
-Fuzz Snooze is still being built. It is an [Angular](https://angular.dev/)
-app on the Fuzzley Games shared libraries (`frontend/lib/`), built with
-[Vite](https://vite.dev/) and tested with [Vitest](https://vitest.dev/).
-[Phaser](https://phaser.io/) draws its board, through `@fz/phaser`.
+It is an [Angular](https://angular.dev/) app on the Fuzzley Games shared
+libraries (`frontend/lib/`), built with [Vite](https://vite.dev/) and tested
+with [Vitest](https://vitest.dev/). [Phaser](https://phaser.io/) draws its
+board, through `@fz/phaser`.
 
 ## Development
 
@@ -22,6 +23,10 @@ yarn workspace fuzz-snooze build         # production build in dist/
 yarn workspace fuzz-snooze check:layout  # the build's layout, in headless Chrome
 yarn workspace fuzz-snooze build:sounds  # write the sounds again
 ```
+
+`src/rules/golden/` holds 6 whole games, recorded from a sketch of the rules:
+one by each of 3 bots at each speed. The unit tests play each again and compare
+every event, so a change to the rules that alters one of them fails a test.
 
 ## License
 
