@@ -288,6 +288,27 @@ describe("GameService", () => {
       expect(game.resultOpen()).toBe(true);
     });
 
+    it("stands still in the pause while a dialog covers the board, and waits out the rest once it is uncovered", () => {
+      pauseAtEnd(1000);
+      const game = playOn(NEARLY_WON);
+      game.reveal(6);
+      vi.advanceTimersByTime(900);
+      game.cover(true);
+      vi.advanceTimersByTime(2000);
+      const behindDialog = game.resultOpen();
+      game.cover(false);
+      vi.advanceTimersByTime(99);
+      const before = game.resultOpen();
+
+      vi.advanceTimersByTime(1);
+
+      expect({ behindDialog, before, after: game.resultOpen() }).toEqual({
+        behindDialog: false,
+        before: false,
+        after: true,
+      });
+    });
+
     it("opens the card in the move that ends the game with no pause", () => {
       pauseAtEnd(0);
       const game = playOn(NEARLY_WON);

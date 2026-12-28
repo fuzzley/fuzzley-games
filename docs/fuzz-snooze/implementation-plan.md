@@ -107,7 +107,7 @@ with why. A message that names no review had no findings.
 - **House of Loom's wide Looks button** said it was busy to a screen reader, but
   showed nothing. It shows the arc the round buttons do, from G2.
 - **The result card opened over Settings** in the six games F5 names above, until
-  G2.
+  G2, and in Sudoku and Minesweeper, until 2026-12-28.
 
 ### The budgets of §9, as measured
 
@@ -143,19 +143,17 @@ to 41%.
 4. **Say whether a game is too long,** above all on a phone, and whether Bookends,
    waves 18 and 30, is too hard. The design left the length to be decided after
    playing. Both are numbers, or rows of a flock.
-5. **Sudoku and Minesweeper** can open their result card over Settings too, from
-   their code. You were asked about them on 2026-12-27.
-6. **A jolt's points stay as they are for now,** as you said on 2026-12-27.
+5. **A jolt's points stay as they are for now,** as you said on 2026-12-27.
    Without jolts the bots score within 5% of the same.
-7. **Flocks 4 and 20** bring 8 sleepers of a kind into a jolt's reach in the
+6. **Flocks 4 and 20** bring 8 sleepers of a kind into a jolt's reach in the
    middle of a sway, where the design says 4 to 7. The sketch does the same. It
    happens in about 1% of jolts.
-8. **Small things other games here do too:** a screen reader says "Press Enter to
+7. **Small things other games here do too:** a screen reader says "Press Enter to
    resume." on a touch screen too; on a Mac, a key let go while Cmd is held may
    stay held; two open tabs can write over each other's best score; and a bug
    report begun in the moment before a game's result card can have the card open
    under it.
-9. **On Android,** the back gesture over a result card should now leave the
+8. **On Android,** the back gesture over a result card should now leave the
    page. It wasn't tried on a phone.
 
 ## Your rules

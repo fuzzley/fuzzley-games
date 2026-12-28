@@ -7,6 +7,7 @@ import {
   signal,
 } from "@angular/core";
 import { LOAD_QUESTION } from "@fz/game-ui/bug_report";
+import { PausableTimer } from "@fz/game-ui/pausable_timer";
 import { GAME_RANDOM } from "@fz/game-ui/random";
 import { StopwatchService } from "@fz/game-ui/stopwatch";
 import { GameViewportService } from "@fz/game-ui/viewport";
@@ -105,7 +106,8 @@ export interface LoadedGame {
  * clock, keeps its score, and says what each move did.
  *
  * When a game ends, the board shows how for a moment before the card opens,
- * and a move made on it meanwhile opens the card at once.
+ * and a move made on it meanwhile opens the card at once. A dialog over the
+ * board stops that moment until it closes.
  */
 @Injectable({ providedIn: "root" })
 export class GameService {
@@ -127,7 +129,9 @@ export class GameService {
   private readonly lastMoveState = signal<Move | null>(null);
   private readonly endingState = signal(false);
   private readonly coveredState = signal(false);
-  private endingTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly endingTimer = new PausableTimer(() => {
+    this.showResult();
+  });
 
   /** The game on the board. */
   readonly field = this.fieldState.asReadonly();
@@ -167,7 +171,7 @@ export class GameService {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.endingTimer);
+      this.endingTimer.stop();
     });
   }
 
@@ -257,11 +261,13 @@ export class GameService {
   }
 
   /**
-   * Says whether a dialog covers the board, which can't be played
-   * meanwhile, so the clock stops until it is uncovered.
+   * Says whether a dialog covers the board, which can't be played or looked
+   * at meanwhile, so the clock and the wait for the card at the end of a
+   * game stop until it is uncovered.
    */
   cover(covered: boolean): void {
     this.coveredState.set(covered);
+    this.endingTimer.setPaused(covered);
     this.syncClock();
   }
 
@@ -304,9 +310,7 @@ export class GameService {
       return;
     }
     this.endingState.set(true);
-    this.endingTimer = setTimeout(() => {
-      this.showResult();
-    }, pause);
+    this.endingTimer.start(pause);
   }
 
   /**
@@ -325,7 +329,7 @@ export class GameService {
   }
 
   private stopEnding(): void {
-    clearTimeout(this.endingTimer);
+    this.endingTimer.stop();
     this.endingState.set(false);
   }
 

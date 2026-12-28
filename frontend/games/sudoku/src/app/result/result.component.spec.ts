@@ -1,7 +1,9 @@
+import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { installFakeViewport } from "@fz/game-ui/testing";
 import { render, screen, within } from "@testing-library/angular";
 import { type UserEvent, userEvent } from "@testing-library/user-event";
+import { DialogComponent } from "@fz/ui/dialog";
 import { figure } from "@fz/ui/testing";
 import { type GameOptions, playOn } from "../../testing/game";
 import { EASY, gridFrom, solvedBut } from "../../testing/grid_picture";
@@ -152,10 +154,16 @@ describe("ResultComponent", () => {
       vi.useRealTimers();
     });
 
-    /** Renders the card, stops the clock, and solves `EASY` by its last square. */
-    async function solveWithMotion(): Promise<void> {
+    /**
+     * Renders the card beside another dialog, which is open as `dialogOpen`
+     * says, stops the clock, and solves `EASY` by its last square.
+     */
+    async function solveWithMotion(dialogOpen = signal(false)): Promise<void> {
       installFakeViewport(1280);
-      await render(ResultComponent);
+      await render(`<app-result /><fz-dialog [open]="dialogOpen()" />`, {
+        imports: [ResultComponent, DialogComponent],
+        componentProperties: { dialogOpen },
+      });
       vi.useFakeTimers();
       const game = playOn({ digits: solvedBut("r1c1") });
       game.select(0);
@@ -163,11 +171,16 @@ describe("ResultComponent", () => {
       TestBed.tick();
     }
 
+    /** Lets time go by, and the page show what it brought. */
+    function passTime(ms: number): void {
+      vi.advanceTimersByTime(ms);
+      TestBed.tick();
+    }
+
     it("stays shut while the board's wave runs", async () => {
       await solveWithMotion();
 
-      vi.advanceTimersByTime(WAVE_MS - 1);
-      TestBed.tick();
+      passTime(WAVE_MS - 1);
 
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     });
@@ -175,9 +188,37 @@ describe("ResultComponent", () => {
     it("opens once the wave has run", async () => {
       await solveWithMotion();
 
-      vi.advanceTimersByTime(WAVE_MS);
+      passTime(WAVE_MS);
+
+      expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    });
+
+    it("stays shut over a game dealt while the wave runs", async () => {
+      await solveWithMotion();
+      await TestBed.inject(GameService).newGame();
       TestBed.tick();
 
+      passTime(WAVE_MS);
+
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+
+    it("stands still in its wait while a dialog is open, and waits out the rest once it closes", async () => {
+      const dialogOpen = signal(false);
+      await solveWithMotion(dialogOpen);
+      passTime(WAVE_MS - 100);
+      dialogOpen.set(true);
+      TestBed.tick();
+      passTime(2 * WAVE_MS);
+      const behindDialog = screen.queryByRole("alertdialog");
+      dialogOpen.set(false);
+      TestBed.tick();
+      passTime(99);
+      const before = screen.queryByRole("alertdialog");
+
+      passTime(1);
+
+      expect([behindDialog, before]).toEqual([null, null]);
       expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     });
   });

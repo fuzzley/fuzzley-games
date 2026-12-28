@@ -1,7 +1,9 @@
 import { Component, computed, effect, inject, signal } from "@angular/core";
+import { PausableTimer } from "@fz/game-ui/pausable_timer";
 import { ResultDialogComponent, type ResultFigure } from "@fz/game-ui/result";
 import { formatClock } from "@fz/game-ui/stopwatch";
 import { GameViewportService } from "@fz/game-ui/viewport";
+import { DialogService } from "@fz/ui/dialog";
 import { LEVELS, LEVEL_INFO, type Level } from "../../rules/difficulty";
 import { count } from "@fz/core/format";
 import { WAVE_MS } from "../board/board_view";
@@ -19,8 +21,9 @@ interface LevelChoice {
  * best time or the hints used, and the puzzles solved.
  *
  * It opens once the board's wave has run, at once where motion is
- * unwelcome. Closing it leaves the solved board to look at; New game deals
- * another at the same level, and the other levels' buttons one at theirs.
+ * unwelcome, and waits for a dialog open over the board to close first.
+ * Closing it leaves the solved board to look at; New game deals another at
+ * the same level, and the other levels' buttons one at theirs.
  */
 @Component({
   selector: "app-result",
@@ -32,9 +35,14 @@ export class ResultComponent {
   protected readonly game = inject(GameService);
   private readonly stats = inject(StatsService);
   private readonly viewport = inject(GameViewportService);
+  private readonly dialogs = inject(DialogService);
 
   /** Whether the card shows, which trails the game's word by the wave. */
   protected readonly open = signal(false);
+
+  private readonly wave = new PausableTimer(() => {
+    this.open.set(true);
+  });
 
   protected readonly level = computed(() => LEVEL_INFO[this.game.level()].name);
 
@@ -83,13 +91,13 @@ export class ResultComponent {
         return;
       }
       // The wave runs only where motion is welcome, as the board's styles say.
-      const wave = this.viewport.allowsMotion() ? WAVE_MS : 0;
-      const timer = setTimeout(() => {
-        this.open.set(true);
-      }, wave);
+      this.wave.start(this.viewport.allowsMotion() ? WAVE_MS : 0);
       onCleanup(() => {
-        clearTimeout(timer);
+        this.wave.stop();
       });
+    });
+    effect(() => {
+      this.wave.setPaused(this.dialogs.anyOpen());
     });
   }
 
