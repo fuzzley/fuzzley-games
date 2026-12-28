@@ -6,31 +6,39 @@
  * twice the pixels, and turned from upright to its side and back, once in
  * each way to slide by touch: by Drag, as a new player opens it, under the
  * card it starts from; by Tap, that card put away, the line asking for the
- * first move; and by Buttons, begun and paused, under Paused. The last two
- * have a best score to show.
+ * first move; and by Buttons, a game under way taken up again as after a
+ * reload, under Paused. The last two have a best score to show. It is opened
+ * at each shape twice more, for the dialogs a player reads over the page: the
+ * card a game ends on, once a sleepyhead has landed, and How to play. Those
+ * two are opened at one pixel to the CSS px, with no turn, and leave the sky,
+ * and the places of what stands around it, to the others.
  *
  *   yarn build
  *   yarn check:layout
  *
- * At each shape the page must report no error and not scroll, and the
- * sky, as `@fz/dev/layout` inspects a board drawn with Phaser, must be drawn
- * on its canvas at the board's pixel ratio, 9 widths across and 14 down, in
- * the window, where the placeholder drew it, to the pixel, and inside the
- * focus ring, with the card, where one shows, on it. The card, the line and
- * the strip must be those the pass brings the page to, and the card show all
- * it holds. 1 width of the sky must be at least the floor `askedOf()` gives
- * the window. The readouts, the line, the strip, Jolt and the keys must
- * each show where the window has a place for them, and nowhere else: on
- * their own side of the sky, in the window, off each other and the bar, with
- * room for all they hold, for the figures of a game far longer than most,
- * and for what the line says as each wave comes. Every button must be at
- * least 44 CSS px across and down. It prints what is wrong and fails, or says
- * the layout holds.
+ * At each shape the page must report no error and not scroll, and the sky,
+ * as `@fz/dev/layout` inspects a board drawn with Phaser, must be drawn on
+ * its canvas at the board's pixel ratio, 9 widths across and 14 down, in the
+ * window, where the placeholder drew it, to the pixel, and inside the focus
+ * ring, with the card, where one shows, on it. The card, the line and the
+ * strip must be those the pass brings the page to, and the card show all it
+ * holds. 1 width of the sky must be at least the floor `askedOf()` gives the
+ * window. The readouts, the line, the strip, Jolt and the keys must each show
+ * where the window has a place for them, and nowhere else: on their own side
+ * of the sky, in the window, off each other and the bar, with room for all
+ * they hold, for the figures of a game far longer than most, and for what the
+ * line says as each wave comes. A dialog must be the one the pass opens, in
+ * the window, and show all it holds, but for How to play, which may scroll
+ * down to it. Every button must be at least 44 CSS px across and down. It
+ * prints what is wrong and fails, or says the layout holds.
  */
 import { join } from "node:path";
 import {
   PHASER_CANVAS_READY,
   PHASER_CHECKED_AT,
+  SHAPES,
+  SMALLEST,
+  checkLayout,
   checkPhaserLayout,
   dispatchPhaserKey,
   inspectButtonSizes,
@@ -39,7 +47,7 @@ import {
   whenAllSettle,
 } from "@fz/dev/layout";
 import { versionedJson } from "@fz/dev/script";
-import { loadScreenshotApi, storedBest } from "./stored_game.mjs";
+import { loadScreenshotApi, storedBest, storedGame } from "./stored_game.mjs";
 
 /** @import { DevToolsConnection } from "@fz/dev/chrome" */
 /**
@@ -51,7 +59,7 @@ import { loadScreenshotApi, storedBest } from "./stored_game.mjs";
  *   PhaserBoard,
  * } from "@fz/dev/layout"
  */
-/** @import { ScreenshotApi } from "../src/testing/script_api.ts" */
+/** @import { ScreenshotApi, ScriptMoment } from "../src/testing/script_api.ts" */
 /** @import { TouchWay } from "../src/view/input/touch.ts" */
 
 /**
@@ -101,6 +109,17 @@ export const BARE_BOARD = { ...BOARD, card: ".ring" };
  * @property {string | null} card The title of the card over the sky, or null
  *   for none.
  * @property {string | null} line What the line says, or null for nothing.
+ * @property {OpenDialog | null} dialog The dialog open over the page, or null
+ *   for none.
+ */
+
+/**
+ * Describes a dialog open over the page.
+ *
+ * @typedef {object} OpenDialog
+ * @property {string} title
+ * @property {boolean} scrolls Whether it may hold more than it shows, and
+ *   scroll down to it.
  */
 
 /**
@@ -113,19 +132,21 @@ export const BARE_BOARD = { ...BOARD, card: ".ring" };
  */
 
 /**
- * Names something a pass presses, as a player would: a button, on the card
- * over the sky or on the bar, by its words, or Space, held from then on.
+ * Names something a pass presses, as a player would: a button on the card
+ * over the sky, by its words, or Space, held from then on.
  *
- * @typedef {"Play" | "Pause" | "Space"} Press
+ * @typedef {"Play" | "Resume" | "How to play" | "Space"} Press
  */
 
 /**
- * Describes a pass of the check over every shape and turn.
+ * Describes a pass of the check.
  *
  * @typedef {object} Pass
  * @property {string} name What the problems it finds call it.
  * @property {boolean} best Whether a best score is kept, for the readouts to
  *   show.
+ * @property {ScriptMoment | null} game The moment of the game under way that
+ *   is kept, for the page to take up, or null for none.
  * @property {readonly Press[]} presses What brings the page to how it is to
  *   stand, in order.
  * @property {string} ready What the page matches once it stands so.
@@ -133,9 +154,9 @@ export const BARE_BOARD = { ...BOARD, card: ".ring" };
  */
 
 /**
- * The passes, one in each way to slide by touch, which between them show
- * each card over the sky, and the line saying the most it does as a game
- * begins.
+ * The passes, which between them slide in each way by touch, and show each
+ * card over the sky, the line saying the most it does as a game begins, and
+ * both dialogs a player reads.
  *
  * @type {readonly Pass[]}
  */
@@ -143,25 +164,66 @@ export const PASSES = [
   {
     name: "Drag, as it opens",
     best: false,
+    game: null,
     presses: [],
     ready: PHASER_CANVAS_READY,
-    stand: { way: "drag", card: "Fuzz Snooze", line: null },
+    stand: { way: "drag", card: "Fuzz Snooze", line: null, dialog: null },
   },
   {
     name: "Tap, before the first move",
     best: true,
+    game: null,
     presses: ["Play"],
     ready: "app-line p",
-    stand: { way: "tap", card: null, line: "Press ← or → to start." },
+    stand: {
+      way: "tap",
+      card: null,
+      line: "Press ← or → to start.",
+      dialog: null,
+    },
   },
   {
-    name: "Buttons, paused",
+    name: "Buttons, a game taken up",
     best: true,
-    presses: ["Play", "Space", "Pause"],
-    ready: "app-board-card .card-actions",
-    stand: { way: "buttons", card: "Paused", line: null },
+    game: "landing",
+    presses: [],
+    ready: PHASER_CANVAS_READY,
+    stand: { way: "buttons", card: "Paused", line: null, dialog: null },
+  },
+  {
+    name: "a game over",
+    best: true,
+    game: "landing",
+    presses: ["Resume", "Space"],
+    ready: "fz-result-dialog dialog[open]",
+    stand: {
+      way: "drag",
+      card: null,
+      line: null,
+      dialog: { title: "Game over", scrolls: false },
+    },
+  },
+  {
+    name: "How to play",
+    best: false,
+    game: null,
+    presses: ["How to play"],
+    ready: "fz-help-dialog dialog[open]",
+    stand: {
+      way: "tap",
+      card: "Fuzz Snooze",
+      line: null,
+      dialog: { title: "How to play", scrolls: true },
+    },
   },
 ];
+
+/**
+ * Where a dialog is checked, which lies over the whole page: a turn moves it
+ * no further than another shape does, and the sky under it is checked
+ * without it.
+ */
+const DIALOG_AT = [...SHAPES, SMALLEST];
 
 /**
  * Says what a window asks of the page.
@@ -222,8 +284,9 @@ export function liesInside(inner, outer) {
 
 /**
  * Returns whether an element has room for all it holds: its words, and what
- * stands in it, but for what only a screen reader reads. It runs in the page,
- * so it uses nothing from this module but `liesInside()`, sent with it.
+ * stands in it, but for what only a screen reader reads, or no one. It runs
+ * in the page, so it uses nothing from this module but `liesInside()`, sent
+ * with it.
  *
  * @param {Element} element
  * @returns {boolean}
@@ -234,7 +297,7 @@ export function holdsAll(element) {
     element.scrollWidth <= element.clientWidth + 1 &&
     element.scrollHeight <= element.clientHeight + 1 &&
     [...element.children]
-      .filter((child) => !child.matches(".fz-visually-hidden"))
+      .filter((child) => !child.matches(".fz-visually-hidden, [hidden]"))
       .every((child) => liesInside(child.getBoundingClientRect(), at))
   );
 }
@@ -323,14 +386,15 @@ export function inspectParts(box, { beside, keys }, way) {
 /**
  * Returns what is wrong with how the page stands against how the pass
  * brought it to stand: another card over the sky, or one that cuts off what
- * it holds; other words in the line; or a strip for another way to slide by
- * touch. It runs in the page, so it uses nothing from this module but
- * `holdsAll()`, sent with it.
+ * it holds; other words in the line; a strip for another way to slide by
+ * touch; or another dialog, or one that runs out of the window or cuts off
+ * what it holds. It runs in the page, so it uses nothing from this module but
+ * `liesInside()` and `holdsAll()`, sent with it.
  *
  * @param {Stand} stand
  * @returns {string[]}
  */
-export function inspectStand({ way, card, line }) {
+export function inspectStand({ way, card, line, dialog }) {
   /** @type {string[]} */
   const problems = [];
   /**
@@ -375,6 +439,30 @@ export function inspectStand({ way, card, line }) {
       );
     }
   }
+
+  const heading = wordsOf("dialog[open] h2");
+  const asked = dialog?.title ?? null;
+  if (heading !== asked) {
+    problems.push(
+      `The dialog open is ${quoted(heading)}, not ${quoted(asked)}.`,
+    );
+  }
+  const opened = document.querySelector("dialog[open]");
+  if (!opened || !dialog) return problems;
+  const sheet = opened.querySelector(".card");
+  if (!sheet) return [...problems, "The dialog open has no card to measure."];
+  const page = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  if (!liesInside(sheet.getBoundingClientRect(), page)) {
+    problems.push("The dialog open runs out of the window.");
+  }
+  const scrollsDown = ["auto", "scroll"].includes(
+    getComputedStyle(sheet).overflowY,
+  );
+  const holds =
+    dialog.scrolls && scrollsDown
+      ? sheet.scrollWidth <= sheet.clientWidth + 1
+      : holdsAll(sheet);
+  if (!holds) problems.push("The dialog open cuts off what it holds.");
   return problems;
 }
 
@@ -467,7 +555,8 @@ export function inspectPage(box) {
     ...inspectMost(most),
     ...inspectButtonSizes(leastButton),
   ];
-  // The board's own inspection says where the sky's place is missing.
+  // No sky is checked under a dialog; elsewhere the board's own inspection
+  // says where its place is missing.
   if (!box) return problems;
   if (box.unit < asked.leastWidth - 0.01) {
     problems.push(
@@ -481,9 +570,8 @@ export function inspectPage(box) {
  * Keeps what a page's storage holds and says how the page is to stand and the
  * most it ever shows, for the inspection to read, in the page before its own
  * scripts; then, once the sky is drawn, makes each press in turn as the page
- * comes to take it. It is
- * sent as its source with `dispatchPhaserKey()`, so it uses nothing else
- * from this module.
+ * comes to take it. It is sent as its source with `dispatchPhaserKey()`, so
+ * it uses nothing else from this module.
  *
  * @param {Readonly<Record<string, string>>} stored What storage holds, by
  *   its key.
@@ -499,8 +587,7 @@ export function bringTo(stored, held, presses, drawn) {
   Object.assign(window, held);
   /**
    * Makes a press, and returns whether the page took it: a button once it
-   * shows and does something, and Space once the line asks for the first
-   * move, which it makes.
+   * shows, and Space once the line asks for the next move, which it makes.
    *
    * @param {Press} press
    * @returns {boolean}
@@ -514,11 +601,9 @@ export function bringTo(stored, held, presses, drawn) {
       });
       return true;
     }
-    const button = [
-      ...document.querySelectorAll(
-        "app-board-card button, fz-game-bar button:not([aria-disabled])",
-      ),
-    ].find((each) => each.textContent.trim() === press);
+    const button = [...document.querySelectorAll("app-board-card button")].find(
+      (each) => each.textContent.trim() === press,
+    );
     if (!(button instanceof HTMLElement)) return false;
     button.click();
     return true;
@@ -535,18 +620,20 @@ export function bringTo(stored, held, presses, drawn) {
 
 /**
  * Returns what a page's storage holds for a pass: the way it slides by touch,
- * but for Drag, which a new player slides by, and a best score, where the
- * pass has one.
+ * but for Drag, which a new player slides by, and a best score and a game
+ * under way, where the pass has them.
  *
  * @param {ScreenshotApi} api
  * @param {Pass} pass
  * @returns {Readonly<Record<string, string>>}
  */
-export function storedFor(api, { best, stand: { way } }) {
+export function storedFor(api, { best, game, stand: { way } }) {
   const { key, version } = SETTINGS;
+  const kept = game === null ? null : storedGame(api, game);
   return {
     ...(way === "drag" ? {} : { [key]: versionedJson(version, { way }) }),
     ...(best ? storedBest(api, LONG_GAME.score) : {}),
+    ...(kept === null ? {} : { [kept.key]: kept.stored }),
   };
 }
 
@@ -569,7 +656,7 @@ export function mostOf({ formatPoints, waveLines }, { best }) {
 }
 
 /**
- * Returns the check of a pass.
+ * Returns the check of a pass, of the sky too where no dialog lies over it.
  *
  * @param {string} url
  * @param {ScreenshotApi} api
@@ -581,7 +668,9 @@ export function checkOf(url, api, pass) {
   return {
     url,
     ready,
-    board: stand.card === null ? BARE_BOARD : BOARD,
+    ...(stand.dialog === null
+      ? { board: stand.card === null ? BARE_BOARD : BOARD }
+      : {}),
     inspect: inspectPage,
     helpers: [
       askedOf,
@@ -606,29 +695,37 @@ export function checkOf(url, api, pass) {
 }
 
 /**
- * Checks the layout at each shape and turn, a pass beside the others, and
- * returns what is wrong, each shape named for its pass.
+ * Checks the layout in every pass, one beside the others, at each shape and
+ * turn, or, for a dialog, at each shape, and returns what is wrong, each
+ * shape named for its pass.
  *
  * @param {DevToolsConnection} devtools
  * @param {string} url
  * @param {object} [io]
  * @param {() => Promise<ScreenshotApi>} [io.load]
- * @param {typeof checkPhaserLayout} [io.runCheck]
+ * @param {typeof checkPhaserLayout} [io.checkShapesAndTurns]
+ * @param {typeof checkLayout} [io.checkShapes]
  * @returns {Promise<LayoutProblem[]>}
  */
 export async function checkEach(
   devtools,
   url,
-  { load = loadScreenshotApi, runCheck = checkPhaserLayout } = {},
+  {
+    load = loadScreenshotApi,
+    checkShapesAndTurns = checkPhaserLayout,
+    checkShapes = checkLayout,
+  } = {},
 ) {
   const api = await load();
   const found = await whenAllSettle(
-    PASSES.map(async (pass) =>
-      namedLayoutProblems(
-        await runCheck(devtools, checkOf(url, api, pass)),
-        pass.name,
-      ),
-    ),
+    PASSES.map(async (pass) => {
+      const check = checkOf(url, api, pass);
+      const problems =
+        pass.stand.dialog === null
+          ? await checkShapesAndTurns(devtools, check)
+          : await checkShapes(devtools, check, DIALOG_AT);
+      return namedLayoutProblems(problems, pass.name);
+    }),
   );
   return found.flat();
 }
@@ -638,7 +735,7 @@ export const LAYOUT_SCRIPT = {
   game: "Fuzz Snooze",
   root: join(import.meta.dirname, ".."),
   check: checkEach,
-  holds: `at each shape and turn, sliding by Drag, Tap and Buttons: ${PHASER_CHECKED_AT}`,
+  holds: `at each shape and turn, sliding by Drag, Tap and Buttons: ${PHASER_CHECKED_AT}; and that of the card a game ends on and of How to play at each shape`,
 };
 
 if (import.meta.main) {

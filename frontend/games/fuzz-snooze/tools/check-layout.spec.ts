@@ -39,7 +39,7 @@ import {
   mostOf,
   storedFor,
 } from "./check-layout.mjs";
-import { storedBest } from "./stored_game.mjs";
+import { storedBest, storedGame } from "./stored_game.mjs";
 
 const FAKE_DEVTOOLS = new DevToolsConnection({
   send: () => undefined,
@@ -50,8 +50,8 @@ const FAKE_DEVTOOLS = new DevToolsConnection({
 /** Where the build is served, as the specs have it. */
 const URL = "http://localhost:4173/";
 
-/** A page as a pass brings it to stand: sliding by Drag, under no card, the line saying nothing. */
-const STAND: Stand = { way: "drag", card: null, line: null };
+/** A page as a pass brings it to stand: sliding by Drag, under no card and no dialog, the line saying nothing. */
+const STAND: Stand = { way: "drag", card: null, line: null, dialog: null };
 
 /** The most a page shows whose readouts show no figure, and whose line never says anything. */
 const NOTHING: Most = { figures: [], lines: [] };
@@ -168,10 +168,12 @@ it("inspects the sky at the rules' size", () => {
   expect([BOARD.across, BOARD.down]).toEqual([SKY_WIDTH, SKY_HEIGHT]);
 });
 
-it("has a pass in each way to slide by touch", () => {
-  const ways = PASSES.map(({ stand }) => stand.way);
+it("checks what stands around the sky once in each way to slide by touch", () => {
+  const ways = PASSES.filter(({ stand }) => stand.dialog === null).map(
+    ({ stand }) => stand.way,
+  );
 
-  expect([...ways].sort()).toEqual([...TOUCH_WAYS].sort());
+  expect(ways.sort()).toEqual([...TOUCH_WAYS].sort());
 });
 
 describe("askedOf()", () => {
@@ -338,12 +340,15 @@ describe("inspectParts()", () => {
     ]);
   });
 
-  it("leaves out what a part holds for a screen reader alone", () => {
+  it.each([
+    ["for a screen reader alone", '<h2 class="fz-visually-hidden"></h2>'],
+    ["for no one to see", "<h2 hidden></h2>"],
+  ])("leaves out what a part holds %s", (_, heading) => {
     layWide();
-    const heading = document.createElement("h2");
-    heading.className = "fz-visually-hidden";
-    document.querySelector("app-keys")?.append(heading);
-    measure(heading, new DOMRect(0, 0, 1, 1));
+    document
+      .querySelector("app-keys")
+      ?.insertAdjacentHTML("beforeend", heading);
+    measure(document.querySelector("h2"), new DOMRect(0, 0, 1, 1));
 
     expect(inspectParts(WIDE, wide, "drag")).toEqual([]);
   });
@@ -419,6 +424,113 @@ describe("inspectStand()", () => {
 
     expect(inspectStand({ ...STAND, way: "tap" })).toEqual([
       'The strip is for "drag to slide", where the page slides by tap.',
+    ]);
+  });
+});
+
+describe("inspectStand(), given a dialog", () => {
+  /** The card of an ended game, which shows all it holds. */
+  const ENDED: Stand = {
+    ...STAND,
+    dialog: { title: "Game over", scrolls: false },
+  };
+
+  /** How to play, which scrolls. */
+  const HELP: Stand = {
+    ...STAND,
+    dialog: { title: "How to play", scrolls: true },
+  };
+
+  /** Opens a dialog of a title over an upright phone's page, its card where told. */
+  function layDialog(
+    title: string,
+    card = new DOMRect(16, 200, 358, 280),
+  ): void {
+    sizeWindow(390, 844);
+    laySaying({});
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<dialog open><div class="card"><h2> ${title} </h2></div></dialog>`,
+    );
+    measure(document.querySelector("dialog .card"), card);
+    measure(document.querySelector("dialog h2"), card);
+  }
+
+  it("finds nothing wrong with the dialog the pass opens", () => {
+    layDialog("Game over");
+
+    expect(inspectStand(ENDED)).toEqual([]);
+  });
+
+  it("finds another dialog than is to be open", () => {
+    layDialog("New best!");
+
+    expect(inspectStand(ENDED)).toEqual([
+      'The dialog open is "New best!", not "Game over".',
+    ]);
+  });
+
+  it("finds a dialog open where none is to be", () => {
+    layDialog("Game over");
+
+    expect(inspectStand(STAND)).toEqual([
+      'The dialog open is "Game over", not nothing.',
+    ]);
+  });
+
+  it("finds no dialog open where one is to be", () => {
+    laySaying({});
+
+    expect(inspectStand(HELP)).toEqual([
+      'The dialog open is nothing, not "How to play".',
+    ]);
+  });
+
+  it("finds a dialog that runs out of the window", () => {
+    layDialog("How to play", new DOMRect(16, 16, 358, 840));
+
+    expect(inspectStand(HELP)).toEqual([
+      "The dialog open runs out of the window.",
+    ]);
+  });
+
+  it.each([
+    ["an ended game's card scroll down", ENDED, "scrollHeight", "clientHeight"],
+    ["How to play scroll across", HELP, "scrollWidth", "clientWidth"],
+  ])("finds %s", (_, stand, held, shown) => {
+    layDialog(stand.dialog?.title ?? "");
+    overflow(document.querySelector("dialog .card"), {
+      [held]: 400,
+      [shown]: 356,
+    });
+
+    expect(inspectStand(stand)).toEqual([
+      "The dialog open cuts off what it holds.",
+    ]);
+  });
+
+  it.each([
+    ["lets How to play scroll down", "auto", []],
+    [
+      "finds How to play cut off where it doesn't scroll",
+      "hidden",
+      ["The dialog open cuts off what it holds."],
+    ],
+  ])("%s", (_, overflowY, problems) => {
+    layDialog("How to play");
+    const card = document.querySelector<HTMLElement>("dialog .card");
+    if (card) card.style.overflowY = overflowY;
+    overflow(card, { scrollHeight: 1346, clientHeight: 810 });
+
+    expect(inspectStand(HELP)).toEqual(problems);
+  });
+
+  it("finds a dialog with no card to measure", () => {
+    layDialog("How to play");
+    document.querySelector("dialog .card")?.classList.remove("card");
+
+    expect(inspectStand(HELP)).toEqual([
+      "The dialog open has no card to measure.",
     ]);
   });
 });
@@ -574,15 +686,16 @@ describe("bringTo()", () => {
     await vi.advanceTimersByTimeAsync(16 * count);
   }
 
-  /** Lays out a page whose sky has drawn, unless told not yet, under the card it starts from, its bar's Pause dim. */
+  /** Lays out a page whose sky has drawn, unless told not yet, under the card it starts from. */
   function layOpening(state = "ready"): void {
     document.body.innerHTML = `
       <app-board>
         <fz-phaser-canvas data-state="${state}"></fz-phaser-canvas>
-        <app-board-card><button> Play </button></app-board-card>
+        <app-board-card>
+          <button> Play </button><button> How to play </button>
+        </app-board-card>
       </app-board>
-      <app-line></app-line>
-      <fz-game-bar><button aria-disabled="true"> Pause </button></fz-game-bar>`;
+      <app-line></app-line>`;
     heard = [];
     for (const button of document.querySelectorAll("button")) {
       button.addEventListener("click", () => {
@@ -594,6 +707,16 @@ describe("bringTo()", () => {
         if (event instanceof KeyboardEvent) heard.push(`${type} ${event.code}`);
       });
     }
+  }
+
+  /** Returns the Paused card's Resume, whose press is heard. */
+  function resumeButton(): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.textContent = "Resume";
+    button.addEventListener("click", () => {
+      heard.push("Resume");
+    });
+    return button;
   }
 
   /** Brings the page to stand, by presses, an entry in its storage. */
@@ -635,30 +758,29 @@ describe("bringTo()", () => {
   });
 
   it("makes each press once, as the page comes to take it", async () => {
-    bring(["Play", "Space", "Pause"]);
+    bring(["Play", "Space", "Resume"]);
 
     await frames(3);
     const opening = [...heard];
     document.querySelector("app-line")?.append(document.createElement("p"));
     await frames(3);
     const waiting = [...heard];
-    document
-      .querySelector("fz-game-bar button")
-      ?.removeAttribute("aria-disabled");
+    document.querySelector("app-board-card")?.replaceChildren(resumeButton());
     await frames(3);
 
-    expect({ opening, waiting, playing: heard }).toEqual({
+    expect({ opening, waiting, paused: heard }).toEqual({
       opening: ["Play"],
       waiting: ["Play", "keydown Space"],
-      playing: ["Play", "keydown Space", "Pause"],
+      paused: ["Play", "keydown Space", "Resume"],
     });
   });
 });
 
-/** A pass of the check that slides by Drag and has no best score. */
+/** A pass of the check that slides by Drag, with no best score and no game under way kept. */
 const PASS: Pass = {
   name: "Drag",
   best: false,
+  game: null,
   presses: ["Play"],
   ready: "app-line p",
   stand: STAND,
@@ -681,6 +803,14 @@ describe("storedFor()", () => {
     expect(storedFor(SCREENSHOT_API, { ...PASS, best: true })).toEqual(
       storedBest(SCREENSHOT_API, LONG_GAME.score),
     );
+  });
+
+  it("keeps the game where the page takes it up from", () => {
+    const { key, stored } = storedGame(SCREENSHOT_API, "landing");
+
+    expect(storedFor(SCREENSHOT_API, { ...PASS, game: "landing" })).toEqual({
+      [key]: stored,
+    });
   });
 });
 
@@ -733,26 +863,40 @@ describe("checkOf()", () => {
   it("holds the ring to the sky where no card shows", () => {
     expect(checkOf(URL, SCREENSHOT_API, PASS).board).toBe(BARE_BOARD);
   });
+
+  it("leaves out the sky under a dialog", () => {
+    const dialog = { title: "Game over", scrolls: false };
+    const pass: Pass = { ...PASS, stand: { ...STAND, dialog } };
+
+    expect(checkOf(URL, SCREENSHOT_API, pass)).not.toHaveProperty("board");
+  });
 });
 
 describe("checkEach()", () => {
-  it("checks every pass, and names each shape for the pass it found a problem in", async () => {
-    const checked: unknown[] = [];
+  it("checks every pass at each shape and turn, or at each shape for a dialog, and names each shape for the pass it found a problem in", async () => {
+    const ran: { at: string; check: unknown }[] = [];
+    /** Returns a problem found at the roomy window, named by how many checks have run. */
+    const found = (): Promise<LayoutProblem[]> =>
+      Promise.resolve([{ shape: "roomy", problem: String(ran.length) }]);
 
     const problems = await checkEach(FAKE_DEVTOOLS, URL, {
       load: () => Promise.resolve(SCREENSHOT_API),
-      runCheck: (_, check) => {
-        checked.push(check);
-        const found: LayoutProblem = {
-          shape: "roomy",
-          problem: String(checked.length),
-        };
-        return Promise.resolve([found]);
+      checkShapesAndTurns: (_, check) => {
+        ran.push({ at: "every shape and turn", check });
+        return found();
+      },
+      checkShapes: (_, check, shapes = []) => {
+        ran.push({ at: shapes.map(({ name }) => name).join(), check });
+        return found();
       },
     });
 
-    expect({ checked, problems }).toEqual({
-      checked: PASSES.map((pass) => checkOf(URL, SCREENSHOT_API, pass)),
+    const everyShape = [...SHAPES, SMALLEST].map(({ name }) => name).join();
+    expect({ ran, problems }).toEqual({
+      ran: PASSES.map((pass) => ({
+        at: pass.stand.dialog === null ? "every shape and turn" : everyShape,
+        check: checkOf(URL, SCREENSHOT_API, pass),
+      })),
       problems: PASSES.map(({ name }, at) => ({
         shape: `roomy, ${name}`,
         problem: String(at + 1),
@@ -766,6 +910,6 @@ it("names the game, its folder, the check it runs and where its layout holds", (
     game: "Fuzz Snooze",
     root: join(import.meta.dirname, ".."),
     check: checkEach,
-    holds: `at each shape and turn, sliding by Drag, Tap and Buttons: ${PHASER_CHECKED_AT}`,
+    holds: `at each shape and turn, sliding by Drag, Tap and Buttons: ${PHASER_CHECKED_AT}; and that of the card a game ends on and of How to play at each shape`,
   });
 });
